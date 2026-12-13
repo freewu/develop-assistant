@@ -9,6 +9,7 @@ import 'rebar/rebar.dart';
 import 'decoration/decoration.dart';
 import 'insulation/insulation.dart';
 import 'roof/roof.dart';
+import 'scaffold/scaffold.dart';
 
 /// 带 tab 的工具各自有几个 tab。
 ///
@@ -26,4 +27,5 @@ const Map<String, int> kToolTabCounts = <String, int>{
   'insulation': kInsulationTabCount,
   'decoration': kDecorationTabCount,
   'paint': kPaintTabCount,
+  'scaffold': kScaffoldTabCount,
 };

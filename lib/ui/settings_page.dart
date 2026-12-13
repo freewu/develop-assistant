@@ -17,6 +17,7 @@ import 'tools/masonry/setting.dart';
 import 'tools/paint/setting.dart';
 import 'tools/rebar/setting.dart';
 import 'tools/roof/setting.dart';
+import 'tools/scaffold/setting.dart';
 import 'tools/distance/setting.dart';
 import 'tools/material/setting.dart';
 import 'tools/energy/setting.dart';
@@ -152,6 +153,8 @@ class SettingsPage extends StatelessWidget {
                 DecorationSetting(controller: controller),
                 const SizedBox(height: 12),
                 PaintSetting(controller: controller),
+                const SizedBox(height: 12),
+                ScaffoldSetting(controller: controller),
                 const SizedBox(height: 12),
                 SettingsCard(
                   icon: Icons.info_outline_rounded,
