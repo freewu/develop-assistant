@@ -1,6 +1,7 @@
 # Miscellaneous
 *.class
 *.lock
+!pubspec.lock
 *.log
 *.pyc
 *.swp
@@ -121,3 +122,11 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# 抓取脚本的页面缓存（tool/fetch_commands.py --refresh 可重建）
+tool/.cache/
+
+# IDE
+.idea/
+*.iml
+.vscode/
