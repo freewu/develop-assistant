@@ -1,0 +1,85 @@
+# AGENTS.md
+
+给 AI 编码助手（以及人）看的项目约定。**动手前先读完这一页。**
+
+## 提交与推送（必须遵守）
+
+**每次开发任务完成后，必须执行 `git commit` 并 `git push` 到远程，不允许只留在本地。**
+远程：`origin https://github.com/freewu/develop-assistant.git`。
+
+流程：
+
+```bash
+flutter analyze          # 必须 0 issue
+flutter test             # 必须全绿
+git add -A
+git commit -m "<type>: <一句话说明>"
+git push origin master
+```
+
+要求：
+
+- 提交前 `flutter analyze` 与 `flutter test` 必须通过；改动了原生平台代码时，
+  至少验证 `flutter build windows --debug`（或对应目标平台）能构建。
+- 提交信息用中文，遵循 `type: 说明` 形式（`feat` / `fix` / `chore` / `refactor` / `docs` / `test`）。
+- 一个任务一个（或少数几个）逻辑提交，不要把无关改动混在一起。
+- 不要提交构建产物：`build/`、`.dart_tool/`、`.idea/`、`tool/.cache/` 已在 `.gitignore` 中。
+- 推送失败（网络 / 凭据）时不要把本地改动回滚，向用户说明并给出重试命令。
+
+## 项目概况
+
+Flutter 应用「开发者助手」，三个 tab：**命令（速查）/ 工具 / 设置**，全离线可用。
+
+支持平台：`android` · `ios` · `windows` · `macos` · `linux`（**不含 web**）。
+
+## 常用命令
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d windows
+flutter build windows --debug
+flutter build apk --debug
+dart run flutter_launcher_icons        # 改完 assets/logo.jpg 后重新生成各平台图标
+python tool/fetch_commands.py --refresh  # 重新抓取命令数据（需要网络）
+```
+
+## 代码地图
+
+```
+lib/
+  main.dart / app.dart          入口与外壳（主题、语言注入）
+  l10n/                         app_strings（通用）+ command_strings（命令页），5 种语言
+  models/command_models.dart    命令速查数据模型
+  services/command_store.dart   只读 SQLite 数据源（打包的 commands.db）
+  services/settings_store*.dart 设置持久化（IO / Web 两个实现，用条件导入）
+  state/                        SettingsController、AppAppearance
+  theme/app_theme.dart          深/浅两套 AppPalette，品牌色 kBrandGreen = #0C8918
+  ui/commands/                  命令页、手册详情、图标映射、复制动作
+  ui/tools/                     各内置工具 + 工具列表
+  ui/settings_page.dart         设置页
+assets/db/commands.db           构建期生成，勿手改
+third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
+tool/fetch_commands.py          生成 commands.db 的抓取脚本
+```
+
+## 硬约定
+
+- **配色**：所有颜色从 `AppColors`（`lib/theme/app_theme.dart`）取，不要在组件里写死色值；
+  品牌绿 `#0C8918`，深色主题用其加亮版本 `#3ECF5B`。
+- **文案**：所有用户可见文案走 `l10n`（`strings` / `ct`），新增文案要同时补齐 5 种语言。
+- **SQLite**：`package:sqlite3` 用仓库内源码编译（`pubspec.yaml` 的 `hooks.user_defines`），
+  **不要**换回 `sqlite3_flutter_libs`，也不要让构建时去 GitHub 下预编译二进制（本机访问超时）。
+- **数据源**：命令数据只由 `tool/fetch_commands.py` 生成，界面上不展示数据来源链接。
+- **测试**：改命令页 / 数据层 / 主题时同步更新 `test/` 下用例；UI 测试用 1280x900 视口，
+  分类筛选条需 `dragUntilVisible` 才能滚到靠后的 chip。
+- **依赖**：新增依赖前先确认离线可用；`pubspec.lock` 已纳入版本管理。
+
+## 环境备忘（本机 Windows）
+
+- Flutter：`/d/flutter/bin/flutter`（3.47.x / Dart 3.13.x）。
+- `services.gradle.org`、GitHub 下载均不稳定：Gradle 用本地缓存里的 `-bin` 分发
+  （`android/gradle/wrapper/gradle-wrapper.properties`），SQLite 用仓库内源码。
+- 首次 `flutter build apk` 很慢（Gradle 依赖），耐心或先跑一次预热。
+- macOS / iOS 构建需要 macOS + Xcode，本机无法验证。
