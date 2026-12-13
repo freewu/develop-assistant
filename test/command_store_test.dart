@@ -1,0 +1,82 @@
+import 'package:develop_assistant/services/command_store.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 数据源回归测试：内置数据库能打开，且关键查询路径都通。
+///
+/// 数据库由 `tool/fetch_commands.py` 生成，这里只校验结构与结果，不写死具体
+/// 命令文案（重新抓取数据后测试仍应通过）。
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late CommandStore store;
+
+  setUpAll(() async {
+    store = await CommandStore.instance();
+  });
+
+  tearDownAll(() => store.dispose());
+
+  test('打开内置数据库并读出元信息', () {
+    expect(store.totalSheets, greaterThan(50));
+    expect(store.totalCommands, greaterThan(10000));
+    expect(store.meta.source, contains('tool.geek.cab'));
+    expect(store.meta.generatedAt, isNotEmpty);
+  });
+
+  test('领域与手册列表按领域过滤', () {
+    final categories = store.categories();
+    expect(categories, isNotEmpty);
+    expect(categories.first.sheetCount, greaterThan(0));
+
+    final all = store.cheatSheets();
+    expect(all.length, store.totalSheets);
+
+    final system = store.cheatSheets(categoryKey: 'system');
+    expect(system, isNotEmpty);
+    expect(system.every((sheet) => sheet.categoryKey == 'system'), isTrue);
+  });
+
+  test('详情页给出手册、分组、命令与出处', () {
+    final sheet = store.cheatSheetBySlug('git-ops-commands');
+    expect(sheet, isNotNull);
+    expect(store.cheatSheetById(sheet!.id)?.slug, sheet.slug);
+
+    final detail = store.detail(sheet.id);
+    expect(detail, isNotNull);
+    expect(detail!.groups, isNotEmpty);
+    expect(detail.commandCount, greaterThan(100));
+    expect(detail.about, isNotEmpty);
+    expect(detail.groups.first.commands.first.command, isNotEmpty);
+  });
+
+  test('详情页内搜索只保留命中的命令', () {
+    final sheet = store.cheatSheetBySlug('git-ops-commands')!;
+    final detail = store.detail(sheet.id, query: 'fetch')!;
+    expect(detail.groups, isNotEmpty);
+    final commands = detail.groups.expand((group) => group.commands);
+    expect(commands, isNotEmpty);
+    expect(
+      commands.every(
+        (entry) =>
+            entry.command.toLowerCase().contains('fetch') ||
+            entry.description.toLowerCase().contains('fetch'),
+      ),
+      isTrue,
+    );
+  });
+
+  test('全局搜索跨手册并带上出处', () {
+    final hits = store.search('docker ps');
+    expect(hits, isNotEmpty);
+    expect(hits.first.command, contains('docker'));
+    expect(hits.first.sheetName, isNotNull);
+    expect(hits.first.groupName, isNotNull);
+  });
+
+  test('搜索里的通配符按字面量处理', () {
+    // `%` / `_` 是 LIKE 的通配符；不转义的话它们会匹配全部命令。
+    expect(store.search('%').length, lessThan(store.totalCommands ~/ 4));
+    expect(store.search('_').length, lessThan(store.totalCommands ~/ 2));
+    expect(store.search('zzz-no-such-command'), isEmpty);
+  });
+}

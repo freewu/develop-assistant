@@ -1,0 +1,633 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/app_i18n.dart';
+import '../../models/command_models.dart';
+import '../../services/command_store.dart';
+import '../../state/app_appearance.dart';
+import '../../state/settings_controller.dart';
+import '../../theme/app_theme.dart';
+import 'cheatsheet_page.dart';
+import 'command_actions.dart';
+import 'command_icon.dart';
+
+/// 「命令」页：以应用商店的风格列出 90 部命令速查手册。
+///
+/// 顶部搜索框在**全部**手册的命令与说明里检索；下面的领域筛选条按
+/// 「系统与 Shell / 容器与 Kubernetes / 数据库……」缩小范围。点卡片进入
+/// 详情页，那里可以按分组折叠浏览、页内搜索并一键复制命令。
+class CommandsPage extends StatelessWidget {
+  const CommandsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // 页面在内嵌 Navigator 的路由里，外层 setState 不会重跑路由 builder，
+    // 所以自己监听设置：主题 / 语言切换后要立刻刷新。
+    return ListenableBuilder(
+      listenable: currentSettings ?? appAppearanceRevision,
+      builder: (context, _) => const _CommandsBody(),
+    );
+  }
+}
+
+class _CommandsBody extends StatefulWidget {
+  const _CommandsBody();
+
+  @override
+  State<_CommandsBody> createState() => _CommandsBodyState();
+}
+
+class _CommandsBodyState extends State<_CommandsBody> {
+  final TextEditingController _search = TextEditingController();
+
+  /// 全局搜索关键词（原样保存，查询时再 trim）。
+  String _query = '';
+
+  /// 当前选中的领域（null 表示全部）。
+  String? _category;
+
+  /// 数据源只打开一次；失败时允许点「重试」重新打开。
+  late Future<CommandStore> _store = CommandStore.instance();
+
+  bool get _searching => _query.trim().isNotEmpty;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _open(CheatSheet sheet) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => CheatSheetPage(sheet: sheet)),
+    );
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    setState(() => _query = '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<CommandStore>(
+      future: _store,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return _loadError(() => setState(() => _store = CommandStore.instance()));
+        }
+        final store = snapshot.data;
+        if (store == null) {
+          return const Center(
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          );
+        }
+        return _buildLoaded(store);
+      },
+    );
+  }
+
+  Widget _loadError(VoidCallback onRetry) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline_rounded, size: 32, color: AppColors.error),
+            const SizedBox(height: 12),
+            Text(
+              ct.loadFailed,
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: Text(ct.retry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoaded(CommandStore store) {
+    final categories = store.categories();
+    final sheets = store.cheatSheets(categoryKey: _category);
+    final hits = _searching ? store.search(_query) : const <CommandEntry>[];
+
+    return Column(
+      children: [
+        _header(store),
+        _searchBar(),
+        if (!_searching) _categoryBar(categories),
+        Expanded(
+          child: _searching
+              ? _results(hits, store)
+              : _grid(sheets),
+        ),
+      ],
+    );
+  }
+
+  Widget _header(CommandStore store) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+      child: Row(
+        children: [
+          Icon(Icons.terminal_rounded, size: 19, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Text(
+            ct.title,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.secondary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              ct.overview(store.totalSheets, store.totalCommands),
+              style: TextStyle(
+                color: AppColors.secondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              ct.subtitle,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _searchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+      child: TextField(
+        key: const Key('commands-search'),
+        controller: _search,
+        textInputAction: TextInputAction.search,
+        style: const TextStyle(fontSize: 13),
+        onChanged: (value) => setState(() => _query = value),
+        decoration: InputDecoration(
+          isDense: true,
+          filled: true,
+          fillColor: AppColors.surface,
+          hintText: ct.searchHint,
+          hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            size: 17,
+            color: AppColors.textSecondary,
+          ),
+          prefixIconConstraints: const BoxConstraints(minWidth: 38),
+          suffixIcon: _searching
+              ? IconButton(
+                  key: const Key('commands-search-clear'),
+                  tooltip: ct.searchClear,
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 16,
+                    color: AppColors.textSecondary,
+                  ),
+                  onPressed: _clearSearch,
+                )
+              : null,
+          suffixIconConstraints: const BoxConstraints(minWidth: 38),
+          contentPadding: const EdgeInsets.symmetric(vertical: 11),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: AppColors.textSecondary.withValues(alpha: 0.22),
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: AppColors.textSecondary.withValues(alpha: 0.22),
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: AppColors.primary),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 领域筛选条：横向滚动的胶囊按钮。
+  Widget _categoryBar(List<CommandCategory> categories) {
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        key: const Key('commands-categories'),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        children: [
+          _categoryChip(null, ct.allCategories, Icons.apps_rounded),
+          for (final category in categories)
+            _categoryChip(
+              category.key,
+              category.name,
+              commandIconOf(category.key),
+              color: commandCategoryColor(category.key),
+              count: category.sheetCount,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _categoryChip(
+    String? key,
+    String label,
+    IconData icon, {
+    Color? color,
+    int? count,
+  }) {
+    final selected = _category == key;
+    final accent = color ?? AppColors.primary;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Material(
+        color: selected
+            ? accent.withValues(alpha: 0.16)
+            : AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          key: Key('commands-category-${key ?? 'all'}'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => setState(() => _category = key),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected
+                    ? accent.withValues(alpha: 0.55)
+                    : AppColors.outline,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected ? accent : AppColors.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? accent : AppColors.textPrimary,
+                  ),
+                ),
+                if (count != null) ...[
+                  const SizedBox(width: 5),
+                  Text(
+                    '$count',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _grid(List<CheatSheet> sheets) {
+    if (sheets.isEmpty) return _emptyState();
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 168,
+        mainAxisExtent: 118,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+      ),
+      itemCount: sheets.length,
+      itemBuilder: (context, index) {
+        final sheet = sheets[index];
+        return _SheetCard(sheet: sheet, onTap: () => _open(sheet));
+      },
+    );
+  }
+
+  /// 全局搜索的结果：每条命令都带出处（手册 · 分组）。
+  Widget _results(List<CommandEntry> hits, CommandStore store) {
+    if (hits.isEmpty) return _emptyState();
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+      itemCount: hits.length + 1,
+      separatorBuilder: (_, index) =>
+          index == 0 ? const SizedBox.shrink() : const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.search_rounded,
+                  size: 15,
+                  color: AppColors.textSecondary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  ct.searchResults,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '${hits.length}',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        final hit = hits[index - 1];
+        return _HitCard(
+          hit: hit,
+          onOpen: () => _openHit(hit, store),
+          onCopy: () => copyCommand(context, hit.command),
+        );
+      },
+    );
+  }
+
+  void _openHit(CommandEntry hit, CommandStore store) {
+    final sheet = store.cheatSheetById(hit.sheetId ?? -1);
+    if (sheet == null || !mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CheatSheetPage(sheet: sheet, initialQuery: hit.command),
+      ),
+    );
+  }
+
+  Widget _emptyState() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 40),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.search_off_rounded,
+            size: 34,
+            color: AppColors.textSecondary.withValues(alpha: 0.7),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            ct.searchEmpty,
+            key: const Key('commands-search-empty'),
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            ct.searchEmptyHint,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextButton.icon(
+            onPressed: () {
+              _clearSearch();
+              setState(() => _category = null);
+            },
+            icon: const Icon(Icons.close_rounded, size: 15),
+            label: Text(ct.searchClear),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 领域筛选条上的图标：没有单独映射，统一用分类图标。
+IconData commandIconOf(String categoryKey) => switch (categoryKey) {
+  'system' => Icons.terminal_rounded,
+  'text' => Icons.text_fields_rounded,
+  'netdiag' => Icons.network_check_rounded,
+  'benchmark' => Icons.speed_rounded,
+  'container' => Icons.inventory_2_rounded,
+  'gateway' => Icons.router_rounded,
+  'database' => Icons.storage_rounded,
+  'mq' => Icons.swap_horiz_rounded,
+  'storage' => Icons.dns_rounded,
+  'observability' => Icons.monitor_heart_rounded,
+  'cicd' => Icons.rocket_launch_rounded,
+  'security' => Icons.shield_rounded,
+  'virt' => Icons.computer_rounded,
+  _ => Icons.terminal_rounded,
+};
+
+/// 商店风格的速查卡片：图标 + 名称 + 命令条数。
+class _SheetCard extends StatelessWidget {
+  const _SheetCard({required this.sheet, required this.onTap});
+
+  final CheatSheet sheet;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = commandCategoryColor(sheet.categoryKey);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.14),
+            AppColors.surface,
+            AppColors.surface,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          key: Key('cheatsheet-${sheet.slug}'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        color.withValues(alpha: 0.9),
+                        color.withValues(alpha: 0.55),
+                      ],
+                    ),
+                  ),
+                  child: Icon(
+                    commandIcon(sheet.icon),
+                    size: 18,
+                    color: AppColors.onPrimary,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Text(
+                    sheet.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  ct.sheetCommands(sheet.commandCount),
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 全局搜索结果卡片：命令 + 说明 + 出处。
+class _HitCard extends StatelessWidget {
+  const _HitCard({
+    required this.hit,
+    required this.onOpen,
+    required this.onCopy,
+  });
+
+  final CommandEntry hit;
+  final VoidCallback onOpen;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.outline),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hit.command,
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      if (hit.description.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          hit.description,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11.5,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                      if (hit.sheetName != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          [hit.sheetName, hit.groupName]
+                              .whereType<String>()
+                              .where((part) => part.isNotEmpty)
+                              .join(' · '),
+                          style: TextStyle(
+                            color: AppColors.textSecondary.withValues(
+                              alpha: 0.85,
+                            ),
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: ct.copy,
+                  onPressed: onCopy,
+                  icon: Icon(
+                    Icons.copy_rounded,
+                    size: 15,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
