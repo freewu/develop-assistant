@@ -5,7 +5,7 @@
 ## 提交与推送（必须遵守）
 
 **每次开发任务完成后，必须执行 `git commit` 并 `git push` 到远程，不允许只留在本地。**
-远程：`origin https://github.com/freewu/develop-assistant.git`。
+远程：`origin https://github.com/freewu/develop-assistant.git`，主分支 **`main`**。
 
 流程：
 
@@ -14,7 +14,7 @@ flutter analyze          # 必须 0 issue
 flutter test             # 必须全绿
 git add -A
 git commit -m "<type>: <一句话说明>"
-git push origin master
+git push origin main
 ```
 
 要求：
