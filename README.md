@@ -89,6 +89,16 @@ flutter test
 flutter run -d windows      # 或 -d macos / -d linux / Android、iOS 设备
 ```
 
+也可以用仓库自带的 [Justfile](Justfile) 跑同样的步骤（需要 `just`，`just` 不带参数会列出全部命令）：
+
+```bash
+just check                  # 格式 + 分析 + 测试
+just windows                # 等同 flutter run -d windows
+just android                # 自动挑第一个 Android 设备 / 模拟器
+just build-apk release      # 构建 release APK
+just ship "feat: 改了什么"  # check 通过后 commit + push 到 origin/main
+```
+
 ## 许可
 
 见 [LICENSE](LICENSE)。

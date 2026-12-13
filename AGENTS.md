@@ -45,6 +45,11 @@ dart run flutter_launcher_icons        # 改完 assets/logo.jpg 后重新生成�
 python tool/fetch_commands.py --refresh  # 重新抓取命令数据（需要网络）
 ```
 
+仓库根目录有 `Justfile`，上面这些都能用 `just` 跑（`just` 不带参数即列出全部
+配方）：`just check`（格式 + 分析 + 测试）、`just windows`、`just android`
+（借 `tool/pick_target.py` 自动挑第一个 Android 设备 / 模拟器）、
+`just build-apk release`、`just ship "feat: 说明"`（check 过后 commit + push）。
+
 ## 代码地图
 
 ```
@@ -62,6 +67,8 @@ lib/
 assets/db/commands.db           构建期生成，勿手改
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
+tool/pick_target.py             从 flutter --machine 输出里挑设备 / AVD（Justfile 用）
+Justfile                        常用命令封装（just check / just ship …）
 ```
 
 ## 硬约定
