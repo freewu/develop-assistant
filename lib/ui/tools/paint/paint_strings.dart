@@ -195,8 +195,7 @@ kPaintStrings = <AppLanguage, PaintStrings>{
     wallHeight: 'Wall height H',
     openingArea: 'Opening area',
     wallAreaFormula: 'S = {0} × {1} − {2} = {3} m²',
-    wallHint:
-        'S = length × height − openings. Openings up to 0.3 m² are not deducted; railings and handrails are measured by their unfolded area.',
+    wallHint: 'S = length × height − openings. Openings up to 0.3 m² are not deducted; railings and handrails are measured by their unfolded area.',
     ceilingSection: 'Ceiling paint',
     netArea: 'Net area between walls',
     beamSideArea: 'Beam side area',
@@ -209,10 +208,8 @@ kPaintStrings = <AppLanguage, PaintStrings>{
     areaPerUnit: 'Opening area per unit',
     unfoldFactor: 'Unfold factor',
     joineryAreaFormula: 'S = {0} × {1} × {2} = {3} m²',
-    joineryHint:
-        'S = units × opening area × unfold factor. Use 1.0 for single-layer wood joinery, 2.0 for double-layer, and the frame area for steel doors and windows.',
-    note:
-        'Areas follow the GB/T 50854-2024 bill-of-quantities rules and the consumption comes from the data sheet (interior emulsion, two coats: about 0.2–0.3 kg/(m²·coat)). Cans are rounded up, so allow 5–10% extra when ordering.',
+    joineryHint: 'S = units × opening area × unfold factor. Use 1.0 for single-layer wood joinery, 2.0 for double-layer, and the frame area for steel doors and windows.',
+    note: 'Areas follow the GB/T 50854-2024 bill-of-quantities rules and the consumption comes from the data sheet (interior emulsion, two coats: about 0.2–0.3 kg/(m²·coat)). Cans are rounded up, so allow 5–10% extra when ordering.',
   ),
   AppLanguage.ja: PaintStrings(
     tabWall: '壁',
@@ -271,24 +268,20 @@ kPaintStrings = <AppLanguage, PaintStrings>{
     wallHeight: 'Altura del muro H',
     openingArea: 'Área de huecos',
     wallAreaFormula: 'S = {0} × {1} − {2} = {3} m²',
-    wallHint:
-        'S = longitud × altura − huecos. Los huecos de hasta 0.3 m² no se descuentan; barandillas y pasamanos se miden por su superficie desplegada.',
+    wallHint: 'S = longitud × altura − huecos. Los huecos de hasta 0.3 m² no se descuentan; barandillas y pasamanos se miden por su superficie desplegada.',
     ceilingSection: 'Pintura de techos',
     netArea: 'Superficie neta entre muros',
     beamSideArea: 'Caras laterales de vigas',
     ceilingAreaFormula: 'S = {0} + {1} = {2} m²',
-    ceilingHint:
-        'S = superficie neta + caras laterales de vigas. Los huecos de hasta 0.3 m² no se descuentan.',
+    ceilingHint: 'S = superficie neta + caras laterales de vigas. Los huecos de hasta 0.3 m² no se descuentan.',
     joinerySection: 'Pintura de carpintería',
     unitCount: 'Número de unidades',
     countUnit: 'ud.',
     areaPerUnit: 'Área del hueco por unidad',
     unfoldFactor: 'Coeficiente de despiece',
     joineryAreaFormula: 'S = {0} × {1} × {2} = {3} m²',
-    joineryHint:
-        'S = unidades × área del hueco × coeficiente de despiece. Use 1.0 para carpintería de madera de una hoja, 2.0 para doble, y el área del marco para puertas y ventanas de acero.',
-    note:
-        'Las superficies siguen las reglas GB/T 50854-2024 y el consumo se toma de la ficha técnica (pintura plástica interior, dos manos: unos 0.2–0.3 kg/(m²·mano)). Las cubetas se redondean hacia arriba; pida un 5–10% de margen.',
+    joineryHint: 'S = unidades × área del hueco × coeficiente de despiece. Use 1.0 para carpintería de madera de una hoja, 2.0 para doble, y el área del marco para puertas y ventanas de acero.',
+    note: 'Las superficies siguen las reglas GB/T 50854-2024 y el consumo se toma de la ficha técnica (pintura plástica interior, dos manos: unos 0.2–0.3 kg/(m²·mano)). Las cubetas se redondean hacia arriba; pida un 5–10% de margen.',
   ),
 };
 

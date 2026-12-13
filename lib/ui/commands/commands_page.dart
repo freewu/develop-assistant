@@ -73,7 +73,9 @@ class _CommandsBodyState extends State<_CommandsBody> {
       future: _store,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _loadError(() => setState(() => _store = CommandStore.instance()));
+          return _loadError(
+            () => setState(() => _store = CommandStore.instance()),
+          );
         }
         final store = snapshot.data;
         if (store == null) {
@@ -101,7 +103,10 @@ class _CommandsBodyState extends State<_CommandsBody> {
             const SizedBox(height: 12),
             Text(
               ct.loadFailed,
-              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 10),
             TextButton.icon(
@@ -125,11 +130,7 @@ class _CommandsBodyState extends State<_CommandsBody> {
         _header(store),
         _searchBar(),
         if (!_searching) _categoryBar(categories),
-        Expanded(
-          child: _searching
-              ? _results(hits, store)
-              : _grid(sheets),
-        ),
+        Expanded(child: _searching ? _results(hits, store) : _grid(sheets)),
       ],
     );
   }
@@ -265,9 +266,7 @@ class _CommandsBodyState extends State<_CommandsBody> {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Material(
-        color: selected
-            ? accent.withValues(alpha: 0.16)
-            : AppColors.surface,
+        color: selected ? accent.withValues(alpha: 0.16) : AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           key: Key('commands-category-${key ?? 'all'}'),
@@ -630,4 +629,3 @@ class _HitCard extends StatelessWidget {
     );
   }
 }
-

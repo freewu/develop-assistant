@@ -14,8 +14,7 @@ class DevelopAssistantApp extends StatefulWidget {
   final SettingsController? settings;
 
   @override
-  State<DevelopAssistantApp> createState() =>
-      _DevelopAssistantAppState();
+  State<DevelopAssistantApp> createState() => _DevelopAssistantAppState();
 }
 
 class _DevelopAssistantAppState extends State<DevelopAssistantApp>

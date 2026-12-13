@@ -186,7 +186,8 @@ class _En extends CommandStrings {
   String overview(int sheets, int commands) =>
       '$sheets cheat sheets · $commands commands';
   @override
-  String sheetCommands(int count) => count == 1 ? '1 command' : '$count commands';
+  String sheetCommands(int count) =>
+      count == 1 ? '1 command' : '$count commands';
   @override
   String categoryCount(int count) => '$count categories';
   @override

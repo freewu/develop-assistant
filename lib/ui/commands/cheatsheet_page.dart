@@ -159,10 +159,7 @@ class _CheatSheetPageState extends State<CheatSheetPage>
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.13),
-            AppColors.surface,
-          ],
+          colors: [color.withValues(alpha: 0.13), AppColors.surface],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withValues(alpha: 0.28)),
@@ -187,7 +184,10 @@ class _CheatSheetPageState extends State<CheatSheetPage>
               _chip(ct.sheetCommands(detail.commandCount), AppColors.secondary),
               _chip(ct.categoryCount(sheet.groupCount), AppColors.violet),
               if (detail.updated.isNotEmpty)
-                _chip('${ct.updated} ${detail.updated}', AppColors.textSecondary),
+                _chip(
+                  '${ct.updated} ${detail.updated}',
+                  AppColors.textSecondary,
+                ),
             ],
           ),
         ],
@@ -371,10 +371,7 @@ class _GroupCardState extends State<_GroupCard> {
           ),
           if (_expanded)
             for (var i = 0; i < commands.length; i++)
-              _CommandRow(
-                entry: commands[i],
-                showDivider: i > 0,
-              ),
+              _CommandRow(entry: commands[i], showDivider: i > 0),
         ],
       ),
     );
@@ -571,10 +568,7 @@ class _AboutCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               ct.highlights,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             for (final item in detail.highlights)

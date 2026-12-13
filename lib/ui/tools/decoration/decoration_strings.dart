@@ -137,23 +137,19 @@ kDecorationStrings = <AppLanguage, DecorationStrings>{
     attachedArea: 'Pilasters and beam sides',
     wallResult: 'Finish area',
     wallFormula: 'S = ({0} × {1} − {2}) + {3} + {4} = {5} m²',
-    wallHint:
-        'S = length × height − openings + reveals + pilaster and beam sides. Openings up to 0.3 m² are not deducted and attached pilasters and beams are added.',
+    wallHint: 'S = length × height − openings + reveals + pilaster and beam sides. Openings up to 0.3 m² are not deducted and attached pilasters and beams are added.',
     ceilingSection: 'Ceiling finishes',
     netArea: 'Net area between walls',
     beamSideArea: 'Beam side area',
     ceilingResult: 'Finish area',
     ceilingFormula: 'S = {0} + {1} = {2} m²',
-    ceilingHint:
-        'S = net area + beam sides. Openings up to 0.3 m² and partition walls are not deducted.',
+    ceilingHint: 'S = net area + beam sides. Openings up to 0.3 m² and partition walls are not deducted.',
     floorSection: 'Floor finishes',
     structureArea: 'Area of built-in structures',
     floorResult: 'Finish area',
     floorFormula: 'S = {0} − {1} = {2} m²',
-    floorHint:
-        'S = net area − structures and equipment bases rising above the floor. Door openings are included.',
-    note:
-        'Measured with the GB/T 50854-2024 bill-of-quantities rules. Skirtings and window reveals are separate items; only the surface area is measured here.',
+    floorHint: 'S = net area − structures and equipment bases rising above the floor. Door openings are included.',
+    note: 'Measured with the GB/T 50854-2024 bill-of-quantities rules. Skirtings and window reveals are separate items; only the surface area is measured here.',
   ),
   AppLanguage.ja: DecorationStrings(
     tabWall: '壁',
@@ -167,8 +163,7 @@ kDecorationStrings = <AppLanguage, DecorationStrings>{
     attachedArea: '付け柱・梁の側面',
     wallResult: '仕上げ面積',
     wallFormula: 'S = ({0} × {1} − {2}) + {3} + {4} = {5} m²',
-    wallHint:
-        'S = 壁長さ × 壁高さ − 開口部面積 + 開口部側面面積 + 付け柱・梁の側面。0.3 ㎡ 以下の開口は控除せず、付け柱や梁の側面は壁に含めます。',
+    wallHint: 'S = 壁長さ × 壁高さ − 開口部面積 + 開口部側面面積 + 付け柱・梁の側面。0.3 ㎡ 以下の開口は控除せず、付け柱や梁の側面は壁に含めます。',
     ceilingSection: '天井の仕上げ',
     netArea: '壁間の正味面積',
     beamSideArea: '梁の側面面積',
@@ -194,23 +189,19 @@ kDecorationStrings = <AppLanguage, DecorationStrings>{
     attachedArea: 'Caras de pilastras y vigas',
     wallResult: 'Superficie revestida',
     wallFormula: 'S = ({0} × {1} − {2}) + {3} + {4} = {5} m²',
-    wallHint:
-        'S = longitud × altura − huecos + jambas + caras de pilastras y vigas. Los huecos de hasta 0.3 m² no se descuentan y las pilastras adosadas se suman.',
+    wallHint: 'S = longitud × altura − huecos + jambas + caras de pilastras y vigas. Los huecos de hasta 0.3 m² no se descuentan y las pilastras adosadas se suman.',
     ceilingSection: 'Revestimiento de techos',
     netArea: 'Superficie neta entre muros',
     beamSideArea: 'Caras laterales de vigas',
     ceilingResult: 'Superficie revestida',
     ceilingFormula: 'S = {0} + {1} = {2} m²',
-    ceilingHint:
-        'S = superficie neta + caras laterales de vigas. Los huecos de hasta 0.3 m² y los tabiques no se descuentan.',
+    ceilingHint: 'S = superficie neta + caras laterales de vigas. Los huecos de hasta 0.3 m² y los tabiques no se descuentan.',
     floorSection: 'Revestimiento de suelos',
     structureArea: 'Área de elementos salientes',
     floorResult: 'Superficie revestida',
     floorFormula: 'S = {0} − {1} = {2} m²',
-    floorHint:
-        'S = superficie neta − elementos y bases de equipos que sobresalen del suelo. Los huecos de paso se incluyen.',
-    note:
-        'Medido con las reglas GB/T 50854-2024. Los zócalos y las jambas de ventanas son partidas aparte; aquí solo se mide la superficie.',
+    floorHint: 'S = superficie neta − elementos y bases de equipos que sobresalen del suelo. Los huecos de paso se incluyen.',
+    note: 'Medido con las reglas GB/T 50854-2024. Los zócalos y las jambas de ventanas son partidas aparte; aquí solo se mide la superficie.',
   ),
 };
 

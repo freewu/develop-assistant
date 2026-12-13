@@ -157,8 +157,7 @@ kInsulationStrings = <AppLanguage, InsulationStrings>{
     roofAreaFormula: 'S = {0} − {1} = {2} m²',
     volumeResult: 'Insulation volume',
     volumeFormula: 'V = {0} × {1} = {2} m³',
-    roofHint:
-        'S = projected area − openings larger than 0.3 m²; V = S × average thickness, which is how sloped screeds are measured.',
+    roofHint: 'S = projected area − openings larger than 0.3 m²; V = S × average thickness, which is how sloped screeds are measured.',
     wallSection: 'Wall insulation',
     wallLength: 'Wall length L',
     wallHeight: 'Wall height H',
@@ -167,18 +166,15 @@ kInsulationStrings = <AppLanguage, InsulationStrings>{
     thickness: 'Insulation thickness',
     wallAreaResult: 'Insulation area',
     wallAreaFormula: 'S = ({0} × {1} − {2}) + {3} = {4} m²',
-    wallHint:
-        'S = length × height − openings + reveals. Openings up to 0.3 m² are not deducted and reveals are added to the wall.',
+    wallHint: 'S = length × height − openings + reveals. Openings up to 0.3 m² are not deducted and reveals are added to the wall.',
     columnSection: 'Column insulation',
     columnPerimeter: 'Developed centre-line length',
     columnHeight: 'Column height H',
     beamArea: 'Area taken by beams',
     columnAreaResult: 'Insulation area',
     columnAreaFormula: 'S = {0} × {1} − {2} = {3} m²',
-    columnHint:
-        'S = developed centre-line length × height − area taken by beams, and only beam areas over 0.3 m² are deducted.',
-    note:
-        'Measured with the GB/T 50854-2024 bill-of-quantities rules. Thickness follows the drawings; sloped roofs use the average thickness.',
+    columnHint: 'S = developed centre-line length × height − area taken by beams, and only beam areas over 0.3 m² are deducted.',
+    note: 'Measured with the GB/T 50854-2024 bill-of-quantities rules. Thickness follows the drawings; sloped roofs use the average thickness.',
   ),
   AppLanguage.ja: InsulationStrings(
     tabRoof: '屋根',
@@ -224,8 +220,7 @@ kInsulationStrings = <AppLanguage, InsulationStrings>{
     roofAreaFormula: 'S = {0} − {1} = {2} m²',
     volumeResult: 'Volumen de aislamiento',
     volumeFormula: 'V = {0} × {1} = {2} m³',
-    roofHint:
-        'S = superficie proyectada − huecos mayores de 0.3 m²; V = S × espesor medio, que es como se miden las pendientes formadas.',
+    roofHint: 'S = superficie proyectada − huecos mayores de 0.3 m²; V = S × espesor medio, que es como se miden las pendientes formadas.',
     wallSection: 'Aislamiento de muro',
     wallLength: 'Longitud del muro L',
     wallHeight: 'Altura del muro H',
@@ -234,18 +229,15 @@ kInsulationStrings = <AppLanguage, InsulationStrings>{
     thickness: 'Espesor del aislamiento',
     wallAreaResult: 'Superficie aislada',
     wallAreaFormula: 'S = ({0} × {1} − {2}) + {3} = {4} m²',
-    wallHint:
-        'S = longitud × altura − huecos + jambas. Los huecos de hasta 0.3 m² no se descuentan y las jambas se suman al muro.',
+    wallHint: 'S = longitud × altura − huecos + jambas. Los huecos de hasta 0.3 m² no se descuentan y las jambas se suman al muro.',
     columnSection: 'Aislamiento de pilar',
     columnPerimeter: 'Longitud desarrollada del eje',
     columnHeight: 'Altura del pilar H',
     beamArea: 'Área ocupada por vigas',
     columnAreaResult: 'Superficie aislada',
     columnAreaFormula: 'S = {0} × {1} − {2} = {3} m²',
-    columnHint:
-        'S = longitud desarrollada del eje × altura − área ocupada por vigas, y solo se descuentan las vigas de más de 0.3 m².',
-    note:
-        'Medido con las reglas GB/T 50854-2024. El espesor sigue los planos; en cubiertas con pendiente se usa el espesor medio.',
+    columnHint: 'S = longitud desarrollada del eje × altura − área ocupada por vigas, y solo se descuentan las vigas de más de 0.3 m².',
+    note: 'Medido con las reglas GB/T 50854-2024. El espesor sigue los planos; en cubiertas con pendiente se usa el espesor medio.',
   ),
 };
 

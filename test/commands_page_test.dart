@@ -29,7 +29,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('commands-category-cicd')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('cheatsheet-git-ops-commands')), findsOneWidget);
+    expect(
+      find.byKey(const Key('cheatsheet-git-ops-commands')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('cheatsheet-linux-commands')), findsNothing);
 
     // 全局搜索：跨手册命中，结果带出处。

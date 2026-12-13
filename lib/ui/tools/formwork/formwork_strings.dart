@@ -140,8 +140,7 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     columnResult: '模板面积',
     columnFormula: 'S = 2 × ({0} + {1}) × {2} = {3} m²',
     tieFormula: 'S = (2 × ({0} + {1}) + 2 × {2} × {3}) × {4} = {5} m²',
-    tieHint:
-        '构造柱按（截面周长 + 马牙槎展开长度）× 柱高计算：马牙槎每边凸出 60 mm、每米柱高 5 槎，240 × 240 柱每米 1.56 ㎡。',
+    tieHint: '构造柱按（截面周长 + 马牙槎展开长度）× 柱高计算：马牙槎每边凸出 60 mm、每米柱高 5 槎，240 × 240 柱每米 1.56 ㎡。',
     columnHint: '矩形柱 S = 2 ×（截面 a + 截面 b）× 柱高，按模板与混凝土的接触面积计算；柱与梁板交接处按规范另有说明。',
     beamSection: '梁模板',
     beamBottomWidth: '梁底宽 b',
@@ -168,8 +167,7 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     stairFormula: 'S = ({0} + {1}) × {2} = {3} m²',
     stairHint:
         '按侧面展开面积计算，含踏步的踏面与踢面：展开斜长 = 踏步数 × √(踏步宽² + 踏步高²)，再加休息平台长度，最后乘梯段宽。',
-    note:
-        '按《房屋建筑与装饰工程工程量计算规范》GB/T 50854-2024 清单规则计算，单位是模板与混凝土的接触面积（㎡）；实际支模面积与当地定额的取值口径可能不同，以图纸与定额为准。',
+    note: '按《房屋建筑与装饰工程工程量计算规范》GB/T 50854-2024 清单规则计算，单位是模板与混凝土的接触面积（㎡）；实际支模面积与当地定额的取值口径可能不同，以图纸与定额为准。',
   ),
   AppLanguage.zhHant: FormworkStrings(
     tabColumn: '柱',
@@ -186,8 +184,7 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     columnResult: '模板面積',
     columnFormula: 'S = 2 × ({0} + {1}) × {2} = {3} m²',
     tieFormula: 'S = (2 × ({0} + {1}) + 2 × {2} × {3}) × {4} = {5} m²',
-    tieHint:
-        '構造柱按（截面周長 + 馬牙槎展開長度）× 柱高計算：馬牙槎每邊凸出 60 mm、每米柱高 5 槎，240 × 240 柱每米 1.56 ㎡。',
+    tieHint: '構造柱按（截面周長 + 馬牙槎展開長度）× 柱高計算：馬牙槎每邊凸出 60 mm、每米柱高 5 槎，240 × 240 柱每米 1.56 ㎡。',
     columnHint: '矩形柱 S = 2 ×（截面 a + 截面 b）× 柱高，按模板與混凝土的接觸面積計算；柱與樑板交接處按規範另有說明。',
     beamSection: '樑模板',
     beamBottomWidth: '樑底寬 b',
@@ -214,8 +211,7 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     stairFormula: 'S = ({0} + {1}) × {2} = {3} m²',
     stairHint:
         '按側面展開面積計算，含踏步的踏面與踢面：展開斜長 = 踏步數 × √(踏步寬² + 踏步高²)，再加休息平台長度，最後乘梯段寬。',
-    note:
-        '按《房屋建築與裝飾工程工程量計算規範》GB/T 50854-2024 清單規則計算，單位是模板與混凝土的接觸面積（㎡）；實際支模面積與當地定額的取值口徑可能不同，以圖紙與定額為準。',
+    note: '按《房屋建築與裝飾工程工程量計算規範》GB/T 50854-2024 清單規則計算，單位是模板與混凝土的接觸面積（㎡）；實際支模面積與當地定額的取值口徑可能不同，以圖紙與定額為準。',
   ),
   AppLanguage.en: FormworkStrings(
     tabColumn: 'Column',
@@ -232,18 +228,15 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     columnResult: 'Formwork area',
     columnFormula: 'S = 2 × ({0} + {1}) × {2} = {3} m²',
     tieFormula: 'S = (2 × ({0} + {1}) + 2 × {2} × {3}) × {4} = {5} m²',
-    tieHint:
-        'Tie columns take (perimeter + toothed joint development) × height: teeth protrude 60 mm on each side, five per metre of height, so a 240 × 240 column gives 1.56 m² per metre.',
-    columnHint:
-        'Rectangular column S = 2 × (side a + side b) × height, measured on the concrete contact area. Junctions with beams and slabs follow the code separately.',
+    tieHint: 'Tie columns take (perimeter + toothed joint development) × height: teeth protrude 60 mm on each side, five per metre of height, so a 240 × 240 column gives 1.56 m² per metre.',
+    columnHint: 'Rectangular column S = 2 × (side a + side b) × height, measured on the concrete contact area. Junctions with beams and slabs follow the code separately.',
     beamSection: 'Beam formwork',
     beamBottomWidth: 'Beam width b',
     beamHeight: 'Beam depth h',
     beamLength: 'Beam length L',
     beamResult: 'Formwork area',
     beamFormula: 'S = ({0} + 2 × {1}) × {2} = {3} m²',
-    beamHint:
-        'S = (beam width + 2 × beam depth) × length. Where the beam meets a slab the side forms are not reduced by the slab thickness, so the full depth counts.',
+    beamHint: 'S = (beam width + 2 × beam depth) × length. Where the beam meets a slab the side forms are not reduced by the slab thickness, so the full depth counts.',
     wallSection: 'Wall formwork',
     wallLength: 'Wall length L',
     wallHeight: 'Wall height H',
@@ -251,8 +244,7 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     wallSide: 'Reveal area',
     wallResult: 'Formwork area',
     wallFormula: 'S = ({0} × {1} − {2}) + {3} = {4} m²',
-    wallHint:
-        'S = length × height − openings + reveals. Openings up to 0.3 m² are not deducted; reveal formwork is added to the wall.',
+    wallHint: 'S = length × height − openings + reveals. Openings up to 0.3 m² are not deducted; reveal formwork is added to the wall.',
     stairSection: 'Stair formwork',
     stairSteps: 'Number of steps',
     stairTreadWidth: 'Tread width',
@@ -261,10 +253,8 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     stairLanding: 'Landing length',
     stairResult: 'Formwork area',
     stairFormula: 'S = ({0} + {1}) × {2} = {3} m²',
-    stairHint:
-        'Developed side area including treads and risers: developed length = steps × √(tread² + riser²), plus the landing length, all times the flight width.',
-    note:
-        'Measured with the GB/T 50854-2024 bill-of-quantities rules; the unit is the concrete contact area in m². Local norms may measure formwork differently, so drawings and norms govern.',
+    stairHint: 'Developed side area including treads and risers: developed length = steps × √(tread² + riser²), plus the landing length, all times the flight width.',
+    note: 'Measured with the GB/T 50854-2024 bill-of-quantities rules; the unit is the concrete contact area in m². Local norms may measure formwork differently, so drawings and norms govern.',
   ),
   AppLanguage.ja: FormworkStrings(
     tabColumn: '柱',
@@ -281,8 +271,7 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     columnResult: '型枠面積',
     columnFormula: 'S = 2 × ({0} + {1}) × {2} = {3} m²',
     tieFormula: 'S = (2 × ({0} + {1}) + 2 × {2} × {3}) × {4} = {5} m²',
-    tieHint:
-        '袖壁付き柱は（断面周長 + 噛み合わせの展開長さ）× 柱高さで計算します。噛み合わせは片側 60 mm 突出、1 m あたり 5 か所で、240 × 240 の柱は 1 m あたり 1.56 ㎡です。',
+    tieHint: '袖壁付き柱は（断面周長 + 噛み合わせの展開長さ）× 柱高さで計算します。噛み合わせは片側 60 mm 突出、1 m あたり 5 か所で、240 × 240 の柱は 1 m あたり 1.56 ㎡です。',
     columnHint:
         '矩形柱は S = 2 ×（断面 a + 断面 b）× 柱高さ。コンクリートとの接触面積で計算し、梁・スラブとの取り合いは規準によります。',
     beamSection: '梁型枠',
@@ -308,10 +297,8 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     stairLanding: '踊り場長さ',
     stairResult: '型枠面積',
     stairFormula: 'S = ({0} + {1}) × {2} = {3} m²',
-    stairHint:
-        '踏面と蹴上げを含む側面の展開面積で計算します。展開長さ = 段数 × √(踏面² + 蹴上げ²)、これに踊り場長さを足して階段幅を掛けます。',
-    note:
-        'GB/T 50854-2024 の数量計算規則による、コンクリートとの接触面積（㎡）です。実際の型枠面積は地域の積算基準と異なる場合があるため、図面と積算基準によります。',
+    stairHint: '踏面と蹴上げを含む側面の展開面積で計算します。展開長さ = 段数 × √(踏面² + 蹴上げ²)、これに踊り場長さを足して階段幅を掛けます。',
+    note: 'GB/T 50854-2024 の数量計算規則による、コンクリートとの接触面積（㎡）です。実際の型枠面積は地域の積算基準と異なる場合があるため、図面と積算基準によります。',
   ),
   AppLanguage.es: FormworkStrings(
     tabColumn: 'Pilar',
@@ -328,18 +315,15 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     columnResult: 'Superficie de encofrado',
     columnFormula: 'S = 2 × ({0} + {1}) × {2} = {3} m²',
     tieFormula: 'S = (2 × ({0} + {1}) + 2 × {2} × {3}) × {4} = {5} m²',
-    tieHint:
-        'Los pilares de arriostramiento se miden por (perímetro + desarrollo del dentado) × altura: el dentado sobresale 60 mm por lado, cinco por metro, de modo que un pilar de 240 × 240 da 1.56 m² por metro.',
-    columnHint:
-        'Pilar rectangular S = 2 × (lado a + lado b) × altura, medido sobre la superficie de contacto con el hormigón. Los encuentros con vigas y losas siguen la norma aparte.',
+    tieHint: 'Los pilares de arriostramiento se miden por (perímetro + desarrollo del dentado) × altura: el dentado sobresale 60 mm por lado, cinco por metro, de modo que un pilar de 240 × 240 da 1.56 m² por metro.',
+    columnHint: 'Pilar rectangular S = 2 × (lado a + lado b) × altura, medido sobre la superficie de contacto con el hormigón. Los encuentros con vigas y losas siguen la norma aparte.',
     beamSection: 'Encofrado de viga',
     beamBottomWidth: 'Ancho de viga b',
     beamHeight: 'Canto de viga h',
     beamLength: 'Longitud de viga L',
     beamResult: 'Superficie de encofrado',
     beamFormula: 'S = ({0} + 2 × {1}) × {2} = {3} m²',
-    beamHint:
-        'S = (ancho + 2 × canto) × longitud. Donde la viga se encuentra con la losa no se descuenta el espesor, así que cuenta el canto completo.',
+    beamHint: 'S = (ancho + 2 × canto) × longitud. Donde la viga se encuentra con la losa no se descuenta el espesor, así que cuenta el canto completo.',
     wallSection: 'Encofrado de muro',
     wallLength: 'Longitud del muro L',
     wallHeight: 'Altura del muro H',
@@ -347,8 +331,7 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     wallSide: 'Área de jambas',
     wallResult: 'Superficie de encofrado',
     wallFormula: 'S = ({0} × {1} − {2}) + {3} = {4} m²',
-    wallHint:
-        'S = longitud × altura − huecos + jambas. No se descuentan huecos de hasta 0.3 m²; el encofrado de jambas se suma al muro.',
+    wallHint: 'S = longitud × altura − huecos + jambas. No se descuentan huecos de hasta 0.3 m²; el encofrado de jambas se suma al muro.',
     stairSection: 'Encofrado de escalera',
     stairSteps: 'Número de escalones',
     stairTreadWidth: 'Huella',
@@ -357,10 +340,8 @@ kFormworkStrings = <AppLanguage, FormworkStrings>{
     stairLanding: 'Longitud del descansillo',
     stairResult: 'Superficie de encofrado',
     stairFormula: 'S = ({0} + {1}) × {2} = {3} m²',
-    stairHint:
-        'Superficie lateral desarrollada con huellas y contrahuellas: longitud desarrollada = escalones × √(huella² + contrahuella²), más el descansillo, todo por el ancho del tramo.',
-    note:
-        'Medido con las reglas GB/T 50854-2024; la unidad es la superficie de contacto con el hormigón en m². La normativa local puede medir el encofrado de otro modo: mandan los planos y la norma.',
+    stairHint: 'Superficie lateral desarrollada con huellas y contrahuellas: longitud desarrollada = escalones × √(huella² + contrahuella²), más el descansillo, todo por el ancho del tramo.',
+    note: 'Medido con las reglas GB/T 50854-2024; la unidad es la superficie de contacto con el hormigón en m². La normativa local puede medir el encofrado de otro modo: mandan los planos y la norma.',
   ),
 };
 

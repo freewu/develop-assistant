@@ -378,9 +378,8 @@ class _ToolCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
-                onTap: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute<void>(builder: tool.pageBuilder)),
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: tool.pageBuilder)),
                 child: Padding(
                   // 右上角留给图钉，图标与名称整体居中
                   padding: const EdgeInsets.fromLTRB(10, 13, 10, 10),

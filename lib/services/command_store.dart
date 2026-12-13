@@ -105,22 +105,20 @@ class CommandStore {
 
   /// 速查手册列表；[categoryKey] 为空表示全部领域。
   List<CheatSheet> cheatSheets({String? categoryKey}) {
-    final rows = _db.select(
-      '''
+    final rows = _db.select('''
       SELECT s.id, s.slug, s.url, s.name, s.tagline, s.summary, s.icon,
              s.command_count, s.group_count, c.key AS category_key, c.name AS category_name
       FROM cheatsheet s
       JOIN category c ON c.id = s.category_id
       ${categoryKey == null ? '' : 'WHERE c.key = ?'}
       ORDER BY s.position
-      ''',
-      categoryKey == null ? const <Object?>[] : <Object?>[categoryKey],
-    );
+      ''', categoryKey == null ? const <Object?>[] : <Object?>[categoryKey]);
     return [for (final row in rows) _sheetOf(row)];
   }
 
   /// 按 slug 查一部手册（深链用）。
-  CheatSheet? cheatSheetBySlug(String slug) => _sheetWhere('s.slug = ?', [slug]);
+  CheatSheet? cheatSheetBySlug(String slug) =>
+      _sheetWhere('s.slug = ?', [slug]);
 
   /// 按 id 查一部手册（搜索结果跳转用）。
   CheatSheet? cheatSheetById(int id) => _sheetWhere('s.id = ?', [id]);
@@ -141,14 +139,17 @@ class CommandStore {
   /// [query] 非空时只返回命中的命令，命中的分组保持原有顺序，
   /// 没有命中的分组会被丢掉。
   CheatSheetDetail? detail(int sheetId, {String? query}) {
-    final sheetRows = _db.select('''
+    final sheetRows = _db.select(
+      '''
       SELECT s.id, s.slug, s.url, s.name, s.tagline, s.summary, s.icon,
              s.command_count, s.group_count, s.about, s.updated,
              c.key AS category_key, c.name AS category_name
       FROM cheatsheet s
       JOIN category c ON c.id = s.category_id
       WHERE s.id = ?
-    ''', [sheetId]);
+    ''',
+      [sheetId],
+    );
     if (sheetRows.isEmpty) return null;
     final sheet = _sheetOf(sheetRows.first);
     final keyword = (query ?? '').trim();
@@ -168,11 +169,7 @@ class CommandStore {
                   'OR description LIKE ? ESCAPE \'\\\') ORDER BY position',
         keyword.isEmpty
             ? <Object?>[group['id']]
-            : <Object?>[
-                group['id'],
-                _like(keyword),
-                _like(keyword),
-              ],
+            : <Object?>[group['id'], _like(keyword), _like(keyword)],
       );
       if (keyword.isNotEmpty && commandRows.isEmpty) continue;
       groups.add(
@@ -292,8 +289,7 @@ class CommandStore {
   );
 
   /// 把用户输入转成 LIKE 模式，转义 LIKE 的通配符。
-  static String _like(String keyword) =>
-      '%${_escape(keyword)}%';
+  static String _like(String keyword) => '%${_escape(keyword)}%';
 
   static String _prefix(String keyword) => '${_escape(keyword)}%';
 

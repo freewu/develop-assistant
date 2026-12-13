@@ -189,8 +189,7 @@ const MeasureCatalog kWeightCatalog = MeasureCatalog(
         AppLanguage.en:
             '1 stone = 14 lb = 6.35029318 kg, used for body weight in the UK',
         AppLanguage.ja: '1 ストーン = 14 ポンド = 6.35029318 kg、英国で体重に使います',
-        AppLanguage.es:
-            '1 stone = 14 lb = 6,35029318 kg, se usa para el peso corporal en el Reino Unido',
+        AppLanguage.es: '1 stone = 14 lb = 6,35029318 kg, se usa para el peso corporal en el Reino Unido',
       },
     ),
     MeasureUnit(

@@ -279,8 +279,7 @@ const MeasureCatalog kLengthCatalog = MeasureCatalog(
         AppLanguage.en:
             '1 furlong = 10 chains = 201.168 m, used in horse racing',
         AppLanguage.ja: '1 ハロン = 10 チェーン = 201.168 m、競馬で使います',
-        AppLanguage.es:
-            '1 furlong = 10 cadenas = 201,168 m, se usa en carreras de caballos',
+        AppLanguage.es: '1 furlong = 10 cadenas = 201,168 m, se usa en carreras de caballos',
       },
     ),
     // 市制（1 尺 = 1/3 米，故 1 丈 = 10/3 米、1 里 = 500 米）

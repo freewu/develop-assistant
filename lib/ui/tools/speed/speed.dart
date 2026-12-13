@@ -110,11 +110,9 @@ const MeasureCatalog kSpeedCatalog = MeasureCatalog(
       baseDenominator: 10,
       note: '按 15 °C 海平面声速 340.3 米/秒计，随温度变化',
       notes: <AppLanguage, String>{
-        AppLanguage.en:
-            'Based on 340.3 m/s at sea level and 15 °C; varies with temperature',
+        AppLanguage.en: 'Based on 340.3 m/s at sea level and 15 °C; varies with temperature',
         AppLanguage.ja: '海面・15 °C での 340.3 m/s を基準にしています（気温で変わります）',
-        AppLanguage.es:
-            'Basado en 340,3 m/s a nivel del mar y 15 °C; varía con la temperatura',
+        AppLanguage.es: 'Basado en 340,3 m/s a nivel del mar y 15 °C; varía con la temperatura',
       },
     ),
     // 英制

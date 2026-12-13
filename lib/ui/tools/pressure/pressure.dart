@@ -132,8 +132,7 @@ const MeasureCatalog kPressureCatalog = MeasureCatalog(
       baseDenominator: 760,
       note: '1 托 = 1 毫米汞柱 = 101325/760 帕 ≈ 133.32 帕，血压与真空常用',
       notes: <AppLanguage, String>{
-        AppLanguage.en:
-            '1 torr = 1 mmHg = 101325/760 Pa ≈ 133.32 Pa; blood pressure, vacuum',
+        AppLanguage.en: '1 torr = 1 mmHg = 101325/760 Pa ≈ 133.32 Pa; blood pressure, vacuum',
         AppLanguage.ja: '1 トル = 1 水銀柱ミリメートル = 101325/760 パスカル ≈ 133.32 パスカル',
         AppLanguage.es: '1 torr = 1 mmHg = 101325/760 Pa ≈ 133,32 Pa',
       },

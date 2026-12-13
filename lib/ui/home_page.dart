@@ -140,11 +140,7 @@ class _Logo extends StatelessWidget {
           colors: [AppColors.primary, AppColors.secondary],
         ),
       ),
-      child: Icon(
-        Icons.terminal_rounded,
-        size: 20,
-        color: AppColors.onPrimary,
-      ),
+      child: Icon(Icons.terminal_rounded, size: 20, color: AppColors.onPrimary),
     );
   }
 }

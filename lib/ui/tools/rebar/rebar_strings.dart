@@ -99,8 +99,7 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     tableSection: '常用钢筋理论质量',
     tableDiameter: '直径 d',
     tableMass: '理论质量',
-    tableHint:
-        'W = 0.00617 × d²（kg/m）；φ6 ~ φ32 是常用规格，其它直径代入同一个式子即可。表中的数值按规范取整，与公式只差四舍五入。',
+    tableHint: 'W = 0.00617 × d²（kg/m）；φ6 ~ φ32 是常用规格，其它直径代入同一个式子即可。表中的数值按规范取整，与公式只差四舍五入。',
     straightSection: '直钢筋',
     memberLength: '构件长度 l',
     cover: '保护层 c',
@@ -110,14 +109,12 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     lengthResult: '中心线长度 L',
     massResult: '钢筋质量 W',
     straightFormula: 'L = {0} − 2 × {1} + 2 × {2} = {3} mm',
-    straightHint:
-        'L = 构件长度 − 2 × 保护层 + 2 × 弯钩长度；保护层梁 25 mm、板 20 mm、柱 30 mm（设计有规定按设计），180° 弯钩平直段常取 6.25d。',
+    straightHint: 'L = 构件长度 − 2 × 保护层 + 2 × 弯钩长度；保护层梁 25 mm、板 20 mm、柱 30 mm（设计有规定按设计），180° 弯钩平直段常取 6.25d。',
     stirrupSection: '抗震箍筋',
     sectionA: '构件截面 a',
     sectionB: '构件截面 b',
     stirrupFormula: 'L = 2 × ({0} + {1}) − 8 × {2} + 2 × 11.9 × {3} = {4} mm',
-    stirrupHint:
-        'L = 2 ×（a + b）− 8 × 保护层 + 2 × 11.9d，135° 弯钩平直段按 11.9d 计；a、b 取箍筋外皮对应的构件截面尺寸。',
+    stirrupHint: 'L = 2 ×（a + b）− 8 × 保护层 + 2 × 11.9d，135° 弯钩平直段按 11.9d 计；a、b 取箍筋外皮对应的构件截面尺寸。',
     bentSection: '弯起钢筋',
     straightPart: '直段长',
     inclinedPart: '斜段长',
@@ -125,8 +122,7 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     bentFormula: 'L = {0} + {1} − {2} + {3} = {4} mm',
     bentHint: 'L = 直段长 + 斜段长 − 弯曲调整值 + 弯钩长；量度差值按弯折角度取 0.35d ~ 2d（90° 取 2d）。',
     massFormula: 'W = {0} × {1} × 0.00617 × {2}² = {3} kg',
-    note:
-        '按 GB/T 50854-2024 清单规则，以设计图示钢筋中心线长度 × 单位理论质量计算；只计设计标明的搭接与锚固长度，施工搭接（定尺搭接等）不计，已含在综合单价里。',
+    note: '按 GB/T 50854-2024 清单规则，以设计图示钢筋中心线长度 × 单位理论质量计算；只计设计标明的搭接与锚固长度，施工搭接（定尺搭接等）不计，已含在综合单价里。',
   ),
   AppLanguage.zhHant: RebarStrings(
     tabStraight: '直鋼筋',
@@ -136,8 +132,7 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     tableSection: '常用鋼筋理論質量',
     tableDiameter: '直徑 d',
     tableMass: '理論質量',
-    tableHint:
-        'W = 0.00617 × d²（kg/m）；φ6 ~ φ32 是常用規格，其它直徑代入同一個式子即可。表中的數值按規範取整，與公式只差四捨五入。',
+    tableHint: 'W = 0.00617 × d²（kg/m）；φ6 ~ φ32 是常用規格，其它直徑代入同一個式子即可。表中的數值按規範取整，與公式只差四捨五入。',
     straightSection: '直鋼筋',
     memberLength: '構件長度 l',
     cover: '保護層 c',
@@ -147,14 +142,12 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     lengthResult: '中心線長度 L',
     massResult: '鋼筋質量 W',
     straightFormula: 'L = {0} − 2 × {1} + 2 × {2} = {3} mm',
-    straightHint:
-        'L = 構件長度 − 2 × 保護層 + 2 × 彎鉤長度；保護層梁 25 mm、板 20 mm、柱 30 mm（設計有規定按設計），180° 彎鉤平直段常取 6.25d。',
+    straightHint: 'L = 構件長度 − 2 × 保護層 + 2 × 彎鉤長度；保護層梁 25 mm、板 20 mm、柱 30 mm（設計有規定按設計），180° 彎鉤平直段常取 6.25d。',
     stirrupSection: '抗震箍筋',
     sectionA: '構件截面 a',
     sectionB: '構件截面 b',
     stirrupFormula: 'L = 2 × ({0} + {1}) − 8 × {2} + 2 × 11.9 × {3} = {4} mm',
-    stirrupHint:
-        'L = 2 ×（a + b）− 8 × 保護層 + 2 × 11.9d，135° 彎鉤平直段按 11.9d 計；a、b 取箍筋外皮對應的構件截面尺寸。',
+    stirrupHint: 'L = 2 ×（a + b）− 8 × 保護層 + 2 × 11.9d，135° 彎鉤平直段按 11.9d 計；a、b 取箍筋外皮對應的構件截面尺寸。',
     bentSection: '彎起鋼筋',
     straightPart: '直段長',
     inclinedPart: '斜段長',
@@ -162,8 +155,7 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     bentFormula: 'L = {0} + {1} − {2} + {3} = {4} mm',
     bentHint: 'L = 直段長 + 斜段長 − 彎曲調整值 + 彎鉤長；量度差值按彎折角度取 0.35d ~ 2d（90° 取 2d）。',
     massFormula: 'W = {0} × {1} × 0.00617 × {2}² = {3} kg',
-    note:
-        '按 GB/T 50854-2024 清單規則，以設計圖示鋼筋中心線長度 × 單位理論質量計算；只計設計標明的搭接與錨固長度，施工搭接（定尺搭接等）不計，已含於綜合單價。',
+    note: '按 GB/T 50854-2024 清單規則，以設計圖示鋼筋中心線長度 × 單位理論質量計算；只計設計標明的搭接與錨固長度，施工搭接（定尺搭接等）不計，已含於綜合單價。',
   ),
   AppLanguage.en: RebarStrings(
     tabStraight: 'Straight bar',
@@ -173,8 +165,7 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     tableSection: 'Theoretical mass of common bars',
     tableDiameter: 'Diameter d',
     tableMass: 'Mass per metre',
-    tableHint:
-        'W = 0.00617 × d² (kg/m). φ6 to φ32 are the common sizes; any other diameter goes into the same formula. Table values are the rounded standard ones.',
+    tableHint: 'W = 0.00617 × d² (kg/m). φ6 to φ32 are the common sizes; any other diameter goes into the same formula. Table values are the rounded standard ones.',
     straightSection: 'Straight bar',
     memberLength: 'Member length l',
     cover: 'Concrete cover c',
@@ -184,24 +175,20 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     lengthResult: 'Centre-line length L',
     massResult: 'Bar mass W',
     straightFormula: 'L = {0} − 2 × {1} + 2 × {2} = {3} mm',
-    straightHint:
-        'L = member length − 2 × cover + 2 × hook. Cover is 25 mm for beams, 20 mm for slabs, 30 mm for columns unless the drawings say otherwise; a 180° hook takes about 6.25d.',
+    straightHint: 'L = member length − 2 × cover + 2 × hook. Cover is 25 mm for beams, 20 mm for slabs, 30 mm for columns unless the drawings say otherwise; a 180° hook takes about 6.25d.',
     stirrupSection: 'Seismic stirrup',
     sectionA: 'Section a',
     sectionB: 'Section b',
     stirrupFormula: 'L = 2 × ({0} + {1}) − 8 × {2} + 2 × 11.9 × {3} = {4} mm',
-    stirrupHint:
-        'L = 2 × (a + b) − 8 × cover + 2 × 11.9d for 135° hooks; a and b are the member section measured to the outside of the stirrup.',
+    stirrupHint: 'L = 2 × (a + b) − 8 × cover + 2 × 11.9d for 135° hooks; a and b are the member section measured to the outside of the stirrup.',
     bentSection: 'Bent-up bar',
     straightPart: 'Straight part',
     inclinedPart: 'Inclined part',
     bendAdjustment: 'Bend deduction',
     bentFormula: 'L = {0} + {1} − {2} + {3} = {4} mm',
-    bentHint:
-        'L = straight part + inclined part − bend deduction + hook. The deduction is 0.35d to 2d depending on the bend angle (2d for 90°).',
+    bentHint: 'L = straight part + inclined part − bend deduction + hook. The deduction is 0.35d to 2d depending on the bend angle (2d for 90°).',
     massFormula: 'W = {0} × {1} × 0.00617 × {2}² = {3} kg',
-    note:
-        'Measured with GB/T 50854-2024: centre-line length × theoretical unit mass. Only laps and anchorages shown on the drawings count; construction laps are excluded and covered by the unit rate.',
+    note: 'Measured with GB/T 50854-2024: centre-line length × theoretical unit mass. Only laps and anchorages shown on the drawings count; construction laps are excluded and covered by the unit rate.',
   ),
   AppLanguage.ja: RebarStrings(
     tabStraight: '直筋',
@@ -222,14 +209,12 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     lengthResult: '中心線長さ L',
     massResult: '鉄筋質量 W',
     straightFormula: 'L = {0} − 2 × {1} + 2 × {2} = {3} mm',
-    straightHint:
-        'L = 部材長さ − 2 × かぶり厚 + 2 × フック長。かぶり厚は梁 25 mm・スラブ 20 mm・柱 30 mm（図面指定があれば図面優先）、180° フックの定着は通常 6.25d。',
+    straightHint: 'L = 部材長さ − 2 × かぶり厚 + 2 × フック長。かぶり厚は梁 25 mm・スラブ 20 mm・柱 30 mm（図面指定があれば図面優先）、180° フックの定着は通常 6.25d。',
     stirrupSection: '耐震帯筋',
     sectionA: '断面 a',
     sectionB: '断面 b',
     stirrupFormula: 'L = 2 × ({0} + {1}) − 8 × {2} + 2 × 11.9 × {3} = {4} mm',
-    stirrupHint:
-        'L = 2 ×（a + b）− 8 × かぶり厚 + 2 × 11.9d。135° フックの余長を 11.9d として算定し、a・b は帯筋の外側で測った断面寸法。',
+    stirrupHint: 'L = 2 ×（a + b）− 8 × かぶり厚 + 2 × 11.9d。135° フックの余長を 11.9d として算定し、a・b は帯筋の外側で測った断面寸法。',
     bentSection: '折曲げ筋',
     straightPart: '直線部',
     inclinedPart: '斜め部',
@@ -237,8 +222,7 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     bentFormula: 'L = {0} + {1} − {2} + {3} = {4} mm',
     bentHint: 'L = 直線部 + 斜め部 − 折曲げ補正値 + フック長。補正値は折曲げ角度により 0.35d〜2d（90° は 2d）。',
     massFormula: 'W = {0} × {1} × 0.00617 × {2}² = {3} kg',
-    note:
-        'GB/T 50854-2024 の数量規則により、設計図の中心線長さ × 単位理論質量で算定。図示された重ね継手と定着長さのみを算入し、施工上の重ね継手は含めません（単価に含む）。',
+    note: 'GB/T 50854-2024 の数量規則により、設計図の中心線長さ × 単位理論質量で算定。図示された重ね継手と定着長さのみを算入し、施工上の重ね継手は含めません（単価に含む）。',
   ),
   AppLanguage.es: RebarStrings(
     tabStraight: 'Barra recta',
@@ -248,8 +232,7 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     tableSection: 'Masa teórica de barras comunes',
     tableDiameter: 'Diámetro d',
     tableMass: 'Masa por metro',
-    tableHint:
-        'W = 0.00617 × d² (kg/m). φ6 a φ32 son los calibres habituales; cualquier otro diámetro usa la misma fórmula. Los valores de la tabla son los redondeados de norma.',
+    tableHint: 'W = 0.00617 × d² (kg/m). φ6 a φ32 son los calibres habituales; cualquier otro diámetro usa la misma fórmula. Los valores de la tabla son los redondeados de norma.',
     straightSection: 'Barra recta',
     memberLength: 'Longitud del elemento l',
     cover: 'Recubrimiento c',
@@ -259,24 +242,20 @@ kRebarStrings = <AppLanguage, RebarStrings>{
     lengthResult: 'Longitud en eje L',
     massResult: 'Masa de acero W',
     straightFormula: 'L = {0} − 2 × {1} + 2 × {2} = {3} mm',
-    straightHint:
-        'L = longitud del elemento − 2 × recubrimiento + 2 × gancho. Recubrimiento: 25 mm en vigas, 20 mm en losas, 30 mm en pilares (manda el plano); el gancho de 180° suele tomar 6.25d.',
+    straightHint: 'L = longitud del elemento − 2 × recubrimiento + 2 × gancho. Recubrimiento: 25 mm en vigas, 20 mm en losas, 30 mm en pilares (manda el plano); el gancho de 180° suele tomar 6.25d.',
     stirrupSection: 'Estribo antisísmico',
     sectionA: 'Sección a',
     sectionB: 'Sección b',
     stirrupFormula: 'L = 2 × ({0} + {1}) − 8 × {2} + 2 × 11.9 × {3} = {4} mm',
-    stirrupHint:
-        'L = 2 × (a + b) − 8 × recubrimiento + 2 × 11.9d para ganchos de 135°; a y b son la sección medida al exterior del estribo.',
+    stirrupHint: 'L = 2 × (a + b) − 8 × recubrimiento + 2 × 11.9d para ganchos de 135°; a y b son la sección medida al exterior del estribo.',
     bentSection: 'Barra doblada',
     straightPart: 'Tramo recto',
     inclinedPart: 'Tramo inclinado',
     bendAdjustment: 'Corrección por doblez',
     bentFormula: 'L = {0} + {1} − {2} + {3} = {4} mm',
-    bentHint:
-        'L = tramo recto + tramo inclinado − corrección por doblez + gancho. La corrección va de 0.35d a 2d según el ángulo (2d para 90°).',
+    bentHint: 'L = tramo recto + tramo inclinado − corrección por doblez + gancho. La corrección va de 0.35d a 2d según el ángulo (2d para 90°).',
     massFormula: 'W = {0} × {1} × 0.00617 × {2}² = {3} kg',
-    note:
-        'Medido con GB/T 50854-2024: longitud en eje × masa teórica unitaria. Solo cuentan los solapes y anclajes indicados en el plano; los solapes de ejecución quedan en el precio unitario.',
+    note: 'Medido con GB/T 50854-2024: longitud en eje × masa teórica unitaria. Solo cuentan los solapes y anclajes indicados en el plano; los solapes de ejecución quedan en el precio unitario.',
   ),
 };
 

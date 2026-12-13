@@ -59,8 +59,7 @@ const MeasureCatalog kTemperatureCatalog = MeasureCatalog(
         AppLanguage.en:
             'Absolute zero = 0 K = −273.15 °C; same step size as Celsius',
         AppLanguage.ja: '絶対零度 = 0 K = −273.15 °C、目盛りの間隔は摂氏と同じです',
-        AppLanguage.es:
-            'Cero absoluto = 0 K = −273,15 °C; el intervalo es igual que en Celsius',
+        AppLanguage.es: 'Cero absoluto = 0 K = −273,15 °C; el intervalo es igual que en Celsius',
       },
     ),
     // 英制

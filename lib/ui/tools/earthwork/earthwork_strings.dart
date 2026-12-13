@@ -90,8 +90,7 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     excavationResult: '开挖体积',
     excavationFormula:
         'V = ({0} m + 2 × {1} m) × ({2} m + 2 × {1} m) × {3} m = {4} m³',
-    excavationHint:
-        'V =（a + 2c）×（b + 2c）× H。a、b 是基础垫层底长宽，c 是工作面（清单默认 600 mm，图纸有规定按图纸）；清单不计算放坡量，放坡由投标人综合考虑。',
+    excavationHint: 'V =（a + 2c）×（b + 2c）× H。a、b 是基础垫层底长宽，c 是工作面（清单默认 600 mm，图纸有规定按图纸）；清单不计算放坡量，放坡由投标人综合考虑。',
     trenchSection: '管沟土方',
     pipeDiameter: '管外径',
     pipeLength: '管沟长度 L',
@@ -99,8 +98,7 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     trenchFormula: 'V = ({0} m + 2 × {1} m) × {2} m × {3} m = {4} m³',
     trenchHint:
         'V =（管外径 + 2c）× H × L，有垫层与无垫层用同一个式子（垫层外扩宽度并入工作面 c）；各类井的土方并入管沟计算。',
-    note:
-        '按《房屋建筑与装饰工程工程量计算规范》GB/T 50854-2024 清单规则计算，不含放坡与支护；实际结算以图纸、施工组织设计与当地定额为准。',
+    note: '按《房屋建筑与装饰工程工程量计算规范》GB/T 50854-2024 清单规则计算，不含放坡与支护；实际结算以图纸、施工组织设计与当地定额为准。',
   ),
   AppLanguage.zhHant: EarthworkStrings(
     tabLeveling: '場地平整',
@@ -120,8 +118,7 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     excavationResult: '開挖體積',
     excavationFormula:
         'V = ({0} m + 2 × {1} m) × ({2} m + 2 × {1} m) × {3} m = {4} m³',
-    excavationHint:
-        'V =（a + 2c）×（b + 2c）× H。a、b 是基礎墊層底長寬，c 是工作面（清單預設 600 mm，圖紙有規定按圖紙）；清單不計算放坡量，放坡由投標人綜合考慮。',
+    excavationHint: 'V =（a + 2c）×（b + 2c）× H。a、b 是基礎墊層底長寬，c 是工作面（清單預設 600 mm，圖紙有規定按圖紙）；清單不計算放坡量，放坡由投標人綜合考慮。',
     trenchSection: '管溝土方',
     pipeDiameter: '管外徑',
     pipeLength: '管溝長度 L',
@@ -129,8 +126,7 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     trenchFormula: 'V = ({0} m + 2 × {1} m) × {2} m × {3} m = {4} m³',
     trenchHint:
         'V =（管外徑 + 2c）× H × L，有墊層與無墊層用同一個式子（墊層外擴寬度併入工作面 c）；各類井的土方併入管溝計算。',
-    note:
-        '按《房屋建築與裝飾工程工程量計算規範》GB/T 50854-2024 清單規則計算，不含放坡與支護；實際結算以圖紙、施工組織設計與當地定額為準。',
+    note: '按《房屋建築與裝飾工程工程量計算規範》GB/T 50854-2024 清單規則計算，不含放坡與支護；實際結算以圖紙、施工組織設計與當地定額為準。',
   ),
   AppLanguage.en: EarthworkStrings(
     tabLeveling: 'Site grading',
@@ -141,8 +137,7 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     buildingWidth: 'Ground-floor outer width B',
     levelingResult: 'Grading area',
     levelingFormula: 'S = {0} m × {1} m = {2} m²',
-    levelingHint:
-        'S = outer horizontal area of the ground floor. Only cut and fill within ±30 cm counts; deeper work is measured as excavation.',
+    levelingHint: 'S = outer horizontal area of the ground floor. Only cut and fill within ±30 cm counts; deeper work is measured as excavation.',
     excavationSection: 'Foundation pit / trench excavation',
     baseLength: 'Cushion bottom length a',
     baseWidth: 'Cushion bottom width b',
@@ -151,17 +146,14 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     excavationResult: 'Excavated volume',
     excavationFormula:
         'V = ({0} m + 2 × {1} m) × ({2} m + 2 × {1} m) × {3} m = {4} m³',
-    excavationHint:
-        'V = (a + 2c) × (b + 2c) × H, where a and b are the cushion bottom dimensions and c the working space (600 mm by default, drawings take precedence). Slopes are not measured under the bill-of-quantities rules; bidders allow for them.',
+    excavationHint: 'V = (a + 2c) × (b + 2c) × H, where a and b are the cushion bottom dimensions and c the working space (600 mm by default, drawings take precedence). Slopes are not measured under the bill-of-quantities rules; bidders allow for them.',
     trenchSection: 'Pipe trench earthwork',
     pipeDiameter: 'Pipe outer diameter',
     pipeLength: 'Trench length L',
     trenchResult: 'Trench volume',
     trenchFormula: 'V = ({0} m + 2 × {1} m) × {2} m × {3} m = {4} m³',
-    trenchHint:
-        'V = (outside diameter + 2c) × H × L, the same formula with or without a cushion (the cushion extension is folded into c). Earthwork of manholes and pits is added to the trench.',
-    note:
-        'Measured with the GB/T 50854-2024 bill-of-quantities rules, slopes and shoring excluded; drawings, method statements and local norms govern at settlement.',
+    trenchHint: 'V = (outside diameter + 2c) × H × L, the same formula with or without a cushion (the cushion extension is folded into c). Earthwork of manholes and pits is added to the trench.',
+    note: 'Measured with the GB/T 50854-2024 bill-of-quantities rules, slopes and shoring excluded; drawings, method statements and local norms govern at settlement.',
   ),
   AppLanguage.ja: EarthworkStrings(
     tabLeveling: '敷地均し',
@@ -181,15 +173,13 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     excavationResult: '掘削体積',
     excavationFormula:
         'V = ({0} m + 2 × {1} m) × ({2} m + 2 × {1} m) × {3} m = {4} m³',
-    excavationHint:
-        'V =（a + 2c）×（b + 2c）× H。a・b は基礎捨てコン底の寸法、c は余掘り（既定 600 mm、図面指定があれば図面優先）。数量表では法勾配分は算入せず、入札者が考慮します。',
+    excavationHint: 'V =（a + 2c）×（b + 2c）× H。a・b は基礎捨てコン底の寸法、c は余掘り（既定 600 mm、図面指定があれば図面優先）。数量表では法勾配分は算入せず、入札者が考慮します。',
     trenchSection: '配管溝の土工',
     pipeDiameter: '管の外径',
     pipeLength: '溝の長さ L',
     trenchResult: '溝の体積',
     trenchFormula: 'V = ({0} m + 2 × {1} m) × {2} m × {3} m = {4} m³',
-    trenchHint:
-        'V =（管外径 + 2c）× H × L。捨てコンあり・なしで同じ式（捨てコンの張り出しは c に含める）。マンホール等の土量は溝に算入します。',
+    trenchHint: 'V =（管外径 + 2c）× H × L。捨てコンあり・なしで同じ式（捨てコンの張り出しは c に含める）。マンホール等の土量は溝に算入します。',
     note:
         'GB/T 50854-2024 の数量計算規則による算定で、法勾配と山留めは含みません。精算は図面・施工計画・地域の積算基準によります。',
   ),
@@ -202,8 +192,7 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     buildingWidth: 'Ancho exterior planta baja B',
     levelingResult: 'Área nivelada',
     levelingFormula: 'S = {0} m × {1} m = {2} m²',
-    levelingHint:
-        'S = superficie horizontal exterior de la planta baja. Solo cuenta el desmonte y relleno dentro de ±30 cm; más profundidad se mide como excavación.',
+    levelingHint: 'S = superficie horizontal exterior de la planta baja. Solo cuenta el desmonte y relleno dentro de ±30 cm; más profundidad se mide como excavación.',
     excavationSection: 'Excavación de foso / zanja',
     baseLength: 'Longitud base del solado a',
     baseWidth: 'Ancho base del solado b',
@@ -212,17 +201,14 @@ kEarthworkStrings = <AppLanguage, EarthworkStrings>{
     excavationResult: 'Volumen excavado',
     excavationFormula:
         'V = ({0} m + 2 × {1} m) × ({2} m + 2 × {1} m) × {3} m = {4} m³',
-    excavationHint:
-        'V = (a + 2c) × (b + 2c) × H, con a y b las dimensiones de la base del solado y c el espacio de trabajo (600 mm por defecto; manda el plano). La medición no incluye taludes; el licitador los considera.',
+    excavationHint: 'V = (a + 2c) × (b + 2c) × H, con a y b las dimensiones de la base del solado y c el espacio de trabajo (600 mm por defecto; manda el plano). La medición no incluye taludes; el licitador los considera.',
     trenchSection: 'Movimiento de tierras en zanja',
     pipeDiameter: 'Diámetro exterior del tubo',
     pipeLength: 'Longitud de la zanja L',
     trenchResult: 'Volumen de zanja',
     trenchFormula: 'V = ({0} m + 2 × {1} m) × {2} m × {3} m = {4} m³',
-    trenchHint:
-        'V = (diámetro exterior + 2c) × H × L, la misma fórmula con o sin solado (el ensanche del solado se suma a c). Las tierras de pozos y arquetas se añaden a la zanja.',
-    note:
-        'Medido con las reglas de medición GB/T 50854-2024, sin taludes ni entibación; en la liquidación mandan los planos, el estudio de ejecución y la normativa local.',
+    trenchHint: 'V = (diámetro exterior + 2c) × H × L, la misma fórmula con o sin solado (el ensanche del solado se suma a c). Las tierras de pozos y arquetas se añaden a la zanja.',
+    note: 'Medido con las reglas de medición GB/T 50854-2024, sin taludes ni entibación; en la liquidación mandan los planos, el estudio de ejecución y la normativa local.',
   ),
 };
 
