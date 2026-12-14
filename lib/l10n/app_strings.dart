@@ -30,6 +30,13 @@ abstract class AppStrings {
   /// 「12 个应用」这类计数文案，[count] 为工具数量。
   String toolsCount(int count);
 
+  /// 分类筛选下拉里的「全部分类」。
+  String get toolsCategoryAll;
+
+  /// 工具分类名（工具页按分类分组展示）。
+  String get toolsCategoryCodec;
+  String get toolsCategoryCrypto;
+
   /// 工具页搜索框的提示语。
   String get toolsSearchHint;
 
@@ -82,7 +89,14 @@ class _ZhHansStrings extends AppStrings {
   @override
   String toolsCount(int count) => '$count 个应用';
   @override
-  String get toolsSearchHint => '搜索工具名称';
+  String get toolsCategoryAll => '全部分类';
+  @override
+  String get toolsCategoryCodec => '编解码';
+  @override
+  String get toolsCategoryCrypto => '加解密';
+
+  @override
+  String get toolsSearchHint => '搜索工具名称 / 分类名';
   @override
   String get toolsSearchResults => '搜索结果';
   @override
@@ -145,7 +159,14 @@ class _ZhHantStrings extends AppStrings {
   @override
   String toolsCount(int count) => '$count 個應用';
   @override
-  String get toolsSearchHint => '搜尋工具名稱';
+  String get toolsCategoryAll => '全部分類';
+  @override
+  String get toolsCategoryCodec => '編解碼';
+  @override
+  String get toolsCategoryCrypto => '加解密';
+
+  @override
+  String get toolsSearchHint => '搜尋工具名稱 / 分類名';
   @override
   String get toolsSearchResults => '搜尋結果';
   @override
@@ -208,7 +229,14 @@ class _EnStrings extends AppStrings {
   @override
   String toolsCount(int count) => '$count apps';
   @override
-  String get toolsSearchHint => 'Search tool name';
+  String get toolsCategoryAll => 'All categories';
+  @override
+  String get toolsCategoryCodec => 'Encode';
+  @override
+  String get toolsCategoryCrypto => 'Crypto';
+
+  @override
+  String get toolsSearchHint => 'Search tool or category name';
   @override
   String get toolsSearchResults => 'Results';
   @override
@@ -275,7 +303,14 @@ class _JaStrings extends AppStrings {
   @override
   String toolsCount(int count) => '$count 個のアプリ';
   @override
-  String get toolsSearchHint => 'ツール名で検索';
+  String get toolsCategoryAll => 'すべての分類';
+  @override
+  String get toolsCategoryCodec => 'エンコード';
+  @override
+  String get toolsCategoryCrypto => '暗号';
+
+  @override
+  String get toolsSearchHint => 'ツール名 / 分類名で検索';
   @override
   String get toolsSearchResults => '検索結果';
   @override
@@ -334,11 +369,19 @@ class _EsStrings extends AppStrings {
   @override
   String get toolsEmpty => 'Aún no hay herramientas';
   @override
-  String get toolsEmptyHint => 'Las herramientas integradas se irán añadiendo poco a poco.';
+  String get toolsEmptyHint =>
+      'Las herramientas integradas se irán añadiendo poco a poco.';
   @override
   String toolsCount(int count) => '$count aplicaciones';
   @override
-  String get toolsSearchHint => 'Buscar nombre de la herramienta';
+  String get toolsCategoryAll => 'Todas las categorías';
+  @override
+  String get toolsCategoryCodec => 'Codificación';
+  @override
+  String get toolsCategoryCrypto => 'Cifrado';
+
+  @override
+  String get toolsSearchHint => 'Buscar herramienta o categoría';
   @override
   String get toolsSearchResults => 'Resultados';
   @override

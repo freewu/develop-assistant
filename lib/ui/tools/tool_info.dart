@@ -4,6 +4,24 @@ import '../../l10n/app_i18n.dart';
 import '../../l10n/app_language.dart';
 import '../../state/app_appearance.dart';
 
+/// 工具分类。工具页按这个顺序分组展示，分类名随界面语言变化。
+///
+/// 分类只影响「怎么分组」，具体的展示顺序仍是 `tool_catalog.dart` 里 `kTools`
+/// 的顺序；加新分类时在枚举末尾追加，并在 [label] 里补一条分支。
+enum ToolCategory {
+  /// 编解码（Base64、URL、BCD……）。
+  codec,
+
+  /// 加解密（AES、RSA、古典密码……）。
+  crypto;
+
+  /// 当前语言下的分类名。
+  String get label => switch (this) {
+    ToolCategory.codec => t.toolsCategoryCodec,
+    ToolCategory.crypto => t.toolsCategoryCrypto,
+  };
+}
+
 /// 一张工具卡片的文案：名称与卖点。
 @immutable
 class ToolText {
@@ -24,6 +42,7 @@ class ToolText {
 class ToolInfo {
   const ToolInfo({
     required this.id,
+    required this.category,
     required this.lang,
     required this.icon,
     required this.color,
@@ -33,6 +52,9 @@ class ToolInfo {
 
   /// 深链与测试用的稳定标识，同时也是 `?tool=` 参数值。
   final String id;
+
+  /// 所属分类，决定在工具页里归到哪一组。
+  final ToolCategory category;
 
   /// 多语言文案，缺某语言时回落简体中文。
   final Map<AppLanguage, ToolText> lang;

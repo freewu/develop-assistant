@@ -84,6 +84,8 @@ Justfile                        常用命令封装（just check / just ship …�
 - **新增工具**：新建 `lib/ui/tools/<分类>/<tool>/`（`<tool>_page.dart`、`<tool>_lang.dart`、
   `defined.dart` 三件套），再在 `tool_catalog.dart` 的 `kTools` 里追加一行；纯算法单独放
   一个文件，不依赖 Flutter，方便在 `test/codec_test.dart` 里直接单测。
+  `defined.dart` 里的 `category:` 决定工具页归到哪一组（`ToolCategory`），新增分类要同时补
+  5 种语言的分类名（`app_strings.dart` 的 `toolsCategory*`）。
 - **SQLite**：`package:sqlite3` 用仓库内源码编译（`pubspec.yaml` 的 `hooks.user_defines`），
   **不要**换回 `sqlite3_flutter_libs`，也不要让构建时去 GitHub 下预编译二进制（本机访问超时）。
 - **数据源**：命令数据只由 `tool/fetch_commands.py` 生成，界面上不展示数据来源链接。
@@ -91,7 +93,8 @@ Justfile                        常用命令封装（just check / just ship …�
   分类筛选条需 `dragUntilVisible` 才能滚到靠后的 chip；新增编解码算法请把参考向量加到
   `test/codec_test.dart`（向量多取自 magic-tools 源码注释）。
 - **依赖**：新增依赖前先确认离线可用（`flutter pub get --offline`）；`pubspec.lock` 已纳入版本管理。
-  目前除 Flutter 外只有 `sqlite3`、`crypto`（JWT / 加密类工具的 HMAC）与 `web`。
+  目前除 Flutter 外只有 `sqlite3`、`web`、`crypto`（HMAC）、`pointycastle` + `asn1lib`
+  （加解密类工具的分组密码与 RSA 密钥解析）。
 
 ## 环境备忘（本机 Windows）
 

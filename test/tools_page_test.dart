@@ -110,4 +110,37 @@ void main() {
     expect(find.textContaining('张三'), findsWidgets);
     expect(find.byKey(const Key('jwt-error')), findsNothing);
   });
+
+  testWidgets('工具页按分类分组，下拉筛选与右侧计数同步', (tester) async {
+    await pumpTools(tester);
+
+    // 分类分组标题带数量，工具栏右侧是过滤后的总数。
+    expect(find.text('编解码'), findsWidgets);
+    expect(find.text('( 13 )'), findsOneWidget);
+    expect(find.byKey(const Key('tools-count')), findsOneWidget);
+    expect(
+      (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
+      '13 个应用',
+    );
+
+    // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
+    await tester.enterText(find.byKey(const Key('tools-search')), '编解码');
+    await tester.pumpAndSettle();
+    expect(find.text('Base64 编解码'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tools-search-clear')));
+    await tester.pumpAndSettle();
+
+    // 下拉里只列出有工具的分类（加解密还没迁入，不出现），选中后仍列出全部。
+    await tester.tap(find.byKey(const Key('tools-category')));
+    await tester.pumpAndSettle();
+    expect(find.text('全部分类'), findsWidgets);
+    expect(find.text('加解密'), findsNothing);
+    await tester.tap(find.text('编解码').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Base64 编解码'), findsOneWidget);
+    expect(
+      (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
+      '13 个应用',
+    );
+  });
 }

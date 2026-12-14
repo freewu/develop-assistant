@@ -46,9 +46,9 @@ lib/
   state/                   设置控制器、外观刷新通知
   theme/app_theme.dart     深/浅两套配色，品牌色 #0C8918
   ui/commands/             命令页（列表、详情、图标映射、复制动作）
-  ui/tools/                工具页外壳与各内置工具
-    tools_page.dart        工具列表（网格卡片 + 搜索）
-    tool_catalog.dart      工具汇总（kTools 顺序即展示顺序）
+  ui/tools_page.dart       工具页：搜索 + 分类下拉 + 按分类分组的应用墙（对齐 magic-tools）
+  ui/tools/                各内置工具（目录 = 分类）
+    tool_catalog.dart      工具汇总（kTools 顺序即展示顺序，也是分组依据）
     codec/                 编解码分类：每个工具一个目录（<tool>_page / _lang / defined）
       *_codec.dart         Base64、Base58、BCD、Gzip、Punycode 等纯算法（可直接单测）
       codec_workbench.dart 输入框 / 输出框 / 编码解码按钮的通用工作台

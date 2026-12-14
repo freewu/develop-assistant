@@ -5,10 +5,13 @@ import '../state/app_appearance.dart';
 import '../theme/app_theme.dart';
 import 'tools/tool_catalog.dart';
 
-/// 「工具」页：以应用商店的风格列出内置的开发者小工具，点开即可使用。
+/// 「工具」页：按分类分组的应用墙，样式对齐 magic-tools 的应用商店——
 ///
-/// 工具按 [visibleTools] 的顺序排列；一个都没有时显示空态（工具正在从
-/// magic-tools 逐步迁入）。有关键词时按名称与卖点过滤，大小写不敏感。
+/// - 顶部工具栏：搜索框 + 分类下拉 + 过滤后的应用总数；
+/// - 每个分类一条虚线分割（分类名 + 数量），下面一排「图标 + 名称」的小卡片；
+/// - 点卡片打开工具页。
+///
+/// 搜索匹配工具名、卖点与分类名，关键词前后空格忽略、大小写不敏感。
 class ToolsPage extends StatelessWidget {
   const ToolsPage({super.key});
 
@@ -37,19 +40,10 @@ class _ToolsBodyState extends State<_ToolsBody> {
   /// 当前的搜索关键词（原样保存，比较时再转小写）。
   String _query = '';
 
-  bool get _searching => _query.trim().isNotEmpty;
+  /// 当前选中的分类，null 表示「全部分类」。
+  ToolCategory? _category;
 
-  /// 按名称与卖点过滤，关键词前后空格忽略、大小写不敏感。
-  List<ToolInfo> get _matched {
-    final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return visibleTools;
-    return <ToolInfo>[
-      for (final tool in visibleTools)
-        if (tool.name.toLowerCase().contains(query) ||
-            tool.tagline.toLowerCase().contains(query))
-          tool,
-    ];
-  }
+  bool get _searching => _query.trim().isNotEmpty;
 
   @override
   void dispose() {
@@ -62,106 +56,193 @@ class _ToolsBodyState extends State<_ToolsBody> {
     setState(() => _query = '');
   }
 
+  /// 只保留分类名 / 工具名 / 卖点命中关键词的工具。
+  bool _matches(ToolInfo tool, String query) {
+    if (query.isEmpty) return true;
+    final category = tool.category;
+    return tool.name.toLowerCase().contains(query) ||
+        tool.tagline.toLowerCase().contains(query) ||
+        category.label.toLowerCase().contains(query);
+  }
+
+  /// 过滤后的工具，保持 [kTools] 里的顺序。
+  List<ToolInfo> get _matched {
+    final query = _query.trim().toLowerCase();
+    return <ToolInfo>[
+      for (final tool in kTools)
+        if (tool.isAvailable &&
+            (_category == null || tool.category == _category) &&
+            _matches(tool, query))
+          tool,
+    ];
+  }
+
+  /// 下拉里只列出「确实有工具」的分类。
+  List<ToolCategory> get _categories => <ToolCategory>[
+    for (final category in ToolCategory.values)
+      if (kTools.any((tool) => tool.isAvailable && tool.category == category))
+        category,
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final tools = visibleTools;
-    if (tools.isEmpty) {
+    // 分类筛选失效（比如该分类的工具都被语言过滤掉了）时回落到「全部分类」。
+    if (_category != null && !_categories.contains(_category)) {
+      _category = null;
+    }
+
+    if (kTools.every((tool) => !tool.isAvailable)) {
       return Column(
-        children: [_buildHeader(0), const Expanded(child: _EmptyTools())],
+        children: [
+          _buildHeader(),
+          const Expanded(child: _EmptyTools()),
+        ],
       );
     }
 
     final matched = _matched;
     return Column(
       children: [
-        _buildHeader(tools.length),
-        _buildSearchBar(),
+        _buildHeader(),
+        _buildToolbar(matched.length),
         Expanded(
-          child: CustomScrollView(
-            slivers: [
-              if (matched.isEmpty)
-                _emptyResults()
-              else ...[
-                if (_searching)
-                  _sectionHeader(
-                    icon: Icons.search_rounded,
-                    title: t.toolsSearchResults,
-                    trailing: t.toolsCount(matched.length),
-                  ),
-                _grid(matched),
-              ],
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
-            ],
-          ),
+          child: matched.isEmpty ? _emptyResults() : _categoryGroups(matched),
         ),
       ],
     );
   }
 
-  Widget _buildSearchBar() {
+  Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-      child: TextField(
-        key: const Key('tools-search'),
-        controller: _search,
-        textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 13),
-        onChanged: (value) => setState(() => _query = value),
-        decoration: InputDecoration(
-          isDense: true,
-          filled: true,
-          fillColor: AppColors.surface,
-          hintText: t.toolsSearchHint,
-          hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            size: 17,
-            color: AppColors.textSecondary,
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+      child: Row(
+        children: [
+          Icon(Icons.apps_rounded, size: 19, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Text(
+            t.toolsTitle,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 38),
-          suffixIcon: _searching
-              ? IconButton(
-                  key: const Key('tools-search-clear'),
-                  tooltip: t.toolsSearchClear,
-                  icon: Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: AppColors.textSecondary,
-                  ),
-                  onPressed: _clearSearch,
-                )
-              : null,
-          suffixIconConstraints: const BoxConstraints(minWidth: 38),
-          contentPadding: const EdgeInsets.symmetric(vertical: 11),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.textSecondary.withValues(alpha: 0.22),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              t.toolsOffline,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
             ),
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.textSecondary.withValues(alpha: 0.22),
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppColors.primary),
-          ),
-        ),
+        ],
       ),
+    );
+  }
+
+  /// 工具栏：左搜索框 + 分类下拉，右过滤后的应用总数（同 magic-tools）。
+  Widget _buildToolbar(int count) {
+    final border = BorderSide(
+      color: AppColors.textSecondary.withValues(alpha: 0.22),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              key: const Key('tools-search'),
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(fontSize: 13),
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: AppColors.surface,
+                hintText: t.toolsSearchHint,
+                hintStyle: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12.5,
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 17,
+                  color: AppColors.textSecondary,
+                ),
+                prefixIconConstraints: const BoxConstraints(minWidth: 36),
+                suffixIcon: _searching
+                    ? IconButton(
+                        key: const Key('tools-search-clear'),
+                        tooltip: t.toolsSearchClear,
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: AppColors.textSecondary,
+                        ),
+                        onPressed: _clearSearch,
+                      )
+                    : null,
+                suffixIconConstraints: const BoxConstraints(minWidth: 36),
+                contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: border,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: border,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.primary),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          _CategoryDropdown(
+            categories: _categories,
+            value: _category,
+            onChanged: (value) => setState(() => _category = value),
+          ),
+          const SizedBox(width: 10),
+          Text(
+            t.toolsCount(count),
+            key: const Key('tools-count'),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 分类分组列表：虚线分割 + 一行小卡片。
+  Widget _categoryGroups(List<ToolInfo> matched) {
+    final groups = <(ToolCategory, List<ToolInfo>)>[
+      for (final category in ToolCategory.values)
+        if (matched.any((tool) => tool.category == category))
+          (
+            category,
+            [
+              for (final tool in matched)
+                if (tool.category == category) tool,
+            ],
+          ),
+    ];
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+      itemCount: groups.length,
+      itemBuilder: (context, index) {
+        final (category, tools) = groups[index];
+        return _ToolGroup(category: category, tools: tools);
+      },
     );
   }
 
   /// 搜不到时的空态：说明 + 清空按钮。
   Widget _emptyResults() {
-    return SliverFillRemaining(
-      hasScrollBody: false,
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 40, 24, 40),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.search_off_rounded,
@@ -198,91 +279,240 @@ class _ToolsBodyState extends State<_ToolsBody> {
       ),
     );
   }
+}
 
-  Widget _grid(List<ToolInfo> tools) {
-    return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      sliver: SliverGrid.builder(
-        // 卡片是「上图标、下名称」的方形格子，宽度取 132：1440 宽时排 10 列，
-        // 手机（390）排三列
-        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-          maxCrossAxisExtent: 132,
-          mainAxisExtent: 104,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
+/// 分类下拉：紧凑样式，宽度固定，与搜索框同高。
+class _CategoryDropdown extends StatelessWidget {
+  const _CategoryDropdown({
+    required this.categories,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<ToolCategory> categories;
+  final ToolCategory? value;
+  final ValueChanged<ToolCategory?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 39,
+      constraints: const BoxConstraints(maxWidth: 150),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.textSecondary.withValues(alpha: 0.22),
         ),
-        itemCount: tools.length,
-        itemBuilder: (context, index) => _ToolCard(tool: tools[index]),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<ToolCategory?>(
+          key: const Key('tools-category'),
+          value: value,
+          isDense: true,
+          isExpanded: true,
+          icon: Icon(
+            Icons.expand_more_rounded,
+            size: 17,
+            color: AppColors.textSecondary,
+          ),
+          dropdownColor: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+          items: <DropdownMenuItem<ToolCategory?>>[
+            DropdownMenuItem<ToolCategory?>(
+              value: null,
+              child: Text(
+                t.toolsCategoryAll,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12.5),
+              ),
+            ),
+            for (final category in categories)
+              DropdownMenuItem<ToolCategory?>(
+                value: category,
+                child: Text(
+                  category.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+          ],
+          onChanged: onChanged,
+        ),
       ),
     );
   }
+}
 
-  Widget _sectionHeader({
-    required IconData icon,
-    required String title,
-    required String trailing,
-  }) {
-    return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
-      sliver: SliverToBoxAdapter(
-        child: Row(
-          children: [
-            Icon(icon, size: 15, color: AppColors.textSecondary),
-            const SizedBox(width: 6),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
+/// 一个分类：虚线分割（名称 + 数量）+ 该分类下的小卡片。
+class _ToolGroup extends StatelessWidget {
+  const _ToolGroup({required this.category, required this.tools});
+
+  final ToolCategory category;
+  final List<ToolInfo> tools;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 8),
+          child: Row(
+            children: [
+              Text(
+                category.label,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              trailing,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-            ),
+              const SizedBox(width: 8),
+              Text(
+                '( ${tools.length} )',
+                style: TextStyle(
+                  color: AppColors.textSecondary.withValues(alpha: 0.6),
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _DashedLine(
+                  color: AppColors.textSecondary.withValues(alpha: 0.28),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final tool in tools)
+              _ToolTile(key: Key('tool-${tool.id}'), tool: tool),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// 一条水平虚线（1px，4px 实 / 4px 空）。
+class _DashedLine extends StatelessWidget {
+  const _DashedLine({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 1,
+      child: CustomPaint(
+        painter: _DashedLinePainter(color),
+        size: Size.infinite,
       ),
     );
   }
+}
 
-  Widget _buildHeader(int count) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
-      child: Row(
-        children: [
-          Icon(Icons.apps_rounded, size: 19, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Text(
-            t.toolsTitle,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+class _DashedLinePainter extends CustomPainter {
+  const _DashedLinePainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    const dash = 4.0;
+    const gap = 4.0;
+    for (double x = 0; x < size.width; x += dash + gap) {
+      final end = (x + dash).clamp(0.0, size.width);
+      canvas.drawLine(Offset(x, 0.5), Offset(end, 0.5), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedLinePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// 一个工具的小卡片：图标 + 名称同行居中，高度固定 64，名称最多两行。
+class _ToolTile extends StatefulWidget {
+  const _ToolTile({super.key, required this.tool});
+
+  final ToolInfo tool;
+
+  @override
+  State<_ToolTile> createState() => _ToolTileState();
+}
+
+class _ToolTileState extends State<_ToolTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tool = widget.tool;
+    final accent = tool.color;
+    final borderColor = _hovered
+        ? accent.withValues(alpha: 0.55)
+        : AppColors.textSecondary.withValues(alpha: 0.22);
+
+    return SizedBox(
+      width: 168,
+      height: 64,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: _hovered ? accent.withValues(alpha: 0.06) : null,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: borderColor),
           ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColors.secondary.withValues(alpha: 0.12),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+            child: InkWell(
               borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              t.toolsCount(count),
-              style: TextStyle(
-                color: AppColors.secondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              onTap: () =>
+                  Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: tool.pageBuilder)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        tool.icon,
+                        size: 15,
+                        color: _hovered
+                            ? accent
+                            : AppColors.textSecondary.withValues(alpha: 0.8),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          tool.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12.5, height: 1.25),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              t.toolsOffline,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -325,82 +555,6 @@ class _EmptyTools extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 商店风格的应用卡片：上面是图标，下面是工具名称（居中，最多两行）。
-class _ToolCard extends StatelessWidget {
-  const _ToolCard({required this.tool});
-
-  final ToolInfo tool;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            tool.color.withValues(alpha: 0.14),
-            AppColors.surface,
-            AppColors.surface,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: tool.color.withValues(alpha: 0.28)),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute<void>(builder: tool.pageBuilder)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 13, 10, 10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        tool.color.withValues(alpha: 0.9),
-                        tool.color.withValues(alpha: 0.55),
-                      ],
-                    ),
-                  ),
-                  child: Icon(
-                    tool.icon,
-                    size: 21,
-                    color: AppColors.onPrimary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  tool.name,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    height: 1.2,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
