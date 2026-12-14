@@ -129,7 +129,7 @@ class _CommandsBodyState extends State<_CommandsBody> {
       children: [
         _header(store),
         _searchBar(),
-        if (!_searching) _categoryBar(categories),
+        if (!_searching) _categorySelect(categories),
         Expanded(child: _searching ? _results(hits, store) : _grid(sheets)),
       ],
     );
@@ -261,85 +261,18 @@ class _CommandsBodyState extends State<_CommandsBody> {
     );
   }
 
-  /// 领域筛选条：横向滚动的胶囊按钮。
-  Widget _categoryBar(List<CommandCategory> categories) {
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        key: const Key('commands-categories'),
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-        children: [
-          _categoryChip(null, ct.allCategories, Icons.apps_rounded),
-          for (final category in categories)
-            _categoryChip(
-              category.key,
-              category.name,
-              commandIconOf(category.key),
-              color: commandCategoryColor(category.key),
-              count: category.sheetCount,
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _categoryChip(
-    String? key,
-    String label,
-    IconData icon, {
-    Color? color,
-    int? count,
-  }) {
-    final selected = _category == key;
-    final accent = color ?? AppColors.primary;
+  /// 领域筛选：下拉选择（与工具页一致），菜单项里带该领域的分类手册数。
+  Widget _categorySelect(List<CommandCategory> categories) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Material(
-        color: selected ? accent.withValues(alpha: 0.16) : AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          key: Key('commands-category-${key ?? 'all'}'),
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => setState(() => _category = key),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: selected
-                    ? accent.withValues(alpha: 0.55)
-                    : AppColors.outline,
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 14,
-                  color: selected ? accent : AppColors.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? accent : AppColors.textPrimary,
-                  ),
-                ),
-                if (count != null) ...[
-                  const SizedBox(width: 5),
-                  Text(
-                    '$count',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 260),
+          child: _CategorySelect(
+            categories: categories,
+            value: _category,
+            onChanged: (key) => setState(() => _category = key),
           ),
         ),
       ),
@@ -482,6 +415,134 @@ IconData commandIconOf(String categoryKey) => switch (categoryKey) {
   'virt' => Icons.computer_rounded,
   _ => Icons.terminal_rounded,
 };
+
+/// 领域下拉选择：选项为「全部」+ 各分类，菜单项里戴上该分类的手册数。
+///
+/// 与工具页的分类下拉保持同一外观（圆角填充框 + 右侧展开图标），
+/// 换掉原先需要横向滚动的胶囊筛选条。
+class _CategorySelect extends StatelessWidget {
+  const _CategorySelect({
+    required this.categories,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<CommandCategory> categories;
+
+  /// 当前选中的分类 key，null 表示全部。
+  final String? value;
+
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = BorderSide(
+      color: AppColors.textSecondary.withValues(alpha: 0.22),
+    );
+    return Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border.color),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String?>(
+          key: const Key('commands-category'),
+          value: value,
+          isDense: true,
+          isExpanded: true,
+          menuMaxHeight: 380,
+          borderRadius: BorderRadius.circular(12),
+          dropdownColor: AppColors.surface,
+          icon: Icon(
+            Icons.expand_more_rounded,
+            size: 17,
+            color: AppColors.textSecondary,
+          ),
+          style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+          selectedItemBuilder: (context) => [
+            _categoryLabel(null, ct.allCategories, Icons.apps_rounded),
+            for (final category in categories)
+              _categoryLabel(
+                category.key,
+                category.name,
+                commandIconOf(category.key),
+              ),
+          ],
+          items: <DropdownMenuItem<String?>>[
+            DropdownMenuItem<String?>(
+              value: null,
+              child: Text(
+                ct.allCategories,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12.5),
+              ),
+            ),
+            for (final category in categories)
+              DropdownMenuItem<String?>(
+                value: category.key,
+                child: Row(
+                  children: [
+                    Icon(
+                      commandIconOf(category.key),
+                      size: 14,
+                      color: commandCategoryColor(category.key),
+                    ),
+                    const SizedBox(width: 7),
+                    Flexible(
+                      child: Text(
+                        category.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5),
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      '${category.sheetCount}',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+
+  /// 收起状态下的文案：图标 + 分类名（数量只在菜单里展示）。
+  Widget _categoryLabel(String? key, String label, IconData icon) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 14,
+          color:
+              key == null
+                  ? AppColors.textSecondary
+                  : commandCategoryColor(key),
+        ),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// 商店风格的速查卡片：图标 + 名称 + 命令条数。
 class _SheetCard extends StatelessWidget {

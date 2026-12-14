@@ -23,20 +23,26 @@ void main() {
     expect(find.text('命令速查'), findsOneWidget);
     expect(find.byKey(const Key('cheatsheet-linux-commands')), findsOneWidget);
 
-    // 领域筛选：切到「CI/CD 与 IaC」后 git 手册可见（筛选条要横向滚动）。
-    await tester.dragUntilVisible(
-      find.byKey(const Key('commands-category-cicd')),
-      find.byKey(const Key('commands-categories')),
-      const Offset(-160, 0),
-    );
+    // 领域筛选：下拉切到「文本处理与查找」后只剩该领域的分类。
+    await tester.tap(find.byKey(const Key('commands-category')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('commands-category-cicd')));
+    await tester.tap(find.text('文本处理与查找').last);
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const Key('cheatsheet-git-ops-commands')),
-      findsOneWidget,
-    );
     expect(find.byKey(const Key('cheatsheet-linux-commands')), findsNothing);
+    expect(find.byKey(const Key('cheatsheet-git-ops-commands')), findsNothing);
+
+    // 选回「全部」后所有手册又都回来了（菜单会滚到选中项，要往回拖）。
+    await tester.tap(find.byKey(const Key('commands-category')));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('全部'),
+      find.byType(ListView).last,
+      const Offset(0, 80),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cheatsheet-linux-commands')), findsOneWidget);
 
     // 全局搜索：跨手册命中，结果带出处。
     await tester.enterText(
@@ -49,6 +55,13 @@ void main() {
 
     // 清空搜索后回到列表，进入 git 手册详情页。
     await tester.tap(find.byKey(const Key('commands-search-clear')));
+    await tester.pumpAndSettle();
+    // 全部手册的网格里，git 手册在下方，先滚到可见再点。
+    await tester.dragUntilVisible(
+      find.byKey(const Key('cheatsheet-git-ops-commands')),
+      find.byType(GridView),
+      const Offset(0, -200),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('cheatsheet-git-ops-commands')));
     await tester.pumpAndSettle();
