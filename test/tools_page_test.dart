@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
@@ -117,10 +119,11 @@ void main() {
     // 分类分组标题带数量，工具栏右侧是过滤后的总数。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
+    expect(find.text('( 7 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '13 个应用',
+      '20 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -130,17 +133,73 @@ void main() {
     await tester.tap(find.byKey(const Key('tools-search-clear')));
     await tester.pumpAndSettle();
 
-    // 下拉里只列出有工具的分类（加解密还没迁入，不出现），选中后仍列出全部。
+    // 下拉里列出两个有工具的分类，选中编解码后只留 13 个。
     await tester.tap(find.byKey(const Key('tools-category')));
     await tester.pumpAndSettle();
     expect(find.text('全部分类'), findsWidgets);
-    expect(find.text('加解密'), findsNothing);
+    expect(find.text('加解密'), findsWidgets);
     await tester.tap(find.text('编解码').last);
     await tester.pumpAndSettle();
     expect(find.text('Base64 编解码'), findsOneWidget);
+    expect(find.text('AES 加解密'), findsNothing);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
       '13 个应用',
     );
+  });
+
+  testWidgets('AES 加解密页能加密再解密回原文', (tester) async {
+    await pumpTools(tester);
+
+    // 搜索直达，避免滚动找卡片。
+    await tester.enterText(find.byKey(const Key('tools-search')), 'AES');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AES 加解密'));
+    await tester.pumpAndSettle();
+
+    const key = '1234567890123456';
+    const iv = 'abcdefghijklmnop';
+    await tester.enterText(find.byKey(const Key('cipher-input')), 'hello AES');
+    await tester.enterText(find.byKey(const Key('cipher-key')), key);
+    await tester.enterText(find.byKey(const Key('cipher-iv')), iv);
+    await tester.tap(find.byKey(const Key('cipher-encrypt')));
+    await tester.pumpAndSettle();
+
+    String output() => tester
+        .widget<TextField>(
+          find.descendant(
+            of: find.byKey(const Key('cipher-output')),
+            matching: find.byType(TextField),
+          ),
+        )
+        .controller!
+        .text;
+
+    expect(find.byKey(const Key('cipher-error')), findsNothing);
+    final cipherText = output();
+    expect(cipherText, isNotEmpty);
+    expect(base64Decode(cipherText), isNotEmpty);
+
+    // 把密文放回输入框，解密应还原明文。
+    await tester.enterText(find.byKey(const Key('cipher-input')), cipherText);
+    await tester.tap(find.byKey(const Key('cipher-decrypt')));
+    await tester.pumpAndSettle();
+    expect(output(), 'hello AES');
+  });
+
+  testWidgets('密钥长度不对时给出错误提示', (tester) async {
+    await pumpTools(tester);
+    await tester.enterText(find.byKey(const Key('tools-search')), 'AES');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AES 加解密'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('cipher-input')), 'hello');
+    await tester.enterText(find.byKey(const Key('cipher-key')), 'short');
+    await tester.tap(find.byKey(const Key('cipher-encrypt')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('cipher-error')), findsOneWidget);
+    expect(find.textContaining('16 / 24 / 32'), findsWidgets);
   });
 }

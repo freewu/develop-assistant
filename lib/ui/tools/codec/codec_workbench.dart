@@ -3,12 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../widgets/app_select.dart';
+import '../../widgets/tool_scaffold.dart';
 import 'codec_strings.dart';
 
-/// 编解码工具的页面外壳：标题栏 + 居中限宽的内容区。
-///
-/// 这些页面由工具页的卡片压栈打开，外层 tab 的导航栏仍然保留，所以自带
-/// 一个 [AppBar] 提供返回按钮。
+/// 编解码工具的页面外壳：标题栏 + 居中限宽的内容区（见 [ToolScaffold]）。
 class CodecToolPage extends StatelessWidget {
   const CodecToolPage({
     super.key,
@@ -25,42 +23,8 @@ class CodecToolPage extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        surfaceTintColor: Colors.transparent,
-        titleSpacing: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-            if (subtitle != null)
-              Text(
-                subtitle!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-              ),
-          ],
-        ),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ToolScaffold(title: title, subtitle: subtitle, child: child);
 }
 
 /// 编解码工具通用的两栏工作台：左侧输入、右侧输出，中间一排操作按钮。

@@ -11,6 +11,13 @@ import 'codec/unicode/defined.dart';
 import 'codec/url/defined.dart';
 import 'codec/uuencode/defined.dart';
 import 'codec/xxencode/defined.dart';
+import 'crypto/aes/defined.dart';
+import 'crypto/blowfish/defined.dart';
+import 'crypto/chacha20/defined.dart';
+import 'crypto/des/defined.dart';
+import 'crypto/rc2/defined.dart';
+import 'crypto/rc4/defined.dart';
+import 'crypto/triple_des/defined.dart';
 import 'tool_info.dart';
 
 export 'tool_info.dart';
@@ -38,6 +45,14 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   basicAuthTool,
   gzipTool,
   jwtTool,
+  // 加解密
+  aesTool,
+  desTool,
+  tripleDesTool,
+  rc2Tool,
+  blowfishTool,
+  rc4Tool,
+  chacha20Tool,
 ]);
 
 /// 当前界面语言下应该展示的工具。
