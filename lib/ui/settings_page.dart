@@ -6,28 +6,7 @@ import '../l10n/app_language.dart';
 import '../services/command_store.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
-import 'tools/area/setting.dart';
-import 'tools/building/setting.dart';
-import 'tools/concrete/setting.dart';
-import 'tools/decoration/setting.dart';
-import 'tools/earthwork/setting.dart';
-import 'tools/formwork/setting.dart';
-import 'tools/insulation/setting.dart';
-import 'tools/masonry/setting.dart';
-import 'tools/paint/setting.dart';
-import 'tools/rebar/setting.dart';
-import 'tools/roof/setting.dart';
-import 'tools/scaffold/setting.dart';
-import 'tools/distance/setting.dart';
-import 'tools/material/setting.dart';
-import 'tools/energy/setting.dart';
-import 'tools/pressure/setting.dart';
-import 'tools/speed/setting.dart';
-import 'tools/temperature/setting.dart';
-import 'tools/volume/setting.dart';
-import 'tools/tools_setting.dart';
-import 'tools/weight/setting.dart';
-import 'tools/widgets/tool_select.dart';
+import 'widgets/app_select.dart';
 import 'widgets/settings_card.dart';
 
 /// 仓库地址，设置页「关于」里展示与复制。
@@ -81,7 +60,7 @@ class SettingsPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ToolSelect<AppLanguage>(
+                      AppSelect<AppLanguage>(
                         key: const Key('settings-language'),
                         value: controller.language,
                         items: AppLanguage.values,
@@ -103,58 +82,6 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const CommandDataSetting(),
-                const SizedBox(height: 12),
-                ToolsSetting(controller: controller),
-                const SizedBox(height: 18),
-                SettingsSectionHeader(
-                  title: t.settingsConversion,
-                  hint: t.settingsConversionHint,
-                ),
-                const SizedBox(height: 10),
-                LengthSetting(controller: controller),
-                const SizedBox(height: 12),
-                AreaSetting(controller: controller),
-                const SizedBox(height: 12),
-                VolumeSetting(controller: controller),
-                const SizedBox(height: 12),
-                WeightSetting(controller: controller),
-                const SizedBox(height: 12),
-                TemperatureSetting(controller: controller),
-                const SizedBox(height: 12),
-                EnergySetting(controller: controller),
-                const SizedBox(height: 12),
-                PressureSetting(controller: controller),
-                const SizedBox(height: 12),
-                SpeedSetting(controller: controller),
-                const SizedBox(height: 18),
-                SettingsSectionHeader(
-                  title: t.settingsEngineering,
-                  hint: t.settingsEngineeringHint,
-                ),
-                const SizedBox(height: 10),
-                MaterialSetting(controller: controller),
-                const SizedBox(height: 12),
-                BuildingAreaSetting(controller: controller),
-                const SizedBox(height: 12),
-                ConcreteSetting(controller: controller),
-                const SizedBox(height: 12),
-                EarthworkSetting(controller: controller),
-                const SizedBox(height: 12),
-                RebarSetting(controller: controller),
-                const SizedBox(height: 12),
-                MasonrySetting(controller: controller),
-                const SizedBox(height: 12),
-                FormworkSetting(controller: controller),
-                const SizedBox(height: 12),
-                RoofSetting(controller: controller),
-                const SizedBox(height: 12),
-                InsulationSetting(controller: controller),
-                const SizedBox(height: 12),
-                DecorationSetting(controller: controller),
-                const SizedBox(height: 12),
-                PaintSetting(controller: controller),
-                const SizedBox(height: 12),
-                ScaffoldSetting(controller: controller),
                 const SizedBox(height: 12),
                 SettingsCard(
                   icon: Icons.info_outline_rounded,

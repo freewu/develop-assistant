@@ -27,7 +27,7 @@ class _ToolsTabState extends State<ToolsTab> {
         key: _navigatorKey,
         onGenerateRoute: (settings) => MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => ToolsPage(),
+          builder: (_) => const ToolsPage(),
         ),
       ),
     );

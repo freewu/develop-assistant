@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
-/// 设置类页面里的一张分组卡片：图标 + 标题 + 内容，样式在设置页与各工具
-/// 的设置区块（如 `lib/ui/tools/distance/setting.dart`）之间共用。
+/// 设置类页面里的一张分组卡片：图标 + 标题 + 内容；设置页与各工具的设置区块
+/// 共用同一套样式。
 class SettingsCard extends StatelessWidget {
   const SettingsCard({
     super.key,

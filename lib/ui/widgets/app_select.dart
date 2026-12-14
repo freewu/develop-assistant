@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../theme/app_theme.dart';
 
-/// 工具页通用的下拉选择器（如长度换算的「计量体系 / 单位」）。
+/// 设置页与工具页共用的下拉选择器（如界面语言、编码进制）。
 ///
-/// 外观与 `ToolNumberField` 一致：上方小标题 + 圆角填充框，
-/// 宽度自适应，适合和其它字段并排放在一行里。
-class ToolSelect<T> extends StatelessWidget {
-  const ToolSelect({
+/// 外观是全应用统一的「小标题 + 圆角填充框」：上方可选一行灰色小标题，
+/// 选择框本身宽度自适应，适合单独一行或与其它字段并排摆放。
+class AppSelect<T> extends StatelessWidget {
+  const AppSelect({
     super.key,
     this.label,
     required this.value,
@@ -16,8 +16,7 @@ class ToolSelect<T> extends StatelessWidget {
     required this.onChanged,
   });
 
-  /// 选择器上方的小标题，如「计量体系」；为空时只显示选择框
-  /// （外层卡片已经有标题时用）。
+  /// 选择器上方的小标题；为空时只显示选择框（外层卡片已有标题时用）。
   final String? label;
 
   /// 当前选中的值，必须出现在 [items] 里。

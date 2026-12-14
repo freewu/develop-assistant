@@ -62,7 +62,7 @@ lib/
   state/                        SettingsController、AppAppearance
   theme/app_theme.dart          深/浅两套 AppPalette，品牌色 kBrandGreen = #0C8918
   ui/commands/                  命令页、手册详情、图标映射、复制动作
-  ui/tools/                     各内置工具 + 工具列表
+  ui/tools/                     内置工具（目录 = 分类）+ 工具列表 + 元数据汇总
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）

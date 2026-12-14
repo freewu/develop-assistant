@@ -17,7 +17,7 @@ class ToolText {
 
 /// 工具页里一张「应用卡片」的元数据。
 ///
-/// 每个工具在自己的 `defined.dart` 里声明一份（如 `distance/defined.dart`），
+/// 每个工具在自己的 `defined.dart` 里声明一份（如 `codec/base64/defined.dart`），
 /// 多语言文案放在同目录的 `<tool>_lang.dart`，由 `tool_catalog.dart`
 /// 汇总成 [kTools]。新增工具只需三处改动：新建 `defined.dart`、
 /// 新建 `<tool>_lang.dart` 语言包，再在 `kTools` 里追加一行。
@@ -31,7 +31,7 @@ class ToolInfo {
     this.availableIn,
   });
 
-  /// 深链参数（`?tool=distance`），同时是语言包与测试的稳定标识。
+  /// 深链与测试用的稳定标识，同时也是 `?tool=` 参数值。
   final String id;
 
   /// 多语言文案，缺某语言时回落简体中文。
