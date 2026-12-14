@@ -128,8 +128,7 @@ class _CommandsBodyState extends State<_CommandsBody> {
     return Column(
       children: [
         _header(store),
-        _searchBar(),
-        if (!_searching) _categorySelect(categories),
+        _filterRow(categories),
         Expanded(child: _searching ? _results(hits, store) : _grid(sheets)),
       ],
     );
@@ -205,75 +204,85 @@ class _CommandsBodyState extends State<_CommandsBody> {
     );
   }
 
-  Widget _searchBar() {
+  /// 搜索框 + 领域下拉同一行（搜索时下拉让位，搜索框铺满）。
+  Widget _filterRow(List<CommandCategory> categories) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-      child: TextField(
-        key: const Key('commands-search'),
-        controller: _search,
-        textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 13),
-        onChanged: (value) => setState(() => _query = value),
-        decoration: InputDecoration(
-          isDense: true,
-          filled: true,
-          fillColor: AppColors.surface,
-          hintText: ct.searchHint,
-          hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            size: 17,
-            color: AppColors.textSecondary,
-          ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 38),
-          suffixIcon: _searching
-              ? IconButton(
-                  key: const Key('commands-search-clear'),
-                  tooltip: ct.searchClear,
-                  icon: Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: AppColors.textSecondary,
-                  ),
-                  onPressed: _clearSearch,
-                )
-              : null,
-          suffixIconConstraints: const BoxConstraints(minWidth: 38),
-          contentPadding: const EdgeInsets.symmetric(vertical: 11),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.textSecondary.withValues(alpha: 0.22),
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.textSecondary.withValues(alpha: 0.22),
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppColors.primary),
-          ),
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final field = _searchField();
+          if (_searching) return field;
+          // 窄屏时下拉只留图标 + 名称，宽度按可用宽度收窄。
+          final selectWidth = constraints.maxWidth < 420
+              ? (constraints.maxWidth * 0.42).clamp(120.0, 168.0)
+              : 220.0;
+          return Row(
+            children: [
+              Expanded(child: field),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: selectWidth,
+                child: _CategorySelect(
+                  categories: categories,
+                  value: _category,
+                  onChanged: (key) => setState(() => _category = key),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  /// 领域筛选：下拉选择（与工具页一致），菜单项里带该领域的分类手册数。
-  Widget _categorySelect(List<CommandCategory> categories) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 260),
-          child: _CategorySelect(
-            categories: categories,
-            value: _category,
-            onChanged: (key) => setState(() => _category = key),
+  Widget _searchField() {
+    return TextField(
+      key: const Key('commands-search'),
+      controller: _search,
+      textInputAction: TextInputAction.search,
+      style: const TextStyle(fontSize: 13),
+      onChanged: (value) => setState(() => _query = value),
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.surface,
+        hintText: ct.searchHint,
+        hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          size: 17,
+          color: AppColors.textSecondary,
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 38),
+        suffixIcon: _searching
+            ? IconButton(
+                key: const Key('commands-search-clear'),
+                tooltip: ct.searchClear,
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
+                onPressed: _clearSearch,
+              )
+            : null,
+        suffixIconConstraints: const BoxConstraints(minWidth: 38),
+        contentPadding: const EdgeInsets.symmetric(vertical: 11),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: AppColors.textSecondary.withValues(alpha: 0.22),
           ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: AppColors.textSecondary.withValues(alpha: 0.22),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.primary),
         ),
       ),
     );
@@ -523,20 +532,16 @@ class _CategorySelect extends StatelessWidget {
         Icon(
           icon,
           size: 14,
-          color:
-              key == null
-                  ? AppColors.textSecondary
-                  : commandCategoryColor(key),
+          color: key == null
+              ? AppColors.textSecondary
+              : commandCategoryColor(key),
         ),
         const SizedBox(width: 7),
         Flexible(
           child: Text(
             label,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
           ),
         ),
       ],

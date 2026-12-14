@@ -24,6 +24,16 @@ void main() {
     expect(find.byKey(const Key('cheatsheet-linux-commands')), findsOneWidget);
 
     // 领域筛选：下拉切到「文本处理与查找」后只剩该领域的分类。
+    // 搜索框与领域下拉在同一行（垂直居中对齐）。
+    final searchCenter = tester.getCenter(
+      find.byKey(const Key('commands-search')),
+    );
+    final selectCenter = tester.getCenter(
+      find.byKey(const Key('commands-category')),
+    );
+    expect((searchCenter.dy - selectCenter.dy).abs(), lessThan(1.0));
+    expect(selectCenter.dx, greaterThan(searchCenter.dx));
+
     await tester.tap(find.byKey(const Key('commands-category')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('文本处理与查找').last);
