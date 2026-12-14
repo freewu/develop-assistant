@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
@@ -119,11 +120,11 @@ void main() {
     // 分类分组标题带数量，工具栏右侧是过滤后的总数。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
-    expect(find.text('( 19 )'), findsOneWidget);
+    expect(find.text('( 20 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '32 个应用',
+      '33 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -314,5 +315,37 @@ void main() {
     await tester.tap(find.byKey(const Key('xxtea-decrypt')));
     await tester.pumpAndSettle();
     expect(output(), 'hello XXTEA');
+  });
+
+  testWidgets('RSA 页能用 PEM 密钥加密再解密', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'RSA');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('RSA 加解密'));
+    await tester.pumpAndSettle();
+
+    final publicPem = File('test/fixtures/rsa_public.pem').readAsStringSync();
+    final privatePem = File('test/fixtures/rsa_private.pem').readAsStringSync();
+
+    String output() => tester
+        .widget<TextField>(find.byKey(const Key('rsa-output')))
+        .controller!
+        .text;
+
+    await tester.enterText(find.byKey(const Key('rsa-input')), 'hello RSA');
+    await tester.enterText(find.byKey(const Key('rsa-public-key')), publicPem);
+    await tester.tap(find.byKey(const Key('rsa-encrypt')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('rsa-error')), findsNothing);
+    final cipherText = output();
+    expect(base64Decode(cipherText).length, 256);
+
+    await tester.enterText(find.byKey(const Key('rsa-input')), cipherText);
+    await tester.enterText(find.byKey(const Key('rsa-private-key')), privatePem);
+    await tester.tap(find.byKey(const Key('rsa-decrypt')));
+    await tester.pumpAndSettle();
+    expect(output(), 'hello RSA');
   });
 }

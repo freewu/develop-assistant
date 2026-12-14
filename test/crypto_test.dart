@@ -5,7 +5,9 @@ import 'package:develop_assistant/ui/tools/crypto/cipher_core.dart';
 import 'package:develop_assistant/ui/tools/crypto/cipher_specs.dart';
 import 'package:develop_assistant/ui/tools/crypto/classical_ciphers.dart';
 import 'package:develop_assistant/ui/tools/crypto/custom_ciphers.dart';
+import 'package:develop_assistant/ui/tools/crypto/rsa_cipher.dart';
 import 'package:develop_assistant/ui/tools/crypto/xxtea_cipher.dart';
+import 'dart:io';
 import 'package:pointycastle/export.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -464,6 +466,51 @@ void main() {
           expect(back, text, reason: '${spec.name} $mode');
         }
       }
+    });
+  });
+
+  group('RSA（PEM 密钥，RSA-OAEP + SHA-256）', () {
+    final publicPem = File('test/fixtures/rsa_public.pem').readAsStringSync();
+    final privatePem = File('test/fixtures/rsa_private.pem').readAsStringSync();
+
+    test('PEM 判定', () {
+      expect(isPublicPem(publicPem), isTrue);
+      expect(isPrivatePem(publicPem), isFalse);
+      expect(isPrivatePem(privatePem), isTrue);
+      expect(isPublicPem(privatePem), isFalse);
+    });
+
+    test('公钥加密 / 私钥解密往返', () {
+      const plain = 'RSA 加解密测试 123!@#';
+      final cipher = rsaEncryptText(publicPem, plain);
+      expect(base64.decode(cipher).length, 256);
+      expect(rsaDecryptText(privatePem, cipher), plain);
+    });
+
+    test('超长明文自动分段（600 字节）', () {
+      final plain = '分块测试块' * 100;
+      final cipher = rsaEncryptText(publicPem, plain);
+      expect(base64.decode(cipher).length % 256, 0);
+      expect(base64.decode(cipher).length, greaterThan(512));
+      expect(rsaDecryptText(privatePem, cipher), plain);
+    });
+
+    test('emoji / 中文往返，密文非 Base64 时报错', () {
+      const plain = '你好，世界！🚀 RSA-OAEP';
+      final cipher = rsaEncryptText(publicPem, plain);
+      expect(rsaDecryptText(privatePem, cipher), plain);
+      expect(() => rsaDecryptText(privatePem, '!!!'), throwsA(anything));
+    });
+
+    test('密文长度不对 / 密钥不对都报错', () {
+      expect(
+        () => rsaDecryptBytes(privatePem, Uint8List(100)),
+        throwsA(isA<CipherFailure>()),
+      );
+      expect(
+        () => rsaEncryptBytes('-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----', Uint8List.fromList([1])),
+        throwsA(anything),
+      );
     });
   });
 

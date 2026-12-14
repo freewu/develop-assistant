@@ -80,6 +80,20 @@ abstract class CryptoStrings {
 
   /// 希尔密钥提示：4 或 9 个字母。
   String get hillKeyHint;
+
+  // ---- 非对称（RSA）特有的公钥 / 私钥文案 ----
+
+  /// 公钥输入框标题。
+  String get publicKeyLabel;
+
+  /// 公钥输入框提示：粘贴 PEM。
+  String get publicKeyHint;
+
+  /// 私钥输入框标题。
+  String get privateKeyLabel;
+
+  /// 私钥输入框提示：粘贴 PEM。
+  String get privateKeyHint;
 }
 
 /// 当前语言的加解密通用文案。
@@ -150,7 +164,15 @@ class _ZhHans extends CryptoStrings {
   String get letterKeyHint => '仅英文字母，例如 LEMON';
   @override
   String get hillKeyHint => '4 个字母（2×2）或 9 个字母（3×3），例如 HILL';
-}
+
+  @override
+  String get publicKeyLabel => '公钥';
+  @override
+  String get publicKeyHint => '粘贴 -----BEGIN PUBLIC KEY----- PEM（加密用）';
+  @override
+  String get privateKeyLabel => '私钥';
+  @override
+  String get privateKeyHint => '粘贴 -----BEGIN PRIVATE KEY----- PEM（解密用）';}
 
 class _ZhHant extends CryptoStrings {
   const _ZhHant();
@@ -217,7 +239,15 @@ class _ZhHant extends CryptoStrings {
   String get letterKeyHint => '僅英文字母，例如 LEMON';
   @override
   String get hillKeyHint => '4 個字母（2×2）或 9 個字母（3×3），例如 HILL';
-}
+
+  @override
+  String get publicKeyLabel => '公鑰';
+  @override
+  String get publicKeyHint => '貼上 -----BEGIN PUBLIC KEY----- PEM（加密用）';
+  @override
+  String get privateKeyLabel => '私鑰';
+  @override
+  String get privateKeyHint => '貼上 -----BEGIN PRIVATE KEY----- PEM（解密用）';}
 
 class _En extends CryptoStrings {
   const _En();
@@ -286,7 +316,15 @@ class _En extends CryptoStrings {
   String get letterKeyHint => 'Letters only, e.g. LEMON';
   @override
   String get hillKeyHint => '4 letters (2x2) or 9 letters (3x3), e.g. HILL';
-}
+
+  @override
+  String get publicKeyLabel => 'Public key';
+  @override
+  String get publicKeyHint => 'Paste a -----BEGIN PUBLIC KEY----- PEM (for encryption)';
+  @override
+  String get privateKeyLabel => 'Private key';
+  @override
+  String get privateKeyHint => 'Paste a -----BEGIN PRIVATE KEY----- PEM (for decryption)';}
 
 class _Ja extends CryptoStrings {
   const _Ja();
@@ -355,7 +393,15 @@ class _Ja extends CryptoStrings {
   String get letterKeyHint => '英字のみ、例: LEMON';
   @override
   String get hillKeyHint => '4 文字（2×2）または 9 文字（3×3）、例: HILL';
-}
+
+  @override
+  String get publicKeyLabel => '公開鍵';
+  @override
+  String get publicKeyHint => '-----BEGIN PUBLIC KEY----- の PEM を貼り付け（暗号化用）';
+  @override
+  String get privateKeyLabel => '秘密鍵';
+  @override
+  String get privateKeyHint => '-----BEGIN PRIVATE KEY----- の PEM を貼り付け（復号用）';}
 
 class _Es extends CryptoStrings {
   const _Es();
@@ -425,4 +471,12 @@ class _Es extends CryptoStrings {
   String get letterKeyHint => 'Solo letras, p. ej. LEMON';
   @override
   String get hillKeyHint => '4 letras (2x2) o 9 letras (3x3), p. ej. HILL';
-}
+
+  @override
+  String get publicKeyLabel => 'Clave pública';
+  @override
+  String get publicKeyHint => 'Pega un PEM -----BEGIN PUBLIC KEY----- (para cifrar)';
+  @override
+  String get privateKeyLabel => 'Clave privada';
+  @override
+  String get privateKeyHint => 'Pega un PEM -----BEGIN PRIVATE KEY----- (para descifrar)';}
