@@ -1,4 +1,7 @@
 import 'package:develop_assistant/app.dart';
+import 'package:develop_assistant/l10n/app_language.dart';
+import 'package:develop_assistant/services/settings_store.dart';
+import 'package:develop_assistant/state/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -100,4 +103,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('commands-search-empty')), findsOneWidget);
   });
+
+  testWidgets('命令页：手机窄屏 + 大字号 + 5 种语言的头部不溢出', (tester) async {
+    // 360x844 是常见手机竖屏宽度；溢出会抛 RenderFlex overflow，测试直接挂。
+    tester.view.physicalSize = const Size(360, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(() => SettingsController.defaultStore = null);
+    SettingsController.defaultStore = _MemoryStore();
+
+    // 系统辅助字号放大到 1.6 时，「91 部手册 · 13496 条命令」这类文案最容易撑破行。
+    for (final scale in [1.0, 1.3, 1.6]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final language in AppLanguage.values) {
+        await tester.pumpWidget(
+          DevelopAssistantApp(
+            settings: SettingsController(
+              store: _MemoryStore(),
+              language: language,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('commands-search')), findsOneWidget);
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '${language.code} 在字号 $scale 下头部溢出',
+        );
+      }
+    }
+  });
+}
+
+/// 内存版设置存储，避免测试读写开发机上的真实配置。
+class _MemoryStore extends SettingsStore {
+  @override
+  Future<Map<String, String>> readAll() async => const <String, String>{};
+
+  @override
+  Future<void> write(String key, String value) async {}
 }

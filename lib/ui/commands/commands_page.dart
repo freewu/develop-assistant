@@ -138,39 +138,69 @@ class _CommandsBodyState extends State<_CommandsBody> {
   Widget _header(CommandStore store) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
-      child: Row(
-        children: [
-          Icon(Icons.terminal_rounded, size: 19, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Text(
-            ct.title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: AppColors.secondary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              ct.overview(store.totalSheets, store.totalCommands),
-              style: TextStyle(
-                color: AppColors.secondary,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 窄屏（手机竖屏）放不下「标题 + 副标题 + 计数」，副标题优先让位。
+          final compact = constraints.maxWidth < 560;
+          return Row(
+            children: [
+              Icon(Icons.terminal_rounded, size: 19, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  ct.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
-          ),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              ct.subtitle,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
-            ),
-          ),
-        ],
+              const SizedBox(width: 10),
+              // 大字号（系统辅助字号）下计数文案可能比屏幕还宽，给它上封顶宽度。
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.45,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    ct.overview(store.totalSheets, store.totalCommands),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.secondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              if (!compact) ...[
+                const Spacer(),
+                Flexible(
+                  child: Text(
+                    ct.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
