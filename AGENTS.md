@@ -62,7 +62,11 @@ lib/
   state/                        SettingsController、AppAppearance
   theme/app_theme.dart          深/浅两套 AppPalette，品牌色 kBrandGreen = #0C8918
   ui/commands/                  命令页、手册详情、图标映射、复制动作
-  ui/tools/                     内置工具（目录 = 分类）+ 工具列表 + 元数据汇总
+  ui/tools/                     内置工具：tools_page（网格 + 搜索）+ tool_catalog（kTools 汇总）
+    codec/                      编解码分类（每个工具一个目录：<tool>_page / _lang / defined）
+      codec_workbench.dart      输入 / 输出两栏的通用工作台（编码、解码、复制、清空）
+      codec_strings.dart        编解码通用文案（5 种语言）
+      base_x.dart               任意字母表的 Base-N 实现（Base58、BaseX 共用）
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
@@ -75,13 +79,19 @@ Justfile                        常用命令封装（just check / just ship …�
 
 - **配色**：所有颜色从 `AppColors`（`lib/theme/app_theme.dart`）取，不要在组件里写死色值；
   品牌绿 `#0C8918`，深色主题用其加亮版本 `#3ECF5B`。
-- **文案**：所有用户可见文案走 `l10n`（`strings` / `ct`），新增文案要同时补齐 5 种语言。
+- **文案**：所有用户可见文案走 `l10n`（`strings` / `ct`），新增文案要同时补齐 5 种语言；
+  工具卡片的名字与卖点放在各自的 `<tool>_lang.dart`，编解码通用骨架文字在 `codec_strings.dart`。
+- **新增工具**：新建 `lib/ui/tools/<分类>/<tool>/`（`<tool>_page.dart`、`<tool>_lang.dart`、
+  `defined.dart` 三件套），再在 `tool_catalog.dart` 的 `kTools` 里追加一行；纯算法单独放
+  一个文件，不依赖 Flutter，方便在 `test/codec_test.dart` 里直接单测。
 - **SQLite**：`package:sqlite3` 用仓库内源码编译（`pubspec.yaml` 的 `hooks.user_defines`），
   **不要**换回 `sqlite3_flutter_libs`，也不要让构建时去 GitHub 下预编译二进制（本机访问超时）。
 - **数据源**：命令数据只由 `tool/fetch_commands.py` 生成，界面上不展示数据来源链接。
 - **测试**：改命令页 / 数据层 / 主题时同步更新 `test/` 下用例；UI 测试用 1280x900 视口，
-  分类筛选条需 `dragUntilVisible` 才能滚到靠后的 chip。
-- **依赖**：新增依赖前先确认离线可用；`pubspec.lock` 已纳入版本管理。
+  分类筛选条需 `dragUntilVisible` 才能滚到靠后的 chip；新增编解码算法请把参考向量加到
+  `test/codec_test.dart`（向量多取自 magic-tools 源码注释）。
+- **依赖**：新增依赖前先确认离线可用（`flutter pub get --offline`）；`pubspec.lock` 已纳入版本管理。
+  目前除 Flutter 外只有 `sqlite3`、`crypto`（JWT / 加密类工具的 HMAC）与 `web`。
 
 ## 环境备忘（本机 Windows）
 

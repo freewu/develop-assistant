@@ -11,8 +11,21 @@
   - 领域筛选条按分类缩小范围。
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
-- **工具**：开发者小工具（先迁入**编解码**、**加解密**两类），列表页支持搜索。
-  工程计算类工具已整体移除，新工具按分类逐个迁入。
+- **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个），列表页支持搜索。
+  工程计算类工具已整体移除，**加解密**等其余分类陆续迁入。
+
+  | 编解码 | 说明 |
+  | --- | --- |
+  | Base64 / Base58 / 任意进制 | 标准与 URL 安全字母表；16 种字母表的 Base-N 互转 |
+  | URL 编解码 | 等价于 `encodeURIComponent` / `encodeURI` 及其解码 |
+  | Unicode 实体 | 文本 ↔ `&#nnn;` |
+  | 摩斯电码 | 字母、数字、常用标点，单词用 `/` 分隔 |
+  | BCD 码 | 8421 / 5421 / 2421 / 余3 / 余3循环 / Gray |
+  | Punycode 域名 | 中文域名 ↔ `xn--` 标签 |
+  | XXencode / UUencode | 邮件附件编码，每行 45 字节 |
+  | Basic Auth | `用户名:密码` ↔ `Authorization: Basic …` |
+  | Gzip 压缩 | 文本 ↔ gzip 字节，Base64 / Hex 展示 |
+  | JWT 解析 | 拆开 header / payload / 签名（不校验签名） |
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
   命令数据规模与生成日期、关于与仓库链接。
 
@@ -33,7 +46,12 @@ lib/
   state/                   设置控制器、外观刷新通知
   theme/app_theme.dart     深/浅两套配色，品牌色 #0C8918
   ui/commands/             命令页（列表、详情、图标映射、复制动作）
-  ui/tools/                工具页外壳与各内置工具（目录 = 分类，含逻辑与多语言文案）
+  ui/tools/                工具页外壳与各内置工具
+    tools_page.dart        工具列表（网格卡片 + 搜索）
+    tool_catalog.dart      工具汇总（kTools 顺序即展示顺序）
+    codec/                 编解码分类：每个工具一个目录（<tool>_page / _lang / defined）
+      *_codec.dart         Base64、Base58、BCD、Gzip、Punycode 等纯算法（可直接单测）
+      codec_workbench.dart 输入框 / 输出框 / 编码解码按钮的通用工作台
   ui/settings_page.dart    设置页
 assets/
   db/commands.db           命令速查数据库（构建期生成，勿手改）

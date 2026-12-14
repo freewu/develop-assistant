@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   # Web 端设置存 localStorage（lib/services/settings_store_web.dart）。
   web: ^1.1.1
+  # JWT 工具生成签名用 HMAC-SHA256/384/512。
+  crypto: ^3.0.0
   # 命令速查数据用 SQLite 存储（打包成 asset 的只读数据库）。
   # 具体链接哪个 SQLite 由下方 hooks.user_defines 决定（走自带源码编译）。
   sqlite3: ^3.9.3

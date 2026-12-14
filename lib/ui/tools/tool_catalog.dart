@@ -1,3 +1,16 @@
+import 'codec/base58/defined.dart';
+import 'codec/base64/defined.dart';
+import 'codec/basic_auth/defined.dart';
+import 'codec/base_x/defined.dart';
+import 'codec/bcd/defined.dart';
+import 'codec/gzip/defined.dart';
+import 'codec/jwt/defined.dart';
+import 'codec/morse/defined.dart';
+import 'codec/punycode/defined.dart';
+import 'codec/unicode/defined.dart';
+import 'codec/url/defined.dart';
+import 'codec/uuencode/defined.dart';
+import 'codec/xxencode/defined.dart';
 import 'tool_info.dart';
 
 export 'tool_info.dart';
@@ -10,7 +23,22 @@ export 'tool_info.dart';
 ///
 /// 用 getter 而不是 `final` 变量：卡片配色取自 [AppColors]，而顶层 `final`
 /// 只在首次访问时求值，切到浅色主题后颜色就会停在旧配色上。
-List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[]);
+List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
+  // 编解码
+  base64Tool,
+  base58Tool,
+  baseXTool,
+  urlTool,
+  unicodeTool,
+  morseTool,
+  bcdTool,
+  punycodeTool,
+  xxencodeTool,
+  uuencodeTool,
+  basicAuthTool,
+  gzipTool,
+  jwtTool,
+]);
 
 /// 当前界面语言下应该展示的工具。
 List<ToolInfo> get visibleTools =>
