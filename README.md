@@ -13,8 +13,8 @@
     [ADB 命令大全](https://tool.geek.cab/tools/adb-commands)（42 条，归入「系统与 Shell」）。
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
-- **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个），列表页支持搜索。
-  工程计算类工具已整体移除，**加解密**等其余分类陆续迁入。
+- **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个、
+  **加解密** 7 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
 
   | 编解码 | 说明 |
   | --- | --- |
@@ -28,12 +28,35 @@
   | Basic Auth | `用户名:密码` ↔ `Authorization: Basic …` |
   | Gzip 压缩 | 文本 ↔ gzip 字节，Base64 / Hex 展示 |
   | JWT 解析 | 拆开 header / payload / 签名（不校验签名） |
+
+  | 加解密 | 说明 |
+  | --- | --- |
+  | AES / DES / 3DES / RC2 / Blowfish | 分组密码，CBC / CFB / CTR / OFB / ECB（AES 另有 GCM），PKCS7 等 5 种填充 |
+  | RC4 / ChaCha20 | 流密码，密钥与 IV 长度按算法校验 |
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
-  命令数据规模与生成日期、关于与仓库链接。
+  桌面端「关闭窗口时收进系统托盘」开关、命令数据规模与生成日期、关于与仓库链接。
 
 ## 支持平台
 
 `android` · `ios` · `windows` · `macos` · `linux`
+
+## 系统托盘（仅桌面端）
+
+Windows / macOS / Linux 启动时会挂一个托盘图标（图标资源 `assets/tray/tray_icon.png`）：
+
+- 右键菜单：**显示主界面** / **退出**；Windows、macOS 上单击图标也把窗口叫回来。
+- 默认关闭窗口时收进托盘（应用继续在后台运行），可在设置页的「窗口」卡片里关掉，
+  关掉后点关闭即退出。
+- 托盘菜单文案跟随界面语言，切换语言立即刷新。
+
+实现集中在 `lib/services/tray_service.dart`，用 `tray_manager` + `window_manager`
+（两者共用 `nativeapi` C++ 核心，由 Dart build hook 从源码编译，不需要联网下载二进制）。
+移动端没有托盘，`TrayService.start` 直接返回，设置页也不显示该卡片。
+
+手动验收清单（改动这块时跑一遍）：应用启动后托盘出现图标 → 关窗口后窗口消失、
+进程仍在 → 单击图标或菜单「显示主界面」能恢复 → 菜单「退出」能结束进程 →
+设置里关掉开关后点关闭直接退出。
+Linux 下托盘是 StatusNotifierItem，GNOME 需装 AppIndicator 扩展才能看到图标。
 
 ## 目录结构
 
@@ -44,6 +67,7 @@ lib/
   l10n/                    界面文案（app_strings 通用、command_strings 命令页）
   models/command_models.dart      命令速查的数据模型
   services/command_store.dart     内置 SQLite 数据源（只读查询）
+  services/tray_service.dart      桌面端系统托盘 + 关窗收进托盘
   services/settings_store*.dart   本地设置存储（桌面/移动写文件）
   state/                   设置控制器、外观刷新通知
   theme/app_theme.dart     深/浅两套配色，品牌色 #0C8918
@@ -57,6 +81,7 @@ lib/
   ui/settings_page.dart    设置页
 assets/
   db/commands.db           命令速查数据库（构建期生成，勿手改）
+  tray/tray_icon.png       托盘图标（桌面端）
   logo.jpg                 应用图标源文件
 third_party/sqlite/        SQLite amalgamation 源码（构建期编译，离线可构建）
 tool/

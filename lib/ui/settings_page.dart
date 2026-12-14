@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../l10n/app_i18n.dart';
 import '../l10n/app_language.dart';
 import '../services/command_store.dart';
+import '../services/tray_service.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'widgets/app_select.dart';
@@ -81,6 +82,33 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
+                if (TrayService.isSupported) ...[
+                  SettingsCard(
+                    icon: Icons.desktop_windows_outlined,
+                    title: t.settingsWindow,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SwitchRow(
+                          switchKey: const Key('settings-minimize-to-tray'),
+                          label: t.settingsTrayMinimize,
+                          value: controller.minimizeToTray,
+                          onChanged: controller.setMinimizeToTray,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          t.settingsTrayHint,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 const CommandDataSetting(),
                 const SizedBox(height: 12),
                 SettingsCard(
@@ -278,6 +306,45 @@ class _ModeTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 一个「标签 + 开关」的行，用在设置卡片里。
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.switchKey,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Key switchKey;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(color: AppColors.textPrimary, fontSize: 12),
+          ),
+        ),
+        Switch(
+          key: switchKey,
+          value: value,
+          onChanged: onChanged,
+          activeThumbColor: AppColors.onPrimary,
+          activeTrackColor: AppColors.primary,
+          inactiveThumbColor: AppColors.textSecondary,
+          inactiveTrackColor: AppColors.surfaceHigh,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+      ],
     );
   }
 }

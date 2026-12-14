@@ -58,6 +58,15 @@ abstract class AppStrings {
   String get themeDark;
   String get settingsLanguage;
   String get settingsLanguageHint;
+
+  /// 桌面端的窗口行为（托盘）。
+  String get settingsWindow;
+  String get settingsTrayMinimize;
+  String get settingsTrayHint;
+
+  /// 系统托盘菜单里的两个动作。
+  String get trayShowWindow;
+  String get trayQuit;
   String get settingsAbout;
   String get aboutDescription;
   String get aboutVersion;
@@ -121,6 +130,16 @@ class _ZhHansStrings extends AppStrings {
   String get settingsLanguage => '语言';
   @override
   String get settingsLanguageHint => '界面文案立即切换，选择会保存在本机。';
+  @override
+  String get settingsWindow => '窗口';
+  @override
+  String get settingsTrayMinimize => '关闭窗口时收进系统托盘';
+  @override
+  String get settingsTrayHint => '关掉窗口后应用仍在托盘里运行，点托盘图标或菜单项可以恢复。';
+  @override
+  String get trayShowWindow => '显示主界面';
+  @override
+  String get trayQuit => '退出';
   @override
   String get settingsAbout => '关于';
   @override
@@ -191,6 +210,16 @@ class _ZhHantStrings extends AppStrings {
   String get settingsLanguage => '語言';
   @override
   String get settingsLanguageHint => '介面文字立即切換，選擇會儲存在本機。';
+  @override
+  String get settingsWindow => '視窗';
+  @override
+  String get settingsTrayMinimize => '關閉視窗時收進系統匣';
+  @override
+  String get settingsTrayHint => '關掉視窗後應用程式仍在系統匣執行，點圖示或選單項即可恢復。';
+  @override
+  String get trayShowWindow => '顯示主畫面';
+  @override
+  String get trayQuit => '結束';
   @override
   String get settingsAbout => '關於';
   @override
@@ -265,6 +294,17 @@ class _EnStrings extends AppStrings {
   String get settingsLanguageHint =>
       'UI text switches immediately; the choice is saved on this device.';
   @override
+  String get settingsWindow => 'Window';
+  @override
+  String get settingsTrayMinimize => 'Minimize to the system tray on close';
+  @override
+  String get settingsTrayHint =>
+      'The app keeps running in the tray after the window closes; click the tray icon or its menu to bring it back.';
+  @override
+  String get trayShowWindow => 'Show window';
+  @override
+  String get trayQuit => 'Quit';
+  @override
   String get settingsAbout => 'About';
   @override
   String get aboutDescription =>
@@ -335,6 +375,16 @@ class _JaStrings extends AppStrings {
   String get settingsLanguage => '言語';
   @override
   String get settingsLanguageHint => '画面の文言はすぐに切り替わります。選択はこの端末に保存されます。';
+  @override
+  String get settingsWindow => 'ウインドウ';
+  @override
+  String get settingsTrayMinimize => '閉じるときタスクトレイに格納する';
+  @override
+  String get settingsTrayHint => '閉じてもトレイで動作を続け、アイコンやメニューから元に戻せます。';
+  @override
+  String get trayShowWindow => 'ウインドウを表示';
+  @override
+  String get trayQuit => '終了';
   @override
   String get settingsAbout => 'このアプリについて';
   @override
@@ -409,6 +459,17 @@ class _EsStrings extends AppStrings {
   @override
   String get settingsLanguageHint =>
       'Los textos de la interfaz cambian al instante; la elección se guarda en este dispositivo.';
+  @override
+  String get settingsWindow => 'Ventana';
+  @override
+  String get settingsTrayMinimize => 'Minimizar a la bandeja al cerrar';
+  @override
+  String get settingsTrayHint =>
+      'La aplicación sigue en la bandeja tras cerrar la ventana; pulsa el icono o su menú para recuperarla.';
+  @override
+  String get trayShowWindow => 'Mostrar ventana';
+  @override
+  String get trayQuit => 'Salir';
   @override
   String get settingsAbout => 'Acerca de';
   @override

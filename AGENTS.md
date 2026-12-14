@@ -59,6 +59,7 @@ lib/
   models/command_models.dart    命令速查数据模型
   services/command_store.dart   只读 SQLite 数据源（打包的 commands.db）
   services/settings_store*.dart 设置持久化（IO / Web 两个实现，用条件导入）
+  services/tray_service.dart    桌面端系统托盘 + 关窗收进托盘
   state/                        SettingsController、AppAppearance
   theme/app_theme.dart          深/浅两套 AppPalette，品牌色 kBrandGreen = #0C8918
   ui/commands/                  命令页、手册详情、图标映射、复制动作
@@ -67,8 +68,14 @@ lib/
       codec_workbench.dart      输入 / 输出两栏的通用工作台（编码、解码、复制、清空）
       codec_strings.dart        编解码通用文案（5 种语言）
       base_x.dart               任意字母表的 Base-N 实现（Base58、BaseX 共用）
+    crypto/                     加解密分类
+      cipher_workbench.dart     统一的输入 / 输出 / 密钥 / IV / 模式选择工作台
+      cipher_specs.dart         7 个算法的参数表（const CipherSpec）
+      cipher_core.dart          纯算法层：模式 / 填充 / 编码，不依赖 Flutter
+  ui/widgets/tool_scaffold.dart 工具页公共外壳（AppBar + 居中限宽滚动区）
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
+assets/tray/tray_icon.png       桌面端托盘图标
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
 tool/pick_target.py             从 flutter --machine 输出里挑设备 / AVD（Justfile 用）
@@ -94,10 +101,13 @@ Justfile                        常用命令封装（just check / just ship …�
   脚本会去页面自己的 JS chunk 里挖整张表。
 - **测试**：改命令页 / 数据层 / 主题时同步更新 `test/` 下用例；UI 测试用 1280x900 视口，
   分类筛选条需 `dragUntilVisible` 才能滚到靠后的 chip；新增编解码算法请把参考向量加到
-  `test/codec_test.dart`（向量多取自 magic-tools 源码注释）。
+  `test/codec_test.dart`（向量多取自 magic-tools 源码注释）。窄屏头部布局改动后跑
+  `test/commands_page_test.dart` 里那条 360 宽 × 字号 1.0/1.3/1.6 × 5 语言的溢出用例。
 - **依赖**：新增依赖前先确认离线可用（`flutter pub get --offline`）；`pubspec.lock` 已纳入版本管理。
   目前除 Flutter 外只有 `sqlite3`、`web`、`crypto`（HMAC）、`pointycastle` + `asn1lib`
-  （加解密类工具的分组密码与 RSA 密钥解析）。
+  （加解密类工具的分组密码与 RSA 密钥解析）、`tray_manager` + `window_manager`
+  （桌面端系统托盘；共用 `nativeapi` C++ 核心，由 Dart build hook 从源码编译，不联网下载）。
+  后两个包只能停在 `0.8.x` / `0.6.x`：新版要求 Dart ≥ 3.14，本机是 3.13.x。
 
 ## 环境备忘（本机 Windows）
 

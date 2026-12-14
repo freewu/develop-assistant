@@ -43,6 +43,9 @@ dependencies:
   sqlite3: ^3.9.3
   pointycastle: ^4.0.0
   asn1lib: ^1.6.9
+  # 桌面端系统托盘 + 关窗收进托盘（依赖 nativeapi，仅 Windows/macOS/Linux 有实现）。
+  tray_manager: ^0.8.3
+  window_manager: ^0.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -93,6 +96,8 @@ flutter:
   assets:
     # 由 tool/fetch_commands.py 生成，勿手改。
     - assets/db/commands.db
+    # 系统托盘图标（桌面三端）。
+    - assets/tray/tray_icon.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -30,12 +30,13 @@ enum AppThemeMode {
   }
 }
 
-/// 应用设置：主题模式与界面语言，改动后立即生效并写回本地。
+/// 应用设置：主题模式、界面语言、关窗行为，改动后立即生效并写回本地。
 class SettingsController extends ChangeNotifier {
   SettingsController({
     SettingsStore? store,
     this.themeMode = AppThemeMode.system,
     this.language = AppLanguage.zhHans,
+    this.minimizeToTray = true,
   }) : _store = store ?? defaultStore ?? const SettingsStore();
 
   /// 测试用：不显式传 `store` 时改用这个存储，免得读写开发机上的真实配置。
@@ -44,11 +45,15 @@ class SettingsController extends ChangeNotifier {
 
   static const String _themeKey = 'theme_mode';
   static const String _languageKey = 'language';
+  static const String _minimizeToTrayKey = 'minimize_to_tray';
 
   final SettingsStore _store;
 
   AppThemeMode themeMode;
   AppLanguage language;
+
+  /// 关闭窗口时是否收进系统托盘（仅桌面端有效）。
+  bool minimizeToTray;
 
   /// 读取本地设置；没有存过或读取失败时保持构造时的默认值。
   Future<void> load() async {
@@ -63,6 +68,14 @@ class SettingsController extends ChangeNotifier {
     if (storedLanguage != null && storedLanguage != language) {
       language = storedLanguage;
       changed = true;
+    }
+    final storedTray = values[_minimizeToTrayKey];
+    if (storedTray != null) {
+      final minimize = storedTray == '1';
+      if (minimize != minimizeToTray) {
+        minimizeToTray = minimize;
+        changed = true;
+      }
     }
     if (changed) notifyListeners();
   }
@@ -81,6 +94,14 @@ class SettingsController extends ChangeNotifier {
     language = value;
     notifyListeners();
     await _store.write(_languageKey, value.code);
+  }
+
+  /// 切换「关闭窗口时收进托盘」。
+  Future<void> setMinimizeToTray(bool value) async {
+    if (value == minimizeToTray) return;
+    minimizeToTray = value;
+    notifyListeners();
+    await _store.write(_minimizeToTrayKey, value ? '1' : '0');
   }
 
   /// 结合系统明暗，得出当前应该使用的配色。
