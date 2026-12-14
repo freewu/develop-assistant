@@ -41,6 +41,8 @@ dependencies:
   # 命令速查数据用 SQLite 存储（打包成 asset 的只读数据库）。
   # 具体链接哪个 SQLite 由下方 hooks.user_defines 决定（走自带源码编译）。
   sqlite3: ^3.9.3
+  pointycastle: ^4.0.0
+  asn1lib: ^1.6.9
 dev_dependencies:
   flutter_test:
     sdk: flutter
