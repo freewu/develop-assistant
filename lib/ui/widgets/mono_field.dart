@@ -22,6 +22,7 @@ class MonoField extends StatelessWidget {
     this.minLines = 6,
     this.maxLines = 14,
     this.fieldKey,
+    this.readOnly = false,
   });
 
   final String label;
@@ -34,6 +35,9 @@ class MonoField extends StatelessWidget {
 
   /// 输入框本身（而不是外层包装）的 Key，方便测试直接找 TextField。
   final Key? fieldKey;
+
+  /// 只读（结果输出框）。
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +64,7 @@ class MonoField extends StatelessWidget {
         TextField(
           key: fieldKey,
           controller: controller,
+          readOnly: readOnly,
           minLines: minLines,
           maxLines: maxLines,
           style: TextStyle(

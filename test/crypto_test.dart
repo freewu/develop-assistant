@@ -4,6 +4,9 @@ import 'dart:typed_data';
 import 'package:develop_assistant/ui/tools/crypto/cipher_core.dart';
 import 'package:develop_assistant/ui/tools/crypto/cipher_specs.dart';
 import 'package:develop_assistant/ui/tools/crypto/classical_ciphers.dart';
+import 'package:develop_assistant/ui/tools/crypto/custom_ciphers.dart';
+import 'package:develop_assistant/ui/tools/crypto/xxtea_cipher.dart';
+import 'package:pointycastle/export.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 对称加解密算法的参考向量回归测试。
@@ -261,6 +264,206 @@ void main() {
         mode: CipherMode.ecb,
       );
       expect(out.length, 16);
+    });
+  });
+
+  group('TEA 家族 / RC5 / RC6 / SM4 / Rabbit（magic-tools 参考向量）', () {
+    test('TEA：32 轮分组向量与全零密钥向量', () {
+      final key = hex('00112233445566778899aabbccddeeff');
+      expect(
+        toHex(
+          cipher(kTeaSpec, encrypt: true, data: hex('0123456789abcdef'), key: key,
+              mode: CipherMode.ecb),
+        ),
+        '126c6b92c0653a3e83234447e5d31fc1',
+      );
+      expect(
+        toHex(
+          cipher(kTeaSpec, encrypt: true, data: Uint8List(8), key: Uint8List(16),
+              mode: CipherMode.ecb),
+        ),
+        '41ea3a0a94baa9403d020d08524ef0c8',
+      );
+    });
+
+    test('XTEA：mcrypt 参考向量', () {
+      final vectors = <List<String>>[
+        ['Hello', '1234567890123456', 'ce413cc66ef918f0'],
+        ['test vector 1', 'super secret key', 'df5394fcf357bfe274fc79109a3570cb'],
+        ['Hello, world!', '1234567890123456', 'c0553954398068ca9ba33723e9c9ca96'],
+        ['中文测试hello世界', '1234567890123456', 'ddc5df08d9ecd4860dc1f9dd1f41e24365eb6c379143cbdb'],
+      ];
+      for (final vector in vectors) {
+        final out = cipher(
+          kXteaSpec,
+          encrypt: true,
+          data: Uint8List.fromList(utf8.encode(vector[0])),
+          key: Uint8List.fromList(utf8.encode(vector[1])),
+          mode: CipherMode.ecb,
+        );
+        expect(toHex(out), vector[2], reason: vector[0]);
+      }
+    });
+
+    test('RC5-32/12/16 单块向量（npm rc5@2.1.0）', () {
+      const vectors = <List<String>>[
+        ['00000000000000000000000000000000', '0000000000000000', '21a5dbee154b8f6d'],
+        ['000102030405060708090a0b0c0d0e0f', '0000000000000000', 'b05f67ed0913b5a2'],
+        ['000102030405060708090a0b0c0d0e0f', '0102030405060708', '734795f82abff1ba'],
+        ['0001020304050607', '0000000000000000', '1a82fabe15e3a1ac'],
+        ['c0ffee', '0000000000000000', '83f8ca317c1397d9'],
+      ];
+      for (final vector in vectors) {
+        final engine = Rc5Engine()..init(true, KeyParameter(hex(vector[0])));
+        final out = Uint8List(8);
+        engine.processBlock(hex(vector[1]), 0, out, 0);
+        expect(toHex(out), vector[2], reason: vector[0]);
+        final back = Rc5Engine()..init(false, KeyParameter(hex(vector[0])));
+        final plain = Uint8List(8);
+        back.processBlock(out, 0, plain, 0);
+        expect(toHex(plain), vector[1]);
+      }
+    });
+
+    test('RC6-32/20/16 单块向量（Bouncy Castle）', () {
+      const vectors = <List<String>>[
+        [
+          '00000000000000000000000000000000',
+          '80000000000000000000000000000000',
+          'f71f65e7b80c0c6966fee607984b5cdf',
+        ],
+        [
+          '000000000000000000000000000000008000000000000000',
+          '00000000000000000000000000000000',
+          'dd04c176440bbc6686c90aee775bd368',
+        ],
+        [
+          '1000000000000000000000000000000000000000000000000000000000000000',
+          '00000000000000000000000000000000',
+          '11395d4bfe4c8258979ee2bf2d24dff4',
+        ],
+      ];
+      for (final vector in vectors) {
+        final engine = Rc6Engine()..init(true, KeyParameter(hex(vector[0])));
+        final out = Uint8List(16);
+        engine.processBlock(hex(vector[1]), 0, out, 0);
+        expect(toHex(out), vector[2], reason: vector[0]);
+        final back = Rc6Engine()..init(false, KeyParameter(hex(vector[0])));
+        final plain = Uint8List(16);
+        back.processBlock(out, 0, plain, 0);
+        expect(toHex(plain), vector[1]);
+      }
+    });
+
+    test('SM4：GB/T 32907 标准示例', () {
+      final key = hex('0123456789abcdeffedcba9876543210');
+      final out = cipher(
+        kSm4Spec,
+        encrypt: true,
+        data: hex('0123456789abcdeffedcba9876543210'),
+        key: key,
+        mode: CipherMode.ecb,
+      );
+      expect(
+        toHex(out),
+        '681edf34d206965e86b3e94f536e4246002a8a4efa863ccad024ac0300bb40d2',
+      );
+      final back = cipher(
+        kSm4Spec,
+        encrypt: false,
+        data: out,
+        key: key,
+        mode: CipherMode.ecb,
+      );
+      expect(toHex(back), '0123456789abcdeffedcba9876543210');
+    });
+
+    test('SM4：CBC 往返', () {
+      final key = Uint8List.fromList(utf8.encode('0123456789abcdef'));
+      final iv = Uint8List.fromList(utf8.encode('fedcba9876543210'));
+      final out = cipher(
+        kSm4Spec,
+        encrypt: true,
+        data: Uint8List.fromList(utf8.encode('国密 SM4 往返')),
+        key: key,
+        iv: iv,
+      );
+      final back = cipher(kSm4Spec, encrypt: false, data: out, key: key, iv: iv);
+      expect(utf8.decode(back), '国密 SM4 往返');
+    });
+
+    test('Rabbit：零密钥零 IV 密钥流（RFC 4503）', () {
+      final out = cipher(
+        kRabbitSpec,
+        encrypt: true,
+        data: Uint8List(32),
+        key: Uint8List(16),
+        iv: Uint8List(8),
+      );
+      expect(
+        toHex(out),
+        'edb70567375dcd7cd89554f85e27a7c68d4adc7032298f7bd4eff504aca6295f',
+      );
+    });
+
+    test('XXTEA：xxtea-js 参考向量', () {
+      String encryptHex(String text, String key) => toHex(
+        xxteaEncrypt(utf8.encode(text), utf8.encode(key)),
+      );
+      expect(encryptHex('a', '1234567890123456'), 'b304ba428f3bd32a');
+      expect(encryptHex('Hello', '1234567890123456'), '398f33aa046bc98af9f7da1c');
+      expect(
+        encryptHex('Hello, world!', '1234567890123456'),
+        '3ed2629e7ccd69945a434891d74506d93170d892',
+      );
+      expect(
+        encryptHex('Hello, 世界! 你好世界', '1234567890123456'),
+        '7ad44f30909dac2bd7e4a9bb6126c4305f5b96d6932393fb38afe4dce3852a52',
+      );
+      expect(encryptHex('1234', 'How are you doing?'), '75f7dc5f7badfbbc');
+      // 超长密钥只取前 16 字节
+      expect(
+        encryptHex('1234567890123456abcdefghijklmnop', 'key1234567890123456789'),
+        'a4b4f3c8cf92143333fcf280595be3f1a5bb157337334741e6c09e5fea0898fec9257e58',
+      );
+    });
+
+    test('XXTEA：1~40 字节逐一遍历互逆', () {
+      final key = utf8.encode('1234567890123456');
+      for (var length = 1; length <= 40; length++) {
+        final data = List<int>.generate(length, (i) => (i * 7 + 3) & 0xFF);
+        final out = xxteaEncrypt(data, key);
+        expect(xxteaDecrypt(out, key), data, reason: 'length=$length');
+      }
+    });
+
+    test('XXTEA：非法密文抛错', () {
+      final key = utf8.encode('1234567890123456');
+      expect(() => xxteaDecrypt([1, 2, 3], key), throwsA(isA<FormatException>()));
+      expect(
+        () => xxteaDecrypt(List<int>.filled(8, 0), key),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('新算法的各模式往返一致', () {
+      final specs = [kTeaSpec, kXteaSpec, kRc5Spec, kRc6Spec, kSm4Spec];
+      final text = Uint8List.fromList(utf8.encode('开发者助手 hello world'));
+      for (final spec in specs) {
+        for (final mode in spec.modes) {
+          final key = Uint8List.fromList(
+            List<int>.generate(spec.keyLengths.first, (i) => i + 1),
+          );
+          final iv = mode.needsIv
+              ? Uint8List.fromList(
+                  List<int>.generate(spec.ivLength!, (i) => i * 3 + 1),
+                )
+              : null;
+          final out = cipher(spec, encrypt: true, data: text, key: key, iv: iv, mode: mode);
+          final back = cipher(spec, encrypt: false, data: out, key: key, iv: iv, mode: mode);
+          expect(back, text, reason: '${spec.name} $mode');
+        }
+      }
     });
   });
 

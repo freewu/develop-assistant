@@ -119,11 +119,11 @@ void main() {
     // 分类分组标题带数量，工具栏右侧是过滤后的总数。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
-    expect(find.text('( 12 )'), findsOneWidget);
+    expect(find.text('( 19 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '25 个应用',
+      '32 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -245,5 +245,74 @@ void main() {
     await tester.tap(find.byKey(const Key('text-cipher-encrypt')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('text-cipher-error')), findsOneWidget);
+  });
+
+  testWidgets('TEA 加解密页能加密再解密回原文', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'TEA');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('TEA 加解密').first);
+    await tester.pumpAndSettle();
+
+    String output() => tester
+        .widget<TextField>(
+          find.descendant(
+            of: find.byKey(const Key('cipher-output')),
+            matching: find.byType(TextField),
+          ),
+        )
+        .controller!
+        .text;
+
+    await tester.enterText(find.byKey(const Key('cipher-input')), 'hello TEA');
+    await tester.enterText(
+      find.byKey(const Key('cipher-key')),
+      '1234567890123456',
+    );
+    await tester.enterText(find.byKey(const Key('cipher-iv')), 'abcdefgh');
+    await tester.tap(find.byKey(const Key('cipher-encrypt')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('cipher-error')), findsNothing);
+    final cipherText = output();
+    expect(cipherText, isNotEmpty);
+
+    await tester.enterText(find.byKey(const Key('cipher-input')), cipherText);
+    await tester.tap(find.byKey(const Key('cipher-decrypt')));
+    await tester.pumpAndSettle();
+    expect(output(), 'hello TEA');
+  });
+
+  testWidgets('XXTEA 页能加密再解密回原文', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'XXTEA');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('XXTEA 加解密'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('xxtea-input')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('xxtea-input')), 'hello XXTEA');
+    await tester.enterText(
+      find.byKey(const Key('xxtea-key')),
+      '1234567890123456',
+    );
+    await tester.tap(find.byKey(const Key('xxtea-encrypt')));
+    await tester.pumpAndSettle();
+
+    String output() => tester
+        .widget<TextField>(find.byKey(const Key('xxtea-output')))
+        .controller!
+        .text;
+
+    expect(find.byKey(const Key('xxtea-error')), findsNothing);
+    final cipherText = output();
+    expect(base64Decode(cipherText), isNotEmpty);
+
+    await tester.enterText(find.byKey(const Key('xxtea-input')), cipherText);
+    await tester.tap(find.byKey(const Key('xxtea-decrypt')));
+    await tester.pumpAndSettle();
+    expect(output(), 'hello XXTEA');
   });
 }

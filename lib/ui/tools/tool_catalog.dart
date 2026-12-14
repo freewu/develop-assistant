@@ -16,7 +16,14 @@ import 'crypto/blowfish/defined.dart';
 import 'crypto/chacha20/defined.dart';
 import 'crypto/des/defined.dart';
 import 'crypto/rc2/defined.dart';
+import 'crypto/rabbit/defined.dart';
 import 'crypto/rc4/defined.dart';
+import 'crypto/rc5/defined.dart';
+import 'crypto/rc6/defined.dart';
+import 'crypto/sm4/defined.dart';
+import 'crypto/tea/defined.dart';
+import 'crypto/xxtea/defined.dart';
+import 'crypto/xtea/defined.dart';
 import 'crypto/triple_des/defined.dart';
 import 'crypto/caesar/defined.dart';
 import 'crypto/cisco_type7/defined.dart';
@@ -63,6 +70,13 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   railFenceTool,
   hillTool,
   ciscoType7Tool,
+  teaTool,
+  xteaTool,
+  xxteaTool,
+  rc5Tool,
+  rc6Tool,
+  sm4Tool,
+  rabbitTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。

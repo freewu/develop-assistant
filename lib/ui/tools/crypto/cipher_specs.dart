@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pointycastle/export.dart';
 
 import 'cipher_core.dart';
+import 'custom_ciphers.dart';
 
 /// 各对称算法的 [CipherSpec]：放在一起，工具页只引用常量，不直接依赖 pointycastle。
 ///
@@ -76,6 +77,61 @@ const CipherSpec kChaCha20Spec = CipherSpec(
   stream: true,
 );
 
+/// TEA：8 字节分组、128 位密钥、32 轮（密钥不足补 0 / 超出截断）。
+const CipherSpec kTeaSpec = CipherSpec(
+  name: 'TEA',
+  blockCipher: _tea,
+  blockSize: 8,
+  keyLengths: [16],
+  ivLength: 8,
+  keyTransform: pad16Key,
+);
+
+/// XTEA：8 字节分组、128 位密钥、32 轮。
+const CipherSpec kXteaSpec = CipherSpec(
+  name: 'XTEA',
+  blockCipher: _xtea,
+  blockSize: 8,
+  keyLengths: [16],
+  ivLength: 8,
+  keyTransform: pad16Key,
+);
+
+/// RC5-32/12/16：8 字节分组、默认 12 轮、小端组字。
+const CipherSpec kRc5Spec = CipherSpec(
+  name: 'RC5',
+  blockCipher: _rc5,
+  blockSize: 8,
+  keyLengths: [16, 24, 32],
+  ivLength: 8,
+);
+
+/// RC6-32/20/16：16 字节分组、默认 20 轮。
+const CipherSpec kRc6Spec = CipherSpec(
+  name: 'RC6',
+  blockCipher: _rc6,
+  keyLengths: [16, 24, 32],
+  ivLength: 16,
+);
+
+/// SM4（GB/T 32907）：16 字节分组、128 位密钥、32 轮。
+const CipherSpec kSm4Spec = CipherSpec(
+  name: 'SM4',
+  blockCipher: _sm4,
+  keyLengths: [16],
+  ivLength: 16,
+  modes: [CipherMode.cbc, CipherMode.ecb],
+);
+
+/// Rabbit：RFC 4503 流密码，128 位密钥 + 64 位 IV。
+const CipherSpec kRabbitSpec = CipherSpec(
+  name: 'Rabbit',
+  streamCipher: _rabbit,
+  keyLengths: [16],
+  ivLength: 8,
+  stream: true,
+);
+
 // 引擎工厂写成顶层函数，才能放进 const CipherSpec。
 BlockCipher _aes() => AESEngine();
 Uint8List _desKey3(Uint8List key) =>
@@ -85,3 +141,9 @@ BlockCipher _rc2() => RC2Engine();
 BlockCipher _blowfish() => BlowfishEngine();
 StreamCipher _rc4() => RC4Engine();
 StreamCipher _chacha7539() => ChaCha7539Engine();
+BlockCipher _tea() => TeaEngine();
+BlockCipher _xtea() => XteaEngine();
+BlockCipher _rc5() => Rc5Engine();
+BlockCipher _rc6() => Rc6Engine();
+BlockCipher _sm4() => Sm4Engine();
+StreamCipher _rabbit() => RabbitEngine();
