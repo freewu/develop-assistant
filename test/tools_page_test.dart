@@ -120,11 +120,11 @@ void main() {
     // 分类分组标题带数量，工具栏右侧是过滤后的总数。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
-    expect(find.text('( 20 )'), findsOneWidget);
+    expect(find.text('( 21 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '33 个应用',
+      '34 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -343,9 +343,42 @@ void main() {
     expect(base64Decode(cipherText).length, 256);
 
     await tester.enterText(find.byKey(const Key('rsa-input')), cipherText);
-    await tester.enterText(find.byKey(const Key('rsa-private-key')), privatePem);
+    await tester.enterText(
+      find.byKey(const Key('rsa-private-key')),
+      privatePem,
+    );
     await tester.tap(find.byKey(const Key('rsa-decrypt')));
     await tester.pumpAndSettle();
     expect(output(), 'hello RSA');
+  });
+
+  testWidgets('SM2 页能生成密钥对并加解密', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'SM2');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SM2 加解密'));
+    await tester.pumpAndSettle();
+
+    String fieldText(String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+
+    await tester.tap(find.byKey(const Key('sm2-generate')));
+    await tester.pumpAndSettle();
+    expect(fieldText('sm2-private-key').length, 64);
+    expect(fieldText('sm2-public-key').startsWith('04'), isTrue);
+
+    await tester.enterText(find.byKey(const Key('sm2-input')), 'hello SM2');
+    await tester.tap(find.byKey(const Key('sm2-encrypt')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sm2-error')), findsNothing);
+
+    final cipherText = fieldText('sm2-output');
+    expect(cipherText.length, (64 + 32 + 'hello SM2'.length) * 2);
+
+    await tester.enterText(find.byKey(const Key('sm2-input')), cipherText);
+    await tester.tap(find.byKey(const Key('sm2-decrypt')));
+    await tester.pumpAndSettle();
+    expect(fieldText('sm2-output'), 'hello SM2');
   });
 }

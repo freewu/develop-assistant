@@ -6,8 +6,12 @@ import 'package:develop_assistant/ui/tools/crypto/cipher_specs.dart';
 import 'package:develop_assistant/ui/tools/crypto/classical_ciphers.dart';
 import 'package:develop_assistant/ui/tools/crypto/custom_ciphers.dart';
 import 'package:develop_assistant/ui/tools/crypto/rsa_cipher.dart';
+import 'package:develop_assistant/ui/tools/crypto/sm2_cipher.dart';
+import 'package:develop_assistant/ui/tools/crypto/sm3_digest.dart';
 import 'package:develop_assistant/ui/tools/crypto/xxtea_cipher.dart';
+
 import 'dart:io';
+
 import 'package:pointycastle/export.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -274,15 +278,25 @@ void main() {
       final key = hex('00112233445566778899aabbccddeeff');
       expect(
         toHex(
-          cipher(kTeaSpec, encrypt: true, data: hex('0123456789abcdef'), key: key,
-              mode: CipherMode.ecb),
+          cipher(
+            kTeaSpec,
+            encrypt: true,
+            data: hex('0123456789abcdef'),
+            key: key,
+            mode: CipherMode.ecb,
+          ),
         ),
         '126c6b92c0653a3e83234447e5d31fc1',
       );
       expect(
         toHex(
-          cipher(kTeaSpec, encrypt: true, data: Uint8List(8), key: Uint8List(16),
-              mode: CipherMode.ecb),
+          cipher(
+            kTeaSpec,
+            encrypt: true,
+            data: Uint8List(8),
+            key: Uint8List(16),
+            mode: CipherMode.ecb,
+          ),
         ),
         '41ea3a0a94baa9403d020d08524ef0c8',
       );
@@ -291,9 +305,21 @@ void main() {
     test('XTEA：mcrypt 参考向量', () {
       final vectors = <List<String>>[
         ['Hello', '1234567890123456', 'ce413cc66ef918f0'],
-        ['test vector 1', 'super secret key', 'df5394fcf357bfe274fc79109a3570cb'],
-        ['Hello, world!', '1234567890123456', 'c0553954398068ca9ba33723e9c9ca96'],
-        ['中文测试hello世界', '1234567890123456', 'ddc5df08d9ecd4860dc1f9dd1f41e24365eb6c379143cbdb'],
+        [
+          'test vector 1',
+          'super secret key',
+          'df5394fcf357bfe274fc79109a3570cb',
+        ],
+        [
+          'Hello, world!',
+          '1234567890123456',
+          'c0553954398068ca9ba33723e9c9ca96',
+        ],
+        [
+          '中文测试hello世界',
+          '1234567890123456',
+          'ddc5df08d9ecd4860dc1f9dd1f41e24365eb6c379143cbdb',
+        ],
       ];
       for (final vector in vectors) {
         final out = cipher(
@@ -309,9 +335,21 @@ void main() {
 
     test('RC5-32/12/16 单块向量（npm rc5@2.1.0）', () {
       const vectors = <List<String>>[
-        ['00000000000000000000000000000000', '0000000000000000', '21a5dbee154b8f6d'],
-        ['000102030405060708090a0b0c0d0e0f', '0000000000000000', 'b05f67ed0913b5a2'],
-        ['000102030405060708090a0b0c0d0e0f', '0102030405060708', '734795f82abff1ba'],
+        [
+          '00000000000000000000000000000000',
+          '0000000000000000',
+          '21a5dbee154b8f6d',
+        ],
+        [
+          '000102030405060708090a0b0c0d0e0f',
+          '0000000000000000',
+          'b05f67ed0913b5a2',
+        ],
+        [
+          '000102030405060708090a0b0c0d0e0f',
+          '0102030405060708',
+          '734795f82abff1ba',
+        ],
         ['0001020304050607', '0000000000000000', '1a82fabe15e3a1ac'],
         ['c0ffee', '0000000000000000', '83f8ca317c1397d9'],
       ];
@@ -390,7 +428,13 @@ void main() {
         key: key,
         iv: iv,
       );
-      final back = cipher(kSm4Spec, encrypt: false, data: out, key: key, iv: iv);
+      final back = cipher(
+        kSm4Spec,
+        encrypt: false,
+        data: out,
+        key: key,
+        iv: iv,
+      );
       expect(utf8.decode(back), '国密 SM4 往返');
     });
 
@@ -409,11 +453,13 @@ void main() {
     });
 
     test('XXTEA：xxtea-js 参考向量', () {
-      String encryptHex(String text, String key) => toHex(
-        xxteaEncrypt(utf8.encode(text), utf8.encode(key)),
-      );
+      String encryptHex(String text, String key) =>
+          toHex(xxteaEncrypt(utf8.encode(text), utf8.encode(key)));
       expect(encryptHex('a', '1234567890123456'), 'b304ba428f3bd32a');
-      expect(encryptHex('Hello', '1234567890123456'), '398f33aa046bc98af9f7da1c');
+      expect(
+        encryptHex('Hello', '1234567890123456'),
+        '398f33aa046bc98af9f7da1c',
+      );
       expect(
         encryptHex('Hello, world!', '1234567890123456'),
         '3ed2629e7ccd69945a434891d74506d93170d892',
@@ -425,7 +471,10 @@ void main() {
       expect(encryptHex('1234', 'How are you doing?'), '75f7dc5f7badfbbc');
       // 超长密钥只取前 16 字节
       expect(
-        encryptHex('1234567890123456abcdefghijklmnop', 'key1234567890123456789'),
+        encryptHex(
+          '1234567890123456abcdefghijklmnop',
+          'key1234567890123456789',
+        ),
         'a4b4f3c8cf92143333fcf280595be3f1a5bb157337334741e6c09e5fea0898fec9257e58',
       );
     });
@@ -441,7 +490,10 @@ void main() {
 
     test('XXTEA：非法密文抛错', () {
       final key = utf8.encode('1234567890123456');
-      expect(() => xxteaDecrypt([1, 2, 3], key), throwsA(isA<FormatException>()));
+      expect(
+        () => xxteaDecrypt([1, 2, 3], key),
+        throwsA(isA<FormatException>()),
+      );
       expect(
         () => xxteaDecrypt(List<int>.filled(8, 0), key),
         throwsA(isA<FormatException>()),
@@ -461,8 +513,22 @@ void main() {
                   List<int>.generate(spec.ivLength!, (i) => i * 3 + 1),
                 )
               : null;
-          final out = cipher(spec, encrypt: true, data: text, key: key, iv: iv, mode: mode);
-          final back = cipher(spec, encrypt: false, data: out, key: key, iv: iv, mode: mode);
+          final out = cipher(
+            spec,
+            encrypt: true,
+            data: text,
+            key: key,
+            iv: iv,
+            mode: mode,
+          );
+          final back = cipher(
+            spec,
+            encrypt: false,
+            data: out,
+            key: key,
+            iv: iv,
+            mode: mode,
+          );
           expect(back, text, reason: '${spec.name} $mode');
         }
       }
@@ -508,8 +574,89 @@ void main() {
         throwsA(isA<CipherFailure>()),
       );
       expect(
-        () => rsaEncryptBytes('-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----', Uint8List.fromList([1])),
+        () => rsaEncryptBytes(
+          '-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----',
+          Uint8List.fromList([1]),
+        ),
         throwsA(anything),
+      );
+    });
+  });
+
+  group('SM3 / SM2（GB/T 32905、32918.4）', () {
+    // OpenSSL 生成的 SM2 密钥对（openssl genpkey -algorithm SM2）
+    const sm2Private =
+        '3fd35c4003315cf03a78b5abaf04d0ea9150a7756d4d8e9772b1f9bf1decdd0b';
+    const sm2Public =
+        '04ffc30b314142124fa95ea2662495b828670d7eec13092c0e84d2f528345870'
+        'e45e2b44d9c01e839dda2a39092fe1984304f4ce5630e74bdf488df083ba43f21d';
+    // 由上面密钥对加密「openssl 互通测试」得到的 C1C3C2 密文（OpenSSL 交叉验证）
+    const sm2OsslCipher =
+        '75cb281e59fd2aecea92b993ea9d36b306d8df72532baa82bf974a00d88d9731'
+        '7ee2509dd16aba4685bd4a48aa29f49010a15d162dfbbe566f81847b383da0ab'
+        '8c7fef760d01e9c4d8d46142fd2982da970055cc85da5a376da6a7ecacb5ebe'
+        'dac8a78cac0eac8f76aa6591c2dd311ae2d01973a';
+
+    test('SM3 标准向量', () {
+      expect(
+        sm3OfText('abc'),
+        '66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0',
+      );
+      expect(
+        sm3OfText('abcd' * 16),
+        'debe9ff92275b8a138604889c18e5a4d6fdb70e5387e5765293dcba39c0c5732',
+      );
+      expect(sm3Digest(const <int>[]).length, 32);
+    });
+
+    test('SM2 由私钥推导公钥（与 OpenSSL 一致）', () {
+      expect(sm2DerivePublicKey(sm2Private), sm2Public);
+    });
+
+    test('SM2 解 OpenSSL 产生的密文', () {
+      expect(sm2DecryptText(sm2OsslCipher, sm2Private), 'openssl 互通测试');
+    });
+
+    test('SM2 加解密往返（中文 + emoji + 长文本）', () {
+      const msg = 'SM2 国密算法 🚀 你好，世界！';
+      final cipher = sm2EncryptText(msg, sm2Public);
+      expect(sm2DecryptText(cipher, sm2Private), msg);
+
+      final long = 'kdf-分块验证' * 300;
+      expect(sm2DecryptText(sm2EncryptText(long, sm2Public), sm2Private), long);
+    });
+
+    test('SM2 固定 k 时密文可复现', () {
+      final k = BigInt.parse(
+        '59276E27D506861A16680F3AD9C02DCCEF3CC1FA3CDBE4CE6D54B80DEAC1BC21',
+        radix: 16,
+      );
+      final first = sm2EncryptText('same', sm2Public, k: k);
+      final second = sm2EncryptText('same', sm2Public, k: k);
+      expect(first, second);
+      expect(sm2DecryptText(first, sm2Private), 'same');
+    });
+
+    test('SM2 非法输入报错', () {
+      expect(
+        () => sm2DerivePublicKey('00' * 32),
+        throwsA(isA<CipherFailure>()),
+      );
+      expect(
+        () => sm2EncryptText('x', '03abcd'),
+        throwsA(isA<CipherFailure>()),
+      );
+      expect(
+        () => sm2DecryptText('aabb', sm2Private),
+        throwsA(isA<CipherFailure>()),
+      );
+      // 篡改 C2 最后 1 字节 → C3 校验失败
+      final cipher = sm2EncryptText('tamper', sm2Public);
+      final bytes = hexToBytes(cipher);
+      bytes[bytes.length - 1] ^= 0xFF;
+      expect(
+        () => sm2DecryptText(bytesToHex(bytes), sm2Private),
+        throwsA(isA<CipherFailure>()),
       );
     });
   });
@@ -569,14 +716,8 @@ void main() {
       expect(hillKeySize('HILL'), 2);
       expect(hillKeySize('gybnqkurp'), 3);
       expect(hillKeySize('AB'), 0);
-      expect(
-        () => hillDecrypt('UU', 'KKKK'),
-        throwsA(isA<CipherFailure>()),
-      );
-      expect(
-        () => hillEncrypt('ACT', 'ABC'),
-        throwsA(isA<CipherFailure>()),
-      );
+      expect(() => hillDecrypt('UU', 'KKKK'), throwsA(isA<CipherFailure>()));
+      expect(() => hillEncrypt('ACT', 'ABC'), throwsA(isA<CipherFailure>()));
     });
 
     test('Cisco Type 7：手算向量与往返', () {
@@ -589,7 +730,8 @@ void main() {
       expect(type7Encrypt('A', -3).substring(0, 2), '00');
       expect(type7Encrypt('', 5), '05');
       expect(type7Decrypt('05'), '');
-      const long = '1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ中文测试#@!';
+      const long =
+          '1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ中文测试#@!';
       for (final salt in [0, 7, 15]) {
         expect(type7Decrypt(type7Encrypt(long, salt)), long);
       }

@@ -94,6 +94,32 @@ abstract class CryptoStrings {
 
   /// 私钥输入框提示：粘贴 PEM。
   String get privateKeyHint;
+
+  // ---- SM2 专属文案 ----
+
+  /// SM2 内容框提示：明文或 HEX 密文。
+  String get sm2ContentHint;
+
+  /// SM2 公钥标题（04||X||Y HEX）。
+  String get sm2PublicKeyLabel;
+
+  /// SM2 公钥提示。
+  String get sm2PublicKeyHint;
+
+  /// SM2 私钥标题（64 位 HEX）。
+  String get sm2PrivateKeyLabel;
+
+  /// SM2 私钥提示。
+  String get sm2PrivateKeyHint;
+
+  /// 「由私钥推导公钥」按钮文案。
+  String get sm2DeriveLabel;
+
+  /// 「生成密钥对」按钮文案。
+  String get sm2GenerateLabel;
+
+  /// SM2 结果框提示（密文为 HEX）。
+  String get sm2ResultHint;
 }
 
 /// 当前语言的加解密通用文案。
@@ -172,7 +198,24 @@ class _ZhHans extends CryptoStrings {
   @override
   String get privateKeyLabel => '私钥';
   @override
-  String get privateKeyHint => '粘贴 -----BEGIN PRIVATE KEY----- PEM（解密用）';}
+  String get privateKeyHint => '粘贴 -----BEGIN PRIVATE KEY----- PEM（解密用）';
+  @override
+  String get sm2ContentHint => '明文，或待解密的 HEX 密文';
+  @override
+  String get sm2PublicKeyLabel => '公钥';
+  @override
+  String get sm2PublicKeyHint => '04 开头的未压缩点 HEX（130 字符）';
+  @override
+  String get sm2PrivateKeyLabel => '私钥';
+  @override
+  String get sm2PrivateKeyHint => '64 位 HEX，1 ~ n-1';
+  @override
+  String get sm2DeriveLabel => '由私钥推导公钥';
+  @override
+  String get sm2GenerateLabel => '生成密钥对';
+  @override
+  String get sm2ResultHint => '密文（HEX）或明文';
+}
 
 class _ZhHant extends CryptoStrings {
   const _ZhHant();
@@ -216,7 +259,8 @@ class _ZhHant extends CryptoStrings {
   @override
   String get noKey => '請先填寫金鑰';
   @override
-  String badKey(String lengths, int actual) => '金鑰需 $lengths 位元組，目前 $actual 位元組';
+  String badKey(String lengths, int actual) =>
+      '金鑰需 $lengths 位元組，目前 $actual 位元組';
   @override
   String badIv(int expected, int actual) => '偏移量需 $expected 位元組，目前 $actual 位元組';
   @override
@@ -247,7 +291,24 @@ class _ZhHant extends CryptoStrings {
   @override
   String get privateKeyLabel => '私鑰';
   @override
-  String get privateKeyHint => '貼上 -----BEGIN PRIVATE KEY----- PEM（解密用）';}
+  String get privateKeyHint => '貼上 -----BEGIN PRIVATE KEY----- PEM（解密用）';
+  @override
+  String get sm2ContentHint => '明文，或待解密的 HEX 密文';
+  @override
+  String get sm2PublicKeyLabel => '公鑰';
+  @override
+  String get sm2PublicKeyHint => '04 開頭的未壓縮點 HEX（130 字元）';
+  @override
+  String get sm2PrivateKeyLabel => '私鑰';
+  @override
+  String get sm2PrivateKeyHint => '64 位 HEX，1 ~ n-1';
+  @override
+  String get sm2DeriveLabel => '由私鑰推導公鑰';
+  @override
+  String get sm2GenerateLabel => '產生密鑰對';
+  @override
+  String get sm2ResultHint => '密文（HEX）或明文';
+}
 
 class _En extends CryptoStrings {
   const _En();
@@ -320,11 +381,31 @@ class _En extends CryptoStrings {
   @override
   String get publicKeyLabel => 'Public key';
   @override
-  String get publicKeyHint => 'Paste a -----BEGIN PUBLIC KEY----- PEM (for encryption)';
+  String get publicKeyHint =>
+      'Paste a -----BEGIN PUBLIC KEY----- PEM (for encryption)';
   @override
   String get privateKeyLabel => 'Private key';
   @override
-  String get privateKeyHint => 'Paste a -----BEGIN PRIVATE KEY----- PEM (for decryption)';}
+  String get privateKeyHint =>
+      'Paste a -----BEGIN PRIVATE KEY----- PEM (for decryption)';
+  @override
+  String get sm2ContentHint => 'Plaintext, or a hex ciphertext to decrypt';
+  @override
+  String get sm2PublicKeyLabel => 'Public key';
+  @override
+  String get sm2PublicKeyHint =>
+      'Uncompressed point hex starting with 04 (130 chars)';
+  @override
+  String get sm2PrivateKeyLabel => 'Private key';
+  @override
+  String get sm2PrivateKeyHint => '64 hex chars, 1 .. n-1';
+  @override
+  String get sm2DeriveLabel => 'Derive public key';
+  @override
+  String get sm2GenerateLabel => 'Generate key pair';
+  @override
+  String get sm2ResultHint => 'Ciphertext (hex) or plaintext';
+}
 
 class _Ja extends CryptoStrings {
   const _Ja();
@@ -401,7 +482,24 @@ class _Ja extends CryptoStrings {
   @override
   String get privateKeyLabel => '秘密鍵';
   @override
-  String get privateKeyHint => '-----BEGIN PRIVATE KEY----- の PEM を貼り付け（復号用）';}
+  String get privateKeyHint => '-----BEGIN PRIVATE KEY----- の PEM を貼り付け（復号用）';
+  @override
+  String get sm2ContentHint => '平文、または復号する HEX 暗号文';
+  @override
+  String get sm2PublicKeyLabel => '公開鍵';
+  @override
+  String get sm2PublicKeyHint => '04 で始まる非圧縮点 HEX（130 文字）';
+  @override
+  String get sm2PrivateKeyLabel => '秘密鍵';
+  @override
+  String get sm2PrivateKeyHint => '64 桁の HEX、1 ~ n-1';
+  @override
+  String get sm2DeriveLabel => '公開鍵を導出';
+  @override
+  String get sm2GenerateLabel => '鍵ペアを生成';
+  @override
+  String get sm2ResultHint => '暗号文（HEX）または平文';
+}
 
 class _Es extends CryptoStrings {
   const _Es();
@@ -475,8 +573,28 @@ class _Es extends CryptoStrings {
   @override
   String get publicKeyLabel => 'Clave pública';
   @override
-  String get publicKeyHint => 'Pega un PEM -----BEGIN PUBLIC KEY----- (para cifrar)';
+  String get publicKeyHint =>
+      'Pega un PEM -----BEGIN PUBLIC KEY----- (para cifrar)';
   @override
   String get privateKeyLabel => 'Clave privada';
   @override
-  String get privateKeyHint => 'Pega un PEM -----BEGIN PRIVATE KEY----- (para descifrar)';}
+  String get privateKeyHint =>
+      'Pega un PEM -----BEGIN PRIVATE KEY----- (para descifrar)';
+  @override
+  String get sm2ContentHint => 'Texto plano, o un cifrado hex para descifrar';
+  @override
+  String get sm2PublicKeyLabel => 'Clave pública';
+  @override
+  String get sm2PublicKeyHint =>
+      'Punto sin comprimir en hex que empieza por 04 (130 caracteres)';
+  @override
+  String get sm2PrivateKeyLabel => 'Clave privada';
+  @override
+  String get sm2PrivateKeyHint => '64 caracteres hex, 1 .. n-1';
+  @override
+  String get sm2DeriveLabel => 'Derivar clave pública';
+  @override
+  String get sm2GenerateLabel => 'Generar par de claves';
+  @override
+  String get sm2ResultHint => 'Cifrado (hex) o texto plano';
+}

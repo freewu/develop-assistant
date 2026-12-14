@@ -19,6 +19,7 @@ import 'crypto/rc2/defined.dart';
 import 'crypto/rabbit/defined.dart';
 import 'crypto/rc4/defined.dart';
 import 'crypto/rsa/defined.dart';
+import 'crypto/sm2/defined.dart';
 import 'crypto/rc5/defined.dart';
 import 'crypto/rc6/defined.dart';
 import 'crypto/sm4/defined.dart';
@@ -79,6 +80,7 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   sm4Tool,
   rabbitTool,
   rsaTool,
+  sm2Tool,
 ]);
 
 /// 当前界面语言下应该展示的工具。
