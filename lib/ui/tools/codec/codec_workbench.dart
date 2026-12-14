@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../widgets/app_select.dart';
+import '../../widgets/mono_field.dart';
 import '../../widgets/tool_scaffold.dart';
 import 'codec_strings.dart';
 
@@ -99,16 +100,8 @@ class _CodecWorkbenchState<T> extends State<CodecWorkbench<T>> {
       to.text = result;
       setState(() => _error = null);
     } on Object catch (error) {
-      setState(() => _error = cs.failed(_describe(error)));
+      setState(() => _error = cs.failed(describeError(error)));
     }
-  }
-
-  /// 自定义异常直接取其 message；其它异常去掉 `Exception: ` 前缀。
-  static String _describe(Object error) {
-    final text = error.toString();
-    if (text.startsWith('Exception: ')) return text.substring(11);
-    if (text.startsWith('FormatException: ')) return text.substring(17);
-    return text;
   }
 
   void _clear() {
@@ -138,46 +131,27 @@ class _CodecWorkbenchState<T> extends State<CodecWorkbench<T>> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _CodecField(
-          key: const Key('codec-input'),
+        MonoField(
+          fieldKey: const Key('codec-input'),
           label: cs.inputLabel,
           hint: widget.inputHint ?? cs.inputHint,
           controller: _input,
+          copyTooltip: cs.copy,
           onCopy: () => _copy(cs.inputLabel, _input),
         ),
         const SizedBox(height: 10),
         _buildActions(),
         if (_error != null) ...[
           const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.error_outline_rounded,
-                size: 14,
-                color: AppColors.error,
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  _error!,
-                  key: const Key('codec-error'),
-                  style: TextStyle(
-                    color: AppColors.error,
-                    fontSize: 11.5,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          ErrorLine(message: _error!, lineKey: const Key('codec-error')),
         ],
         const SizedBox(height: 10),
-        _CodecField(
-          key: const Key('codec-output'),
+        MonoField(
+          fieldKey: const Key('codec-output'),
           label: cs.outputLabel,
           hint: widget.outputHint ?? cs.outputHint,
           controller: _output,
+          copyTooltip: cs.copy,
           onCopy: () => _copy(cs.outputLabel, _output),
         ),
       ],
@@ -191,14 +165,14 @@ class _CodecWorkbenchState<T> extends State<CodecWorkbench<T>> {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _ActionButton(
+        ActionButton(
           key: const Key('codec-forward'),
           label: widget.forwardLabel ?? cs.encode,
           icon: Icons.arrow_downward_rounded,
           color: AppColors.primary,
           onTap: () => _apply(widget.forward, _input, _output),
         ),
-        _ActionButton(
+        ActionButton(
           key: const Key('codec-backward'),
           label: widget.backwardLabel ?? cs.decode,
           icon: Icons.arrow_upward_rounded,
@@ -224,113 +198,6 @@ class _CodecWorkbenchState<T> extends State<CodecWorkbench<T>> {
           style: TextButton.styleFrom(
             foregroundColor: AppColors.textSecondary,
             textStyle: const TextStyle(fontSize: 12.5),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 16),
-      label: Text(label),
-      style: FilledButton.styleFrom(
-        backgroundColor: color,
-        foregroundColor: AppColors.onPrimary,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
-/// 带标题、等宽字体与复制按钮的多行输入框。
-class _CodecField extends StatelessWidget {
-  const _CodecField({
-    super.key,
-    required this.label,
-    required this.hint,
-    required this.controller,
-    required this.onCopy,
-  });
-
-  final String label;
-  final String hint;
-  final TextEditingController controller;
-  final VoidCallback onCopy;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Text(
-              label,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
-            ),
-            const Spacer(),
-            IconButton(
-              tooltip: cs.copy,
-              onPressed: onCopy,
-              visualDensity: VisualDensity.compact,
-              iconSize: 15,
-              color: AppColors.textSecondary,
-              icon: const Icon(Icons.copy_rounded),
-            ),
-          ],
-        ),
-        TextField(
-          controller: controller,
-          minLines: 6,
-          maxLines: 14,
-          style: TextStyle(
-            fontSize: 13,
-            height: 1.45,
-            color: AppColors.textPrimary,
-            fontFamily: 'monospace',
-          ),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: AppColors.surface,
-            hintText: hint,
-            hintStyle: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12.5,
-              fontFamily: 'monospace',
-            ),
-            contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.outline),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.outline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.primary),
-            ),
           ),
         ),
       ],

@@ -119,11 +119,11 @@ void main() {
     // 分类分组标题带数量，工具栏右侧是过滤后的总数。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
-    expect(find.text('( 7 )'), findsOneWidget);
+    expect(find.text('( 12 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '20 个应用',
+      '25 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -201,5 +201,49 @@ void main() {
 
     expect(find.byKey(const Key('cipher-error')), findsOneWidget);
     expect(find.textContaining('16 / 24 / 32'), findsWidgets);
+  });
+
+  testWidgets('凯撒密码页能加密再解密回原文', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), '凯撒');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('凯撒密码'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('text-cipher-input')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('text-cipher-input')), 'Hello');
+    await tester.enterText(find.byKey(const Key('text-cipher-param')), '3');
+    await tester.tap(find.byKey(const Key('text-cipher-encrypt')));
+    await tester.pumpAndSettle();
+
+    String output() => tester
+        .widget<TextField>(find.byKey(const Key('text-cipher-output')))
+        .controller!
+        .text;
+
+    expect(find.byKey(const Key('text-cipher-error')), findsNothing);
+    expect(output(), 'Khoor');
+
+    // 解密同样的内容应还原（密文填回内容框）。
+    await tester.enterText(find.byKey(const Key('text-cipher-input')), 'Khoor');
+    await tester.tap(find.byKey(const Key('text-cipher-decrypt')));
+    await tester.pumpAndSettle();
+    expect(output(), 'Hello');
+  });
+
+  testWidgets('位移量非整数时给出错误提示', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), '凯撒');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('凯撒密码'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('text-cipher-input')), 'abc');
+    await tester.enterText(find.byKey(const Key('text-cipher-param')), 'x');
+    await tester.tap(find.byKey(const Key('text-cipher-encrypt')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('text-cipher-error')), findsOneWidget);
   });
 }

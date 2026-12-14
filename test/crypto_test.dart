@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:develop_assistant/ui/tools/crypto/cipher_core.dart';
 import 'package:develop_assistant/ui/tools/crypto/cipher_specs.dart';
+import 'package:develop_assistant/ui/tools/crypto/classical_ciphers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 对称加解密算法的参考向量回归测试。
@@ -260,6 +261,92 @@ void main() {
         mode: CipherMode.ecb,
       );
       expect(out.length, 16);
+    });
+  });
+
+  group('古典密码', () {
+    test('凯撒：经典向量与负位移', () {
+      expect(caesarEncrypt('Hello, World! 123', 3), 'Khoor, Zruog! 123');
+      expect(caesarDecrypt('Khoor, Zruog! 123', 3), 'Hello, World! 123');
+      expect(caesarEncrypt('Az', 1), 'Ba');
+      expect(caesarEncrypt('Zz', 1), 'Aa');
+      expect(caesarEncrypt('Hello', -3), 'Ebiil');
+      expect(caesarEncrypt('Hello', 29), 'Khoor');
+      expect(caesarDecrypt('Khoor', 55), 'Hello');
+      expect(caesarEncrypt('你好, hello!', 3), '你好, khoor!');
+      expect(caesarEncrypt('', 3), '');
+      expect(hasLetters('Hello 你好'), isTrue);
+      expect(hasLetters('123 你好'), isFalse);
+    });
+
+    test('维吉尼亚：LEMON / ATTACKATDAWN', () {
+      expect(vigenereEncrypt('ATTACKATDAWN', 'LEMON'), 'LXFOPVEFRNHR');
+      expect(vigenereDecrypt('LXFOPVEFRNHR', 'LEMON'), 'ATTACKATDAWN');
+      expect(vigenereEncrypt('AttackAtDawn', 'lemon'), 'LxfopvEfRnhr');
+      expect(vigenereDecrypt('LxfopvEfRnhr', 'lemon'), 'AttackAtDawn');
+      expect(vigenereEncrypt('你好 hello, world!', 'KEY'), '你好 rijvs, uyvjn!');
+      expect(vigenereDecrypt('你好 rijvs, uyvjn!', 'KEY'), '你好 hello, world!');
+      expect(vigenereEncrypt('Z', 'B'), 'A');
+      expect(vigenereEncrypt('HELLO', 'D'), 'KHOOR');
+      expect(() => vigenereEncrypt('HI', ''), throwsA(isA<CipherFailure>()));
+      expect(() => vigenereEncrypt('HI', 'K3Y'), throwsA(isA<CipherFailure>()));
+    });
+
+    test('栅栏：3 栏经典向量', () {
+      const plain = 'WEAREDISCOVEREDFLEEATONCE';
+      const cipher = 'WECRLTEERDSOEEFEAOCAIVDEN';
+      expect(railFenceEncrypt(plain, 3), cipher);
+      expect(railFenceDecrypt(cipher, 3), plain);
+      expect(railFenceEncrypt('HELLOWORLD', 2), 'HLOOLELWRD');
+      expect(railFenceDecrypt('HLOOLELWRD', 2), 'HELLOWORLD');
+      expect(railFenceEncrypt('ABCDE', 6), 'ABCDE');
+      expect(railFenceEncrypt('HELLO', 1), 'HELLO');
+      const wide = '栅栏密码测试: 你好🌍 world 123!';
+      expect(railFenceDecrypt(railFenceEncrypt(wide, 4), 4), wide);
+      expect(() => railFenceEncrypt('HI', 0), throwsA(isA<CipherFailure>()));
+    });
+
+    test('希尔：GYBNQKURP / ACT → POH', () {
+      expect(hillEncrypt('ACT', 'GYBNQKURP'), 'POH');
+      expect(hillDecrypt('POH', 'GYBNQKURP'), 'ACT');
+      expect(hillEncrypt('SHORT', 'hill').length, 6);
+      expect(hillDecrypt(hillEncrypt('SHORT', 'hill'), 'HILL'), 'SHORTX');
+      expect(hillEncrypt('SH', 'hill'), 'AP');
+      expect(hillDecrypt('AP', 'HILL'), 'SH');
+      expect(hillEncrypt('a ct!', 'GYBNQKURP'), 'POH');
+      expect(hillEncrypt('你好 123', 'GYBNQKURP'), '');
+      expect(hillEncrypt('AC', 'KKKK'), 'UU');
+      expect(hillKeySize('HILL'), 2);
+      expect(hillKeySize('gybnqkurp'), 3);
+      expect(hillKeySize('AB'), 0);
+      expect(
+        () => hillDecrypt('UU', 'KKKK'),
+        throwsA(isA<CipherFailure>()),
+      );
+      expect(
+        () => hillEncrypt('ACT', 'ABC'),
+        throwsA(isA<CipherFailure>()),
+      );
+    });
+
+    test('Cisco Type 7：手算向量与往返', () {
+      expect(kType7Key, r'tfd;kfoA,.iyewrkldJKDHSUBsgvCa6983;tzqxR59ee$eoH');
+      expect(type7Encrypt('A', 0), '0035');
+      expect(type7Encrypt('cisco', 1), '01050D480809');
+      expect(type7Decrypt('00 35'), 'A');
+      expect(type7Decrypt('01050d480809'), 'cisco');
+      expect(type7Encrypt('A', 99).substring(0, 2), '0F');
+      expect(type7Encrypt('A', -3).substring(0, 2), '00');
+      expect(type7Encrypt('', 5), '05');
+      expect(type7Decrypt('05'), '');
+      const long = '1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ中文测试#@!';
+      for (final salt in [0, 7, 15]) {
+        expect(type7Decrypt(type7Encrypt(long, salt)), long);
+      }
+      final random = type7Encrypt('hello', null);
+      expect(type7Decrypt(random), 'hello');
+      expect(() => type7Decrypt('0'), throwsA(isA<CipherFailure>()));
+      expect(() => type7Decrypt('FF35'), throwsA(isA<CipherFailure>()));
     });
   });
 }

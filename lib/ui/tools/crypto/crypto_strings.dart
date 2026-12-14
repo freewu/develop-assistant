@@ -60,6 +60,26 @@ abstract class CryptoStrings {
 
   /// 处理失败，`{0}` 是具体原因。
   String failed(String message);
+
+  // ---- 古典密码（凯撒 / 维吉尼亚 / 栅栏 / 希尔 / Cisco Type 7）特有的参数文案 ----
+
+  /// 凯撒密码的位移量。
+  String get shiftLabel;
+  String get shiftHint;
+
+  /// 栅栏密码的栏数。
+  String get railsLabel;
+  String get railsHint;
+
+  /// Cisco Type 7 的盐偏移。
+  String get saltLabel;
+  String get saltHint;
+
+  /// 维吉尼亚密钥提示：仅英文字母。
+  String get letterKeyHint;
+
+  /// 希尔密钥提示：4 或 9 个字母。
+  String get hillKeyHint;
 }
 
 /// 当前语言的加解密通用文案。
@@ -114,6 +134,22 @@ class _ZhHans extends CryptoStrings {
   String get badInput => '内容不是合法的 HEX / Base64';
   @override
   String failed(String message) => '处理失败：$message';
+  @override
+  String get shiftLabel => '位移量';
+  @override
+  String get shiftHint => '整数，按 26 位循环，可为负';
+  @override
+  String get railsLabel => '栏数';
+  @override
+  String get railsHint => '不小于 1 的整数';
+  @override
+  String get saltLabel => '盐偏移';
+  @override
+  String get saltHint => '0~15，留空则随机';
+  @override
+  String get letterKeyHint => '仅英文字母，例如 LEMON';
+  @override
+  String get hillKeyHint => '4 个字母（2×2）或 9 个字母（3×3），例如 HILL';
 }
 
 class _ZhHant extends CryptoStrings {
@@ -165,6 +201,22 @@ class _ZhHant extends CryptoStrings {
   String get badInput => '內容不是合法的 HEX / Base64';
   @override
   String failed(String message) => '處理失敗：$message';
+  @override
+  String get shiftLabel => '位移量';
+  @override
+  String get shiftHint => '整數，按 26 位循環，可為負';
+  @override
+  String get railsLabel => '欄數';
+  @override
+  String get railsHint => '不小於 1 的整數';
+  @override
+  String get saltLabel => '鹽偏移';
+  @override
+  String get saltHint => '0~15，留空則隨機';
+  @override
+  String get letterKeyHint => '僅英文字母，例如 LEMON';
+  @override
+  String get hillKeyHint => '4 個字母（2×2）或 9 個字母（3×3），例如 HILL';
 }
 
 class _En extends CryptoStrings {
@@ -218,6 +270,22 @@ class _En extends CryptoStrings {
   String get badInput => 'Content is not valid HEX / Base64';
   @override
   String failed(String message) => 'Failed: $message';
+  @override
+  String get shiftLabel => 'Shift';
+  @override
+  String get shiftHint => 'Integer, wraps at 26, may be negative';
+  @override
+  String get railsLabel => 'Rails';
+  @override
+  String get railsHint => 'Integer >= 1';
+  @override
+  String get saltLabel => 'Salt';
+  @override
+  String get saltHint => '0-15, random when empty';
+  @override
+  String get letterKeyHint => 'Letters only, e.g. LEMON';
+  @override
+  String get hillKeyHint => '4 letters (2x2) or 9 letters (3x3), e.g. HILL';
 }
 
 class _Ja extends CryptoStrings {
@@ -271,6 +339,22 @@ class _Ja extends CryptoStrings {
   String get badInput => '内容が HEX / Base64 として不正です';
   @override
   String failed(String message) => '失敗しました：$message';
+  @override
+  String get shiftLabel => 'シフト量';
+  @override
+  String get shiftHint => '整数（26 で循環、負も可）';
+  @override
+  String get railsLabel => 'レール数';
+  @override
+  String get railsHint => '1 以上の整数';
+  @override
+  String get saltLabel => 'ソルト';
+  @override
+  String get saltHint => '0〜15、空ならランダム';
+  @override
+  String get letterKeyHint => '英字のみ、例: LEMON';
+  @override
+  String get hillKeyHint => '4 文字（2×2）または 9 文字（3×3）、例: HILL';
 }
 
 class _Es extends CryptoStrings {
@@ -325,4 +409,20 @@ class _Es extends CryptoStrings {
   String get badInput => 'El contenido no es HEX / Base64 válido';
   @override
   String failed(String message) => 'Fallo: $message';
+  @override
+  String get shiftLabel => 'Desplazamiento';
+  @override
+  String get shiftHint => 'Entero, cicla en 26, puede ser negativo';
+  @override
+  String get railsLabel => 'Rieles';
+  @override
+  String get railsHint => 'Entero >= 1';
+  @override
+  String get saltLabel => 'Sal';
+  @override
+  String get saltHint => '0-15, aleatoria si se deja vacío';
+  @override
+  String get letterKeyHint => 'Solo letras, p. ej. LEMON';
+  @override
+  String get hillKeyHint => '4 letras (2x2) o 9 letras (3x3), p. ej. HILL';
 }
