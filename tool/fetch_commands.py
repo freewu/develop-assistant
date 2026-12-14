@@ -158,6 +158,18 @@ def _block(text: str) -> str:
     return '\n'.join(ln for ln in lines if ln).strip()
 
 
+# 站点标题统一带「命令速查」后缀（如「Linux命令速查」），界面上手册名只留主题词。
+_NAME_SUFFIXES = ('命令速查',)
+
+
+def _sheet_name(text: str, slug: str) -> str:
+    """把页面 H1 变成手册名：去掉「命令速查」这类后缀，空标题退回 slug。"""
+    name = _clean(text)
+    for suffix in _NAME_SUFFIXES:
+        name = name.replace(suffix, '', 1)
+    return name.strip() or slug
+
+
 def fetch(url: str, cache_name: str, refresh: bool) -> str:
     CACHE.mkdir(parents=True, exist_ok=True)
     cached = CACHE / cache_name
@@ -298,7 +310,7 @@ def parse_tool(slug: str, html_text: str) -> dict:
     soup = BeautifulSoup(html_text, 'html.parser')
     body = soup.select_one('.tool-page-body') or soup
     h1 = body.find('h1')
-    name = _clean(h1.get_text()) if h1 else slug
+    name = _sheet_name(h1.get_text(), slug) if h1 else slug
     tagline = ''
     if h1 is not None and h1.find_next('p') is not None:
         tagline = _clean(h1.find_next('p').get_text())
@@ -449,7 +461,7 @@ def parse_extra_sheet(slug: str, html_text: str, rows: list[dict]) -> dict:
     soup = BeautifulSoup(html_text, 'html.parser')
     body = soup.select_one('.tool-page-body') or soup
     h1 = body.find('h1')
-    name = _clean(h1.get_text()) if h1 else slug
+    name = _sheet_name(h1.get_text(), slug) if h1 else slug
     tagline = ''
     if h1 is not None and h1.find_next('p') is not None:
         tagline = _clean(h1.find_next('p').get_text())
