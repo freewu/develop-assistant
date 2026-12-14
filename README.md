@@ -5,10 +5,12 @@
 ## 功能
 
 - **命令**（首页）：把 [tool.geek.cab 命令速查](https://tool.geek.cab/category/cheatsheet) 的内容离线内置，共
-  **90 部手册 · 13454 条命令**，覆盖 13 个领域（系统与 Shell、文本处理、网络诊断、压测、容器与 Kubernetes、
+  **91 部手册 · 13496 条命令**，覆盖 13 个领域（系统与 Shell、文本处理、网络诊断、压测、容器与 Kubernetes、
   Web 服务与负载均衡、数据库、消息队列、存储与对象存储、监控与可观测、CI/CD 与 IaC、安全与证书、虚拟化）。
   - 顶部搜索框在**全部**手册的命令与说明里检索，结果带出处（手册 · 分组）。
   - 领域筛选条按分类缩小范围。
+  - 除站点分类页收录的 90 部速查外，还补入了未在分类页列出的
+    [ADB 命令大全](https://tool.geek.cab/tools/adb-commands)（42 条，归入「系统与 Shell」）。
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
 - **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个），列表页支持搜索。
@@ -73,6 +75,13 @@ tool/
 python tool/fetch_commands.py --refresh   # 重新抓取（缓存在 tool/.cache/pages/）
 python tool/fetch_commands.py             # 用缓存重新生成数据库
 ```
+
+站点分类页没收、但要并进速查库的工具页，写进脚本顶部的 `EXTRA_SHEETS`
+（`slug → 领域 key`）。目前只有 `adb-commands → system`：
+[ADB 命令大全](https://tool.geek.cab/tools/adb-commands) 是「表格 + 前端分页」模板，
+首屏只渲染前 10 条，所以脚本会额外去页面自己的 JS chunk 里把整张表挖出来，
+再按页面内的分类（连接管理 / 应用管理 / 文件传输 / Shell命令 / 模拟输入 / 日志调试 / 设备信息）分组。
+新增这类页面时，记得同步 `lib/ui/commands/command_icon.dart` 里的 lucide 图标映射。
 
 ## SQLite 的编译方式
 

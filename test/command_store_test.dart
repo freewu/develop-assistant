@@ -65,6 +65,30 @@ void main() {
     );
   });
 
+  test('补充抓取的 ADB 速查已并入「系统与 Shell」', () {
+    // 站点分类页没有列这部速查，靠 fetch_commands.py 的 EXTRA_SHEETS 补进来。
+    final sheet = store.cheatSheetBySlug('adb-commands');
+    expect(sheet, isNotNull);
+    expect(sheet!.icon, 'smartphone');
+    expect(sheet.categoryKey, 'system');
+    expect(sheet.commandCount, greaterThan(20));
+    expect(sheet.groupCount, greaterThan(4));
+
+    final detail = store.detail(sheet.id)!;
+    expect(detail.about, contains('Android Debug Bridge'));
+    expect(
+      detail.groups.any((group) => group.commands.any((c) => c.command == 'adb devices')),
+      isTrue,
+    );
+    // 分页里的后端命令也要在库里（首页只渲染前 10 条）。
+    expect(
+      store
+          .search('adb shell pm list packages')
+          .where((hit) => hit.sheetId == sheet.id),
+      isNotEmpty,
+    );
+  });
+
   test('全局搜索跨手册并带上出处', () {
     final hits = store.search('docker ps');
     expect(hits, isNotEmpty);

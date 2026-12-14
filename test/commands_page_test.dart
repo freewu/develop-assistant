@@ -62,6 +62,29 @@ void main() {
     expect(find.textContaining('reset --hard'), findsWidgets);
   });
 
+  testWidgets('命令页：ADB 速查（补充抓取）能搜到并打开', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const DevelopAssistantApp());
+    await tester.pumpAndSettle();
+
+    // 这部速查不在站点分类页里，靠搜索也能命中。
+    await tester.enterText(
+      find.byKey(const Key('commands-search')),
+      'adb devices',
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('adb devices'), findsWidgets);
+
+    // 点搜索结果（说明文案处）进入详情页。
+    await tester.tap(find.textContaining('查看已连接设备').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cheatsheet-search')), findsOneWidget);
+    expect(find.textContaining('adb devices'), findsWidgets);
+  });
+
   testWidgets('命令页：没有结果时给出空态', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;

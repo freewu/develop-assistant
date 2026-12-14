@@ -24,6 +24,7 @@ IconData commandIcon(String name) => switch (name) {
   'square-activity' => Icons.monitor_heart_rounded,
   'split' => Icons.call_split_rounded,
   'signal' => Icons.signal_cellular_alt_rounded,
+  'smartphone' => Icons.smartphone_rounded,
   'ship' || 'sailboat' => Icons.sailing_rounded,
   'share2' => Icons.share_rounded,
   'server' || 'server-cog' => Icons.dns_rounded,

@@ -89,6 +89,9 @@ Justfile                        常用命令封装（just check / just ship …�
 - **SQLite**：`package:sqlite3` 用仓库内源码编译（`pubspec.yaml` 的 `hooks.user_defines`），
   **不要**换回 `sqlite3_flutter_libs`，也不要让构建时去 GitHub 下预编译二进制（本机访问超时）。
 - **数据源**：命令数据只由 `tool/fetch_commands.py` 生成，界面上不展示数据来源链接。
+  分类页没收但要并进速查库的工具页写进脚本顶部的 `EXTRA_SHEETS`（`slug → 领域 key`，
+  目前只有 `adb-commands → system`）；这类「表格 + 前端分页」页面首屏只有 10 条，
+  脚本会去页面自己的 JS chunk 里挖整张表。
 - **测试**：改命令页 / 数据层 / 主题时同步更新 `test/` 下用例；UI 测试用 1280x900 视口，
   分类筛选条需 `dragUntilVisible` 才能滚到靠后的 chip；新增编解码算法请把参考向量加到
   `test/codec_test.dart`（向量多取自 magic-tools 源码注释）。

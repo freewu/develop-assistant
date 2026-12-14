@@ -34,6 +34,18 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / 'tool' / '.cache' / 'pages'
 OUTPUT = ROOT / 'assets' / 'db' / 'commands.db'
 
+# 分类页没有收录、但要并进速查库的工具页：slug → 目标领域 key。
+# 这类页面是「表格 + 分页」模板，命令清单只存在于页面自己的 JS chunk 里，
+# 线上一次渲染只吐第一页，所以要额外去 chunk 里挖。【注意】新增时同步检查
+# `lib/ui/commands/command_icon.dart` 里有没有对应图标名。
+EXTRA_SHEETS = {'adb-commands': 'system'}
+
+# JS chunk 里前端表格的数据：{id:1,command:"adb devices",description:"…",category:"…"}
+_CHUNK_ROW = re.compile(
+    r'\{id:(\d+),command:"((?:[^"\\]|\\.)*)",'
+    r'description:"((?:[^"\\]|\\.)*)",category:"((?:[^"\\]|\\.)*)"\}'
+)
+
 HEADERS = {
     'User-Agent': (
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -356,6 +368,124 @@ def parse_tool(slug: str, html_text: str) -> dict:
     }
 
 
+def _chunk_rows(slug: str, html_text: str, refresh: bool) -> list[dict]:
+    """从页面自己的 JS chunk 里挖出完整命令表（含分页后的全部行）。"""
+    for src in re.findall(r'<script[^>]+src="([^"]+)"', html_text):
+        if f'/tools/{slug}/' not in src:
+            continue
+        js = fetch(f'{BASE}{src}', f'{slug}-{src.rsplit("/", 1)[-1]}', refresh)
+        rows = _CHUNK_ROW.findall(js)
+        if rows:
+            return [
+                {
+                    'id': int(row_id),
+                    'command': body,
+                    'description': python_unescape(description),
+                    'category': python_unescape(category),
+                }
+                for row_id, body, description, category in rows
+            ]
+    return []
+
+
+def python_unescape(text: str) -> str:
+    """JS 字符串里的转义（\\" \\\\ \\n）还原成普通文本。"""
+    return (
+        text.replace('\\n', '\n')
+        .replace('\\t', '\t')
+        .replace('\\"', '"')
+        .replace('\\\\', '\\')
+    )
+
+
+def _parse_intro(soup) -> tuple[str, list[str]]:
+    """返回 (简介正文, 主要功能列表)：这类页面用「什么是 ADB？」讲用途。
+
+    正文里串上「使用前提」，主要功能单独成列表。
+    """
+    for h2 in soup.find_all('h2'):
+        if not _clean(h2.get_text()).startswith('什么是'):
+            continue
+        about = ''
+        highlights = []
+        bucket = 'about'
+        for node in h2.parent.find_all(['h2', 'p', 'li']):
+            if node.name == 'h2':
+                if node is h2:
+                    continue
+                if node.parent is not h2.parent:
+                    continue
+                break
+            text = _clean(node.get_text())
+            if not text:
+                continue
+            if node.name == 'p':
+                if text.startswith('主要功能'):
+                    bucket = 'highlights'
+                elif text.startswith('使用前提'):
+                    bucket = 'about'
+                    about = f'{about}\n\n{text}'.strip()
+                elif bucket == 'about':
+                    about = f'{about}\n\n{text}'.strip()
+            elif bucket == 'highlights':
+                highlights.append(text)
+            else:
+                about = f'{about}\n• {text}'.strip()
+        return about, highlights
+    return '', []
+
+
+def _parse_updated(soup) -> str:
+    """页面上的「内容更新：2026-07-31」。"""
+    for p in soup.find_all('p'):
+        text = _clean(p.get_text())
+        if text.startswith('内容更新'):
+            return text.split('：')[-1].strip()
+    return ''
+
+
+def parse_extra_sheet(slug: str, html_text: str, rows: list[dict]) -> dict:
+    """解析「表格 + 分页」类工具页，产出与 [parse_tool] 相同结构的数据。"""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    body = soup.select_one('.tool-page-body') or soup
+    h1 = body.find('h1')
+    name = _clean(h1.get_text()) if h1 else slug
+    tagline = ''
+    if h1 is not None and h1.find_next('p') is not None:
+        tagline = _clean(h1.find_next('p').get_text())
+    icon = _lucide_icon(h1.find_previous('div', class_='icon-tile')) if h1 else ''
+
+    # 按数据里分类出现的先后顺序分组。
+    groups: list[dict] = []
+    index: dict[str, dict] = {}
+    for row in rows:
+        group = index.get(row['category'])
+        if group is None:
+            group = {'name': row['category'], 'emoji': '', 'commands': []}
+            index[row['category']] = group
+            groups.append(group)
+        if row['command'].strip():
+            group['commands'].append(
+                {'command': row['command'], 'description': row['description']}
+            )
+
+    about, highlights = _parse_intro(soup)
+    return {
+        'slug': slug,
+        'name': name,
+        'tagline': tagline,
+        'icon': icon,
+        'about': about,
+        'updated': _parse_updated(soup),
+        'groups': groups,
+        'recipes': [],
+        'faqs': [],
+        'highlights': highlights,
+        'command_count': sum(len(g['commands']) for g in groups),
+        'group_count': len(groups),
+    }
+
+
 def build(categories: list[dict], sheets: list[dict], output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
@@ -374,7 +504,19 @@ def build(categories: list[dict], sheets: list[dict], output: Path) -> None:
             (cat['key'], cat['name'], cat['description'], cat_pos),
         )
         category_id = cur.lastrowid
-        for card in cat['cards']:
+        cards = list(cat['cards'])
+        for slug, target in EXTRA_SHEETS.items():
+            if target != cat['key']:
+                continue
+            sheet = sheets[slug]
+            cards.append(
+                {
+                    'slug': slug,
+                    'name': sheet['name'],
+                    'summary': sheet['tagline'],
+                }
+            )
+        for card in cards:
             sheet = sheets[card['slug']]
             sheet_id += 1
             db.execute(
@@ -454,6 +596,18 @@ def main() -> None:
             print(f'  ! {slug} 没有解析到命令', file=sys.stderr)
         sheets[slug] = sheet
         print(f'  [{index:>2}/{len(slugs)}] {slug:<32} {sheet["command_count"]:>4} 条 · {sheet["group_count"]:>2} 组')
+
+    category_keys = {cat['key'] for cat in categories}
+    for slug, target in EXTRA_SHEETS.items():
+        if target not in category_keys:
+            raise SystemExit(f'EXTRA_SHEETS 里的 {slug} 指向不存在的领域 {target}')
+        html_text = fetch(f'{BASE}/tools/{slug}', f'{slug}.html', args.refresh)
+        rows = _chunk_rows(slug, html_text, args.refresh)
+        sheet = parse_extra_sheet(slug, html_text, rows)
+        sheets[slug] = sheet
+        print(
+            f'  [补充] {slug:<28} {sheet["command_count"]:>4} 条 · {sheet["group_count"]:>2} 组'
+        )
 
     build(categories, sheets, Path(args.output))
 
