@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import sqlite3
 import sys
@@ -39,6 +40,22 @@ OUTPUT = ROOT / 'assets' / 'db' / 'commands.db'
 # 线上一次渲染只吐第一页，所以要额外去 chunk 里挖。【注意】新增时同步检查
 # `lib/ui/commands/command_icon.dart` 里有没有对应图标名。
 EXTRA_SHEETS = {'adb-commands': 'system'}
+
+# 站点没有收录、由外部教程整理的速查（见 tool/custom_sheets.json）。
+# 例如 awk 命令参考：https://www.runoob.com/linux/linux-comm-awk.html
+CUSTOM_SHEETS_FILE = ROOT / 'tool' / 'custom_sheets.json'
+
+
+def load_custom_sheets() -> dict[str, dict]:
+    if not CUSTOM_SHEETS_FILE.exists():
+        return {}
+    data = json.loads(CUSTOM_SHEETS_FILE.read_text(encoding='utf-8'))
+    for slug, spec in data.items():
+        spec.setdefault('slug', slug)
+        spec['command_count'] = sum(len(g['commands']) for g in spec['groups'])
+        spec['group_count'] = len(spec['groups'])
+        spec['tagline'] = spec['tagline'].replace('{count}', str(spec['command_count']))
+    return data
 
 # JS chunk 里前端表格的数据：{id:1,command:"adb devices",description:"…",category:"…"}
 _CHUNK_ROW = re.compile(
@@ -529,6 +546,16 @@ def build(categories: list[dict], sheets: list[dict], output: Path) -> None:
                     'summary': sheet['tagline'],
                 }
             )
+        for slug, spec in sheets.items():
+            if spec.get('category') != cat['key']:
+                continue
+            cards.append(
+                {
+                    'slug': slug,
+                    'name': spec['name'],
+                    'summary': spec['card_summary'],
+                }
+            )
         for card in cards:
             sheet = sheets[card['slug']]
             sheet_id += 1
@@ -538,7 +565,7 @@ def build(categories: list[dict], sheets: list[dict], output: Path) -> None:
                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     sheet['slug'],
-                    f'{BASE}/tools/{sheet["slug"]}',
+                    sheet.get('url') or f'{BASE}/tools/{sheet["slug"]}',
                     category_id,
                     sheet['name'] or card['name'],
                     sheet['tagline'],
@@ -611,6 +638,13 @@ def main() -> None:
         print(f'  [{index:>2}/{len(slugs)}] {slug:<32} {sheet["command_count"]:>4} 条 · {sheet["group_count"]:>2} 组')
 
     category_keys = {cat['key'] for cat in categories}
+    for slug, spec in load_custom_sheets().items():
+        if spec['category'] not in category_keys:
+            raise SystemExit(f'custom_sheets.json 里的 {slug} 指向不存在的领域 {spec["category"]}')
+        sheets[slug] = spec
+        print(
+            f'  [自定义] {slug:<26} {spec["command_count"]:>4} 条 · {spec["group_count"]:>2} 组'
+        )
     for slug, target in EXTRA_SHEETS.items():
         if target not in category_keys:
             raise SystemExit(f'EXTRA_SHEETS 里的 {slug} 指向不存在的领域 {target}')

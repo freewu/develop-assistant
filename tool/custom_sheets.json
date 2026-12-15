@@ -1,0 +1,193 @@
+{
+  "awk-commands": {
+    "category": "text",
+    "url": "https://www.runoob.com/linux/linux-comm-awk.html",
+    "card_summary": "逐行处理与字段提取、正则匹配、BEGIN/END 统计、数组汇总与格式化输出。",
+    "name": "awk",
+    "tagline": "基础语法、字段分隔符、模式匹配、数组统计与经典实战等 {count} 条命令",
+    "icon": "scroll-text",
+    "about": "awk 是一种处理文本文件的语言，是一个强大的文本分析工具：逐行读取文件，按字段拆分记录，并提供类似编程语言的能力，包括正则匹配、条件判断、循环、关联数组与内置函数，处理 CSV、日志等结构化文本时非常高效。\n\n名称来自三位创始人 Alfred Aho、Peter Weinberger 与 Brian Kernighan 的姓氏首字母。",
+    "updated": "2026-12-15",
+    "groups": [
+      {
+        "name": "基础语法与输出",
+        "emoji": "📝",
+        "commands": [
+          {"command": "awk '{print}' file", "description": "逐行读取并原样打印整个文件"},
+          {"command": "awk '{print $1, $2}' file", "description": "按默认空白分列，打印第 1、2 列"},
+          {"command": "awk '{print NR, $0}' file", "description": "每行前加上行号后输出"},
+          {"command": "awk '{printf \"%-10s %-10s\\n\", $1, $2}' file", "description": "按 C 风格 printf 格式化对齐输出"},
+          {"command": "awk '{ [pattern] action }' filenames", "description": "通用语法：pattern 过滤 + action 处理，脚本用单引号包裹"},
+          {"command": "awk 'BEGIN { print \"Hello, world!\" }'", "description": "不读文件，直接执行 BEGIN 里的 Hello World"},
+          {"command": "awk '{print $NF}' file", "description": "打印每行最后一列（NF 为当前行字段数）"},
+          {"command": "awk --version", "description": "查看 awk 版本信息（-V 同义）"},
+          {"command": "awk --help", "description": "查看 awk 帮助信息与选项说明"}
+        ]
+      },
+      {
+        "name": "字段分隔符与字段",
+        "emoji": "🔤",
+        "commands": [
+          {"command": "awk -F',' '{print $1, $2}' file", "description": "-F 指定逗号作为字段分隔符"},
+          {"command": "awk 'BEGIN { FS=\",\" } {print $1, $2}' file", "description": "在 BEGIN 里设置内置变量 FS，效果同 -F"},
+          {"command": "awk -F '[ ,]' '{print $1, $2, $5}' file", "description": "正则字符类指定空格或逗号都作为分隔符"},
+          {"command": "awk -F: '{print $1, $3}' /etc/passwd", "description": "按冒号拆列，提取用户名与 UID"},
+          {"command": "awk -F'\\t' '{print $1, $2}' data.tsv", "description": "指定制表符为分隔符处理 TSV"},
+          {"command": "awk 'BEGIN { OFS=\"-\" } {print $1, $2}' file", "description": "设置输出字段分隔符 OFS，多列用 - 连接"},
+          {"command": "awk '{print NF}' file", "description": "输出每行的字段个数"},
+          {"command": "awk '{$1=$1; print}' file", "description": "重建记录，把多余空白规整成 OFS"}
+        ]
+      },
+      {
+        "name": "变量与外部参数",
+        "emoji": "🔧",
+        "commands": [
+          {"command": "awk -v a=1 '{print $1, $1+a}' log.txt", "description": "用 -v 在执行前传入数值变量"},
+          {"command": "awk -v a=1 -v b=s '{print $1, $1+a, $1b}' log.txt", "description": "一次传入多个变量并参与拼接"},
+          {"command": "awk -v n=\"$N\" 'NR<=n {print}' file", "description": "把 Shell 变量值带入 awk 参与条件判断"},
+          {"command": "awk -f cal.awk log.txt", "description": "从独立脚本文件加载 awk 程序"},
+          {"command": "awk '{print FILENAME, NR, $0}' file1 file2", "description": "读取多个文件时输出文件名与全局行号"},
+          {"command": "awk '{print FNR, $0}' file", "description": "输出当前文件内的行号（FNR 每个文件重置）"},
+          {"command": "awk 'BEGIN { print ARGC, ARGV[1] }' file", "description": "查看参数个数与第一个文件名参数"},
+          {"command": "#!/usr/bin/awk -f", "description": "awk 脚本文件首行 shebang，可直接执行"}
+        ]
+      },
+      {
+        "name": "运算符与条件过滤",
+        "emoji": "🔎",
+        "commands": [
+          {"command": "awk '$1>2' log.txt", "description": "过滤第一列大于 2 的行（条件成立默认打印整行）"},
+          {"command": "awk '$1==2 {print $1,$3}' log.txt", "description": "过滤第一列等于 2 的行并输出指定列"},
+          {"command": "awk '$1>2 && $2==\"Are\" {print $1,$2,$3}' log.txt", "description": "逻辑与 && 同时满足两个条件"},
+          {"command": "awk '$1>2 || $2==\"Are\"' log.txt", "description": "逻辑或 ||，任一条件成立即输出"},
+          {"command": "awk 'NR>1 && NR<=10' file", "description": "用 && 截取第 2~10 行"},
+          {"command": "awk 'NR%2==1' file", "description": "取余运算符筛出奇数行"},
+          {"command": "awk '{if ($1>2) print $1; else print $2}' file", "description": "if/else 条件判断分支"},
+          {"command": "awk '!($1>2)' log.txt", "description": "对条件取反，保留不满足条件的行"}
+        ]
+      },
+      {
+        "name": "正则匹配与大小写",
+        "emoji": "🔤",
+        "commands": [
+          {"command": "awk '/re/' log.txt", "description": "输出包含正则 re 的行"},
+          {"command": "awk '$2 ~ /th/ {print $2,$4}' log.txt", "description": "用 ~ 判断指定字段是否匹配正则"},
+          {"command": "awk '$2 !~ /th/ {print $2,$4}' log.txt", "description": "用 !~ 排除指定字段匹配正则的行"},
+          {"command": "awk '!/th/ {print $2,$4}' log.txt", "description": "整行模式取反，不匹配 th 的行才处理"},
+          {"command": "awk 'BEGIN {IGNORECASE=1} /this/' log.txt", "description": "设置 IGNORECASE=1 忽略大小写匹配"},
+          {"command": "awk '/^#/' nginx.conf", "description": "匹配以 # 开头的注释行"},
+          {"command": "awk '!/^$/' file", "description": "跳过空行（! 取反 + ^$ 空行正则）"},
+          {"command": "awk '/^[0-9]+$/' file", "description": "只输出全为数字的行"},
+          {"command": "awk '$1 ~ /^https:/ {print $2}' access.log", "description": "按字段正则筛选 URL 列"}
+        ]
+      },
+      {
+        "name": "BEGIN / END 与统计",
+        "emoji": "📊",
+        "commands": [
+          {"command": "awk 'BEGIN {print \"开始\"}' file", "description": "处理输入前执行一次 BEGIN 块"},
+          {"command": "awk 'END {print NR}' file", "description": "处理结束后执行 END 块，统计总行数"},
+          {"command": "awk '{sum += $1} END {print sum}' file", "description": "累加第一列并在结束时输出总和"},
+          {"command": "awk '{sum+=$1} END {print sum/NR}' file", "description": "计算第一列平均值"},
+          {"command": "awk 'max < $1 {max = $1} END {print max}' file", "description": "逐行比较求第一列最大值"},
+          {"command": "awk 'min==\"\" || $1<min {min=$1} END {print min}' file", "description": "求第一列最小值，兼容负数"},
+          {"command": "awk '$1>60 {pass++} END {print pass+0}' file", "description": "按条件计数并输出及格条数"},
+          {"command": "awk 'BEGIN {FS=\",\"; OFS=\"\\t\"} {print $1, $2}' data.csv", "description": "BEGIN 中同时设置输入输出分隔符"},
+          {"command": "awk '{printf \"%d\\t%s\\n\", NR, $0}' file", "description": "带行号制表符格式化输出"}
+        ]
+      },
+      {
+        "name": "数组与去重统计",
+        "emoji": "🧮",
+        "commands": [
+          {"command": "awk '{count[$1]++} END {for (k in count) print k, count[k]}' file", "description": "关联数组统计第一列每个值出现次数"},
+          {"command": "awk '!seen[$0]++' file", "description": "经典去重：只保留第一次出现的行"},
+          {"command": "awk '{ids[$1]=$2} END {for (k in ids) print k, ids[k]}' file", "description": "用关联数组建立键值映射"},
+          {"command": "awk '{sum[$1]+=$2} END {for (k in sum) print k, sum[k]}' sales.txt", "description": "按第一列分组汇总第二列"},
+          {"command": "awk 'BEGIN {a[\"x\"]=1; a[\"y\"]=2; for (k in a) print k, a[k]}'", "description": "遍历关联数组的键与值"},
+          {"command": "awk '{words[$0]++} END {for (w in words) print words[w], w}' file | sort -rn", "description": "统计行出现次数并按次数倒序"},
+          {"command": "awk -F, 'NR>1 {sum[$1]+=$3} END {for (k in sum) print k, sum[k]}' data.csv", "description": "跳过 CSV 表头并按第一列分组求和"},
+          {"command": "awk '{if (!($1 in seen)) {seen[$1]=1; print}}' file", "description": "用 in 判断键是否存在实现保序去重"}
+        ]
+      },
+      {
+        "name": "控制流与循环",
+        "emoji": "🔁",
+        "commands": [
+          {"command": "awk '{while (i++ < 3) print $0; i=0}' file", "description": "while 循环重复处理当前行"},
+          {"command": "awk '{for (i=1; i<=NF; i++) print $i}' file", "description": "for 循环逐个输出当前行的所有字段"},
+          {"command": "awk '{for (i=NF; i>0; i--) printf \"%s%s\", $i, (i>1?\" \":\"\"); print \"\"}' file", "description": "逆序输出每行字段"},
+          {"command": "awk 'NR==3 {next} {print}' file", "description": "next 跳过当前行后续规则直接处理下一行"},
+          {"command": "awk '{if (NR%2==0) continue; print}' file", "description": "continue 跳过本次循环剩余语句"},
+          {"command": "awk 'NR==5 {exit} {print}' file", "description": "exit 提前结束整个 awk 程序"},
+          {"command": "awk 'BEGIN {for (i=1; i<=9; i++) printf \"%d \", i; print \"\"}'", "description": "BEGIN 中跑 for 循环输出 1~9"},
+          {"command": "seq 9 | sed 'H;g' | awk -v RS='' '{for(i=1;i<=NF;i++)printf(\"%dx%d=%d%s\", i, NR, i*NR, i==NR?\"\\n\":\"\\t\")}'", "description": "打印九九乘法表"}
+        ]
+      },
+      {
+        "name": "字符串与内置函数",
+        "emoji": "🧰",
+        "commands": [
+          {"command": "awk 'length>80' log.txt", "description": "输出长度超过 80 个字符的行"},
+          {"command": "awk '{print length($0), $0}' file", "description": "输出每行字符长度与内容"},
+          {"command": "awk '{print substr($0, 1, 10)}' file", "description": "截取从第 1 个字符开始、长度 10 的子串"},
+          {"command": "awk '{print index($0, \"error\")}' file", "description": "返回子串首次出现的位置，找不到为 0"},
+          {"command": "awk '{n=split($0, arr, \",\"); print n, arr[1]}' file", "description": "用 split 按逗号拆分到数组"},
+          {"command": "awk '{sub(/old/, \"new\"); print}' file", "description": "只替换当前行中第一处匹配"},
+          {"command": "awk '{gsub(/[0-9]+/, \"N\"); print}' file", "description": "全局替换该行中所有匹配"},
+          {"command": "awk '{gsub(/\\r/, \"\"); print}' win.txt > unix.txt", "description": "去掉 CRLF 文本里的回车符"},
+          {"command": "awk 'match($0, /[0-9]+/) {print RSTART, RLENGTH}' file", "description": "用 match 定位匹配位置与长度"},
+          {"command": "awk '{print toupper($1), tolower($2)}' file", "description": "转换字段为大写 / 小写"},
+          {"command": "awk '{print sprintf(\"%05d\", NR)}' file", "description": "用 sprintf 生成定宽字符串"},
+          {"command": "awk '{print $0 ~ /foo/}' file", "description": "判断整行是否匹配正则，输出 1 或 0"}
+        ]
+      },
+      {
+        "name": "数学与格式化",
+        "emoji": "📐",
+        "commands": [
+          {"command": "awk '{print int($1), sqrt($1)}' file", "description": "取整与开平方"},
+          {"command": "awk 'BEGIN {print 2^10}'", "description": "幂运算符号 ^"},
+          {"command": "awk 'BEGIN {srand(); print int(rand()*100)}'", "description": "初始化随机种子并生成 0~99 随机整数"},
+          {"command": "awk '{print sin($1), cos($1)}' file", "description": "三角函数计算（弧度）"},
+          {"command": "awk '{printf \"%-8s %10.2f\\n\", $1, $2}' file", "description": "左对齐字符串 + 右对齐保留两位小数"},
+          {"command": "awk 'BEGIN {printf \"%x\\n\", 255}'", "description": "以十六进制格式化输出"}
+        ]
+      },
+      {
+        "name": "经典实战",
+        "emoji": "🚀",
+        "commands": [
+          {"command": "ls -l *.txt | awk '{sum+=$5} END {print sum}'", "description": "统计当前目录所有 txt 文件总字节数"},
+          {"command": "awk -F: '$3>=1000 && $7!=\"/sbin/nologin\" {print $1}' /etc/passwd", "description": "列出可登录的普通用户"},
+          {"command": "awk '{print $1, $4, $7, $9}' access.log | head -20", "description": "提取访问日志的 IP、时间、请求与状态码"},
+          {"command": "awk '$9>=400 {err[$9]++} END {for (k in err) print k, err[k]}' access.log", "description": "按状态码统计 4xx / 5xx 错误数"},
+          {"command": "awk '{bytes[$1]+=$10} END {for (ip in bytes) print bytes[ip], ip}' access.log | sort -rn | head", "description": "按来源 IP 汇总字节数并取 TopN"},
+          {"command": "awk 'NR>1 {sum+=($3+$4+$5); printf \"%s\\t%d\\n\", $1, $3+$4+$5} END {print \"AVG\", sum/(NR-1)}' score.txt", "description": "按成绩表计算每人总分与平均分"},
+          {"command": "awk '/error/ {print > \"err.log\"; next} {print > \"ok.log\"}' app.log", "description": "按关键词把日志分流写入不同文件"},
+          {"command": "awk -F, '{printf \"\\\"%s\\\",\\\"%s\\\"\\n\", $2, $1}' data.csv", "description": "交换 CSV 前两列并重新加引号"},
+          {"command": "awk 'BEGIN {print \"NAME\\tTOTAL\"} {total=0; for(i=2;i<=NF;i++) total+=$i; print $1 \"\\t\" total}' score.txt", "description": "为表格每行计算数值列合计"}
+        ]
+      }
+    ],
+    "recipes": [
+      {"name": "统计日志状态码分布", "command": "awk '{print $9}' access.log | sort | uniq -c | sort -rn"},
+      {"name": "统计目录文件总大小", "command": "ls -l | awk '{sum+=$5} END {print sum/1024/1024 \" MB\"}'"},
+      {"name": "提取 CSV 指定列", "command": "awk -F, 'NR>1 {print $1, $3}' data.csv"},
+      {"name": "按第一列分组求和", "command": "awk '{sum[$1]+=$2} END {for (k in sum) print k, sum[k]}' file"}
+    ],
+    "faqs": [
+      {"question": "awk 和 sed 有什么区别？", "answer": "sed 面向整行做文本替换与流编辑；awk 会把行拆成字段，更适合按列提取、条件过滤、统计汇总与格式化输出。"},
+      {"question": "为什么 awk 脚本要用单引号包裹？", "answer": "双引号会让 Shell 提前展开 $1、$NF 等变量；单引号可以把脚本原样交给 awk。需要传 Shell 变量时用 -v 传参。"},
+      {"question": "print $1, $2 输出时怎么改分隔符？", "answer": "print 多列默认用 OFS（空格）连接，可在 BEGIN 里设置 OFS=\",\"；需要更精细控制时改用 printf 自定义格式。"},
+      {"question": "怎样把 Shell 变量传进 awk？", "answer": "使用 -v 选项：awk -v n=\"$N\" 'NR<=n {print}' file，避免在单引号脚本里直接拼接变量导致转义问题。"}
+    ],
+    "highlights": [
+      "逐行读取文本，自动按空白或自定义分隔符拆成字段",
+      "支持正则匹配、模式取反与忽略大小写",
+      "BEGIN / END 块适合做汇总、统计与报表输出",
+      "关联数组可做去重、分组计数与键值映射",
+      "内置变量与函数丰富，可与管道和其他命令组合"
+    ]
+  }
+}

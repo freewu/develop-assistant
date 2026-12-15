@@ -77,7 +77,9 @@ void main() {
     final detail = store.detail(sheet.id)!;
     expect(detail.about, contains('Android Debug Bridge'));
     expect(
-      detail.groups.any((group) => group.commands.any((c) => c.command == 'adb devices')),
+      detail.groups.any(
+        (group) => group.commands.any((c) => c.command == 'adb devices'),
+      ),
       isTrue,
     );
     // 分页里的后端命令也要在库里（首页只渲染前 10 条）。
@@ -85,6 +87,30 @@ void main() {
       store
           .search('adb shell pm list packages')
           .where((hit) => hit.sheetId == sheet.id),
+      isNotEmpty,
+    );
+  });
+
+  test('自定义整理的 awk 速查已并入「文本处理与查找」', () {
+    final sheet = store.cheatSheetBySlug('awk-commands');
+    expect(sheet, isNotNull);
+    expect(sheet!.name, 'awk');
+    expect(sheet.categoryKey, 'text');
+    expect(sheet.url, 'https://www.runoob.com/linux/linux-comm-awk.html');
+    expect(sheet.commandCount, 94);
+    expect(sheet.groupCount, 11);
+
+    final detail = store.detail(sheet.id)!;
+    expect(detail.about, contains('Aho'));
+    expect(
+      detail.groups.any(
+        (group) =>
+            group.commands.any((c) => c.command.contains(r"print $1, $2")),
+      ),
+      isTrue,
+    );
+    expect(
+      store.search(r"awk '{sum += $1}").where((hit) => hit.sheetId == sheet.id),
       isNotEmpty,
     );
   });
