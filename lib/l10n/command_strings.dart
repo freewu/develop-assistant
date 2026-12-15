@@ -184,7 +184,7 @@ class _En extends CommandStrings {
   String get subtitle => 'All bundled offline';
   @override
   String overview(int sheets, int commands) =>
-      '$sheets cheat sheets · $commands commands';
+      '$sheets handbooks · $commands commands';
   @override
   String sheetCommands(int count) =>
       count == 1 ? '1 command' : '$count commands';
@@ -204,7 +204,7 @@ class _En extends CommandStrings {
   String get searchEmptyHint =>
       'Try another keyword, such as restart, backup, kubectl.';
   @override
-  String get detailSearchHint => 'Search in this cheatsheet';
+  String get detailSearchHint => 'Search in this handbook';
   @override
   String get detailEmpty => 'No matching command here';
   @override
@@ -261,7 +261,7 @@ class _Ja extends CommandStrings {
   @override
   String get searchEmptyHint => 'restart、backup、kubectl など別のキーワードを試してください。';
   @override
-  String get detailSearchHint => 'この早見表内を検索';
+  String get detailSearchHint => 'このマニュアル内を検索';
   @override
   String get detailEmpty => '一致するコマンドがありません';
   @override
@@ -271,7 +271,7 @@ class _Ja extends CommandStrings {
   @override
   String get faqs => 'よくある問題';
   @override
-  String get about => 'この早見表について';
+  String get about => 'このマニュアルについて';
   @override
   String get highlights => '主な内容';
   @override
@@ -300,7 +300,7 @@ class _Es extends CommandStrings {
   String get subtitle => 'Todo incluido sin conexión';
   @override
   String overview(int sheets, int commands) =>
-      '$sheets chuletas · $commands comandos';
+      '$sheets manuales · $commands comandos';
   @override
   String sheetCommands(int count) =>
       count == 1 ? '1 comando' : '$count comandos';
@@ -320,7 +320,7 @@ class _Es extends CommandStrings {
   String get searchEmptyHint =>
       'Prueba otra palabra clave, como restart, backup o kubectl.';
   @override
-  String get detailSearchHint => 'Buscar en esta chuleta';
+  String get detailSearchHint => 'Buscar en este manual';
   @override
   String get detailEmpty => 'Ningún comando coincide aquí';
   @override

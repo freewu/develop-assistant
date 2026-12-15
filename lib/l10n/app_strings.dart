@@ -143,7 +143,7 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get settingsAbout => '关于';
   @override
-  String get aboutDescription => '命令速查 + 内置工具，全部离线可用。';
+  String get aboutDescription => '命令 + 内置工具，全部离线可用。';
   @override
   String get aboutVersion => '版本';
   @override
@@ -223,7 +223,7 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get settingsAbout => '關於';
   @override
-  String get aboutDescription => '命令速查 + 內建工具，全部離線可用。';
+  String get aboutDescription => '命令 + 內建工具，全部離線可用。';
   @override
   String get aboutVersion => '版本';
   @override
@@ -308,7 +308,7 @@ class _EnStrings extends AppStrings {
   String get settingsAbout => 'About';
   @override
   String get aboutDescription =>
-      'Command cheatsheets and built-in tools, all offline.';
+      'Commands and built-in tools, all offline.';
   @override
   String get aboutVersion => 'Version';
   @override
@@ -388,7 +388,7 @@ class _JaStrings extends AppStrings {
   @override
   String get settingsAbout => 'このアプリについて';
   @override
-  String get aboutDescription => 'コマンド早見表と内蔵ツール。すべてオフラインで使えます。';
+  String get aboutDescription => 'コマンドと内蔵ツール。すべてオフラインで使えます。';
   @override
   String get aboutVersion => 'バージョン';
   @override
@@ -474,7 +474,7 @@ class _EsStrings extends AppStrings {
   String get settingsAbout => 'Acerca de';
   @override
   String get aboutDescription =>
-      'Chuletas de comandos y herramientas integradas, todo sin conexión.';
+      'Comandos y herramientas integradas, todo sin conexión.';
   @override
   String get aboutVersion => 'Versión';
   @override
