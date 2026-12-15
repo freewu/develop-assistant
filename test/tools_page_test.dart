@@ -162,11 +162,11 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     expect(find.text('( 4 )'), findsOneWidget);
-    expect(find.text('( 8 )'), findsOneWidget);
+    expect(find.text('( 11 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '48 个应用',
+      '51 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -546,6 +546,196 @@ void main() {
     );
 
     await tester.tap(find.byKey(const Key('hkdf-clear')));
+    await tester.pumpAndSettle();
+    expect(result(), isEmpty);
+  });
+
+  testWidgets('BCrypt 页生成随机盐哈希并校验口令', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'BCrypt');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('BCrypt').last);
+    await tester.pumpAndSettle();
+
+    // 切到成本 4，避免默认 10 在测试里耗时过长。
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('bcrypt-cost')),
+        matching: find.byType(DropdownButton<int>),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('4').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('bcrypt-password')),
+      'password',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bcrypt-generate')));
+    await tester.pumpAndSettle();
+
+    String result() => tester
+        .widget<TextField>(find.byKey(const Key('bcrypt-result')))
+        .controller!
+        .text;
+    final hash = result();
+    expect(hash, matches(RegExp(r'^\$2b\$04\$[./0-9A-Za-z]{53}$')));
+    expect(hash.length, 60);
+    expect(find.byKey(const Key('bcrypt-error')), findsNothing);
+
+    // 校验通过。
+    await tester.enterText(
+      find.byKey(const Key('bcrypt-verify-password')),
+      'password',
+    );
+    await tester.enterText(find.byKey(const Key('bcrypt-verify-hash')), hash);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bcrypt-verify-btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bcrypt-match')), findsOneWidget);
+    expect(find.textContaining('校验通过'), findsOneWidget);
+
+    // 换错误口令 → 不匹配。
+    await tester.enterText(
+      find.byKey(const Key('bcrypt-verify-password')),
+      'wrong',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bcrypt-verify-btn')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('校验失败: 口令与哈希不匹配'), findsOneWidget);
+
+    // 切回默认成本 10 → 给出成本因子不同的提示。
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('bcrypt-cost')),
+        matching: find.byType(DropdownButton<int>),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('10').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bcrypt-cost-hint')), findsOneWidget);
+
+    // 清除后结果与校验状态都清空。
+    await tester.tap(find.byKey(const Key('bcrypt-clear')));
+    await tester.pumpAndSettle();
+    expect(result(), isEmpty);
+    expect(find.byKey(const Key('bcrypt-match')), findsNothing);
+  });
+
+  testWidgets('CMAC 页计算 AES-CMAC 并支持 HEX 输入与大写', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'CMAC');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CMAC 计算').last);
+    await tester.pumpAndSettle();
+
+    // 空密钥点击计算给出提示。
+    await tester.tap(find.byKey(const Key('cmac-compute')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cmac-error')), findsOneWidget);
+    expect(find.text('密钥不能为空'), findsOneWidget);
+
+    // 切到 HEX 输入 RFC 4493 单块向量。
+    await tester.tap(find.byKey(const Key('cmac-format-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('cmac-message')),
+      '6bc1bee22e409f96e93d7e117393172a',
+    );
+    await tester.enterText(
+      find.byKey(const Key('cmac-key')),
+      '2b7e151628aed2a6abf7158809cf4f3c',
+    );
+    await tester.pumpAndSettle();
+
+    String result() => tester
+        .widget<TextField>(find.byKey(const Key('cmac-result')))
+        .controller!
+        .text;
+    const expected = '070a16b46b4d4144f79bdd9dd04a287c';
+    expect(find.byKey(const Key('cmac-error')), findsNothing);
+    expect(result(), expected);
+
+    await tester.tap(find.byKey(const Key('cmac-uppercase')));
+    await tester.pumpAndSettle();
+    expect(result(), expected.toUpperCase());
+
+    // 密钥位数切到 AES-192 但密钥仍是 16 字节 → 长度错误。
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('cmac-bits')),
+        matching: find.byType(DropdownButton<int>),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AES-192').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cmac-error')), findsOneWidget);
+    expect(find.textContaining('48 个十六进制字符'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('cmac-clear')));
+    await tester.pumpAndSettle();
+    expect(result(), isEmpty);
+  });
+
+  testWidgets('KMAC 页按 SP 800-185 计算 KMAC128 输出', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'KMAC');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('KMAC 计算').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('kmac-compute')));
+    await tester.pumpAndSettle();
+    expect(find.text('密钥不能为空'), findsOneWidget);
+
+    final keyHex = List<String>.generate(
+      32,
+      (i) => (0x40 + i).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    await tester.enterText(find.byKey(const Key('kmac-key')), keyHex);
+    await tester.enterText(find.byKey(const Key('kmac-message')), '00010203');
+    await tester.pumpAndSettle();
+
+    String result() => tester
+        .widget<TextField>(find.byKey(const Key('kmac-result')))
+        .controller!
+        .text;
+    expect(find.byKey(const Key('kmac-error')), findsNothing);
+    expect(
+      result(),
+      'e5780b0d3ea6f7d3a429c5706aa43a00fadbd7d49628839e3187243f456ee14e',
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('kmac-custom')),
+      'My Tagged Application',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      result(),
+      '3b1fba963cd8b0b59e8c1a6d71888b7143651af8ba0a7070c0979e2811324aa5',
+    );
+
+    await tester.tap(find.byKey(const Key('kmac-xof')));
+    await tester.pumpAndSettle();
+    expect(
+      result(),
+      '31a44527b4ed9f5c6101d11de6d26f0620aa5c341def41299657fe9df1a3b16c',
+    );
+
+    await tester.enterText(find.byKey(const Key('kmac-out-len')), '0');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 - 8192'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('kmac-clear')));
     await tester.pumpAndSettle();
     expect(result(), isEmpty);
   });
