@@ -13,12 +13,16 @@ enum ToolCategory {
   codec,
 
   /// 加解密（AES、RSA、古典密码……）。
-  crypto;
+  crypto,
+
+  /// 哈希 / 摘要（MD5、SHA 系列、SM3、HMAC……）。
+  hash;
 
   /// 当前语言下的分类名。
   String get label => switch (this) {
     ToolCategory.codec => t.toolsCategoryCodec,
     ToolCategory.crypto => t.toolsCategoryCrypto,
+    ToolCategory.hash => t.toolsCategoryHash,
   };
 }
 

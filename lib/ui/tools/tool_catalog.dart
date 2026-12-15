@@ -34,6 +34,7 @@ import 'crypto/cisco_type7/defined.dart';
 import 'crypto/hill/defined.dart';
 import 'crypto/rail_fence/defined.dart';
 import 'crypto/vigenere/defined.dart';
+import 'hash/hash_value/defined.dart';
 import 'tool_info.dart';
 
 export 'tool_info.dart';
@@ -85,6 +86,8 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   sm2Tool,
   zucTool,
   sm9Tool,
+  // 哈希
+  hashValueTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。

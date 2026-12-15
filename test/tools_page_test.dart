@@ -114,6 +114,46 @@ void main() {
     expect(find.byKey(const Key('jwt-error')), findsNothing);
   });
 
+  testWidgets('Hash 工具边输入边算出摘要，可切换大写', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'Hash');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hash 值计算'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('hash-input')), findsOneWidget);
+    expect(find.byKey(const Key('hash-empty')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('hash-input')), 'abc');
+    await tester.pumpAndSettle();
+
+    String value(String id) =>
+        tester.widget<SelectableText>(find.byKey(Key('hash-result-$id'))).data!;
+
+    expect(value('md5'), '900150983cd24fb0d6963f7d28e17f72');
+    expect(value('md5-16'), '3cd24fb0d6963f7d');
+    expect(
+      value('sha256'),
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
+    expect(find.byKey(const Key('hash-empty')), findsNothing);
+
+    // 切换大写后所有结果变成大写。
+    await tester.tap(find.byKey(const Key('hash-uppercase')));
+    await tester.pumpAndSettle();
+    expect(value('md5'), '900150983CD24FB0D6963F7D28E17F72');
+
+    // 点常用弱口令直接填入并算出摘要。
+    await tester.tap(find.byKey(const Key('hash-pick-admin')));
+    await tester.pumpAndSettle();
+    expect(value('md5'), '21232F297A57A5A743894A0E4A801FC3');
+
+    await tester.tap(find.byKey(const Key('hash-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hash-empty')), findsOneWidget);
+  });
+
   testWidgets('工具页按分类分组，下拉筛选与右侧计数同步', (tester) async {
     await pumpTools(tester);
 
@@ -121,10 +161,11 @@ void main() {
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
+    expect(find.text('( 1 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '36 个应用',
+      '37 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -134,11 +175,12 @@ void main() {
     await tester.tap(find.byKey(const Key('tools-search-clear')));
     await tester.pumpAndSettle();
 
-    // 下拉里列出两个有工具的分类，选中编解码后只留 13 个。
+    // 下拉里列出三个有工具的分类，选中编解码后只留 13 个。
     await tester.tap(find.byKey(const Key('tools-category')));
     await tester.pumpAndSettle();
     expect(find.text('全部分类'), findsWidgets);
     expect(find.text('加解密'), findsWidgets);
+    expect(find.text('哈希'), findsWidgets);
     await tester.tap(find.text('编解码').last);
     await tester.pumpAndSettle();
     expect(find.text('Base64 编解码'), findsOneWidget);

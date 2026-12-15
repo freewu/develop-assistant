@@ -72,6 +72,9 @@ lib/
       cipher_workbench.dart     统一的输入 / 输出 / 密钥 / IV / 模式选择工作台
       cipher_specs.dart         7 个算法的参数表（const CipherSpec）
       cipher_core.dart          纯算法层：模式 / 填充 / 编码，不依赖 Flutter
+    hash/                       哈希分类
+      hash_digest.dart          MD5 / SHA-1 / SHA-2 / SHA-3 / RipeMD-160 / SM3 纯算法
+      hash_value/               Hash 值计算工具
   ui/widgets/tool_scaffold.dart 工具页公共外壳（AppBar + 居中限宽滚动区）
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
@@ -105,7 +108,7 @@ Justfile                        常用命令封装（just check / just ship …�
   `test/commands_page_test.dart` 里那条 360 宽 × 字号 1.0/1.3/1.6 × 5 语言的溢出用例。
 - **依赖**：新增依赖前先确认离线可用（`flutter pub get --offline`）；`pubspec.lock` 已纳入版本管理。
   目前除 Flutter 外只有 `sqlite3`、`web`、`crypto`（HMAC）、`pointycastle` + `asn1lib`
-  （加解密类工具的分组密码与 RSA 密钥解析）、`tray_manager` + `window_manager`
+  （加解密类工具的分组密码与 RSA 密钥解析、哈希类工具的 MD5 / SHA / RipeMD 摘要）、`tray_manager` + `window_manager`
   （桌面端系统托盘；共用 `nativeapi` C++ 核心，由 Dart build hook 从源码编译，不联网下载）。
   后两个包只能停在 `0.8.x` / `0.6.x`：新版要求 Dart ≥ 3.14，本机是 3.13.x。
 
