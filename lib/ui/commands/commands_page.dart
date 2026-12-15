@@ -36,7 +36,7 @@ class _CommandsBody extends StatefulWidget {
   State<_CommandsBody> createState() => _CommandsBodyState();
 }
 
-class _CommandsBodyState extends State<_CommandsBody> {
+class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
   final TextEditingController _search = TextEditingController();
 
   /// 全局搜索关键词（原样保存，查询时再 trim）。

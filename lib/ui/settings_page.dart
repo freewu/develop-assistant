@@ -5,6 +5,7 @@ import '../l10n/app_i18n.dart';
 import '../l10n/app_language.dart';
 import '../services/command_store.dart';
 import '../services/tray_service.dart';
+import '../state/app_appearance.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'widgets/app_select.dart';
@@ -209,7 +210,8 @@ class CommandDataSetting extends StatefulWidget {
   State<CommandDataSetting> createState() => _CommandDataSettingState();
 }
 
-class _CommandDataSettingState extends State<CommandDataSetting> {
+class _CommandDataSettingState extends State<CommandDataSetting>
+    with AppAppearanceAware {
   late final Future<CommandStore> _store = CommandStore.instance();
 
   @override

@@ -34,7 +34,7 @@ class _ToolsBody extends StatefulWidget {
   State<_ToolsBody> createState() => _ToolsBodyState();
 }
 
-class _ToolsBodyState extends State<_ToolsBody> {
+class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
   final TextEditingController _search = TextEditingController();
 
   /// 当前的搜索关键词（原样保存，比较时再转小写）。
