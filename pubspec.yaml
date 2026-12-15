@@ -71,7 +71,8 @@ hooks:
       path: third_party/sqlite/sqlite3.c
 
 # 应用图标：图标源文件是 assets/logo.jpg，改动后执行
-# `dart run flutter_launcher_icons` 重新生成各平台图标。
+# `dart run flutter_launcher_icons` 重新生成各平台图标；
+# 托盘图标 assets/tray/tray_icon.png 由 macOS 的 64px 图标同步（just icons 已包含）。
 flutter_launcher_icons:
   image_path: assets/logo.jpg
   android: true

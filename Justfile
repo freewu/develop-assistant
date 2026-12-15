@@ -256,6 +256,7 @@ data-refresh:
 [group('工具')]
 icons:
     @{{dart}} run flutter_launcher_icons
+    @cp macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png assets/tray/tray_icon.png
 
 # 清理构建产物
 [group('工具')]

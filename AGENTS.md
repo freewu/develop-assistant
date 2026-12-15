@@ -42,6 +42,7 @@ flutter run -d windows
 flutter build windows --debug
 flutter build apk --debug
 dart run flutter_launcher_icons        # 改完 assets/logo.jpg 后重新生成各平台图标
+cp macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png assets/tray/tray_icon.png  # 同步托盘图标（just icons 已包含）
 python tool/fetch_commands.py --refresh  # 重新抓取命令数据（需要网络）
 ```
 
