@@ -38,6 +38,7 @@ import 'hash/hash_value/defined.dart';
 import 'hash/hmac_hash/defined.dart';
 import 'hash/keccak_hash/defined.dart';
 import 'hash/sha3_hash/defined.dart';
+import 'handbook/defined.dart';
 import 'value/bcc_check/defined.dart';
 import 'value/bcrypt_calc/defined.dart';
 import 'value/cmac_calc/defined.dart';
@@ -117,6 +118,8 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   bcryptCalcTool,
   cmacCalcTool,
   kmacCalcTool,
+  // 手册
+  handbookTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。

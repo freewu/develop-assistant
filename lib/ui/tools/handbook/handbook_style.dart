@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+
+import '../../../theme/app_theme.dart';
+
+/// 手册标识色：Java 橙、PHP 紫、Python 蓝。
+Color handbookAccent(String slug) => switch (slug) {
+  'java' => AppColors.orange,
+  'php' => AppColors.violet,
+  'python' => AppColors.secondary,
+  _ => AppColors.primary,
+};
+
+/// 手册图标：与标识色一起用在卡片和标题栏上。
+IconData handbookIcon(String slug) => switch (slug) {
+  'java' => Icons.coffee_rounded,
+  'php' => Icons.web_rounded,
+  'python' => Icons.terminal_rounded,
+  _ => Icons.menu_book_rounded,
+};
+
+/// 手册页搜索框：样式与「命令」页搜索框一致。
+class HandbookSearchField extends StatelessWidget {
+  const HandbookSearchField({
+    super.key,
+    required this.fieldKey,
+    required this.controller,
+    required this.hintText,
+    required this.clearTooltip,
+    required this.clearKey,
+    required this.searching,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final Key fieldKey;
+  final TextEditingController controller;
+  final String hintText;
+  final String clearTooltip;
+  final Key clearKey;
+  final bool searching;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = BorderSide(
+      color: AppColors.textSecondary.withValues(alpha: 0.22),
+    );
+    return TextField(
+      key: fieldKey,
+      controller: controller,
+      textInputAction: TextInputAction.search,
+      style: const TextStyle(fontSize: 13),
+      onChanged: onChanged,
+      decoration: InputDecoration(
+        isDense: true,
+        filled: true,
+        fillColor: AppColors.surface,
+        hintText: hintText,
+        hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          size: 17,
+          color: AppColors.textSecondary,
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 38),
+        suffixIcon: searching
+            ? IconButton(
+                key: clearKey,
+                tooltip: clearTooltip,
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: AppColors.textSecondary,
+                ),
+                onPressed: onClear,
+              )
+            : null,
+        suffixIconConstraints: const BoxConstraints(minWidth: 38),
+        contentPadding: const EdgeInsets.symmetric(vertical: 11),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: border,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: border,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.primary),
+        ),
+      ),
+    );
+  }
+}
+
+/// 搜索 / 加载失败等空态卡片：图标 + 标题 + 说明 + 可选按钮。
+class HandbookEmptyState extends StatelessWidget {
+  const HandbookEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.hint,
+    this.titleKey,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String hint;
+  final Key? titleKey;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: 34,
+            color: AppColors.textSecondary.withValues(alpha: 0.7),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            key: titleKey,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            hint,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11.5,
+              height: 1.5,
+            ),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 14),
+            TextButton.icon(
+              onPressed: onAction,
+              icon: const Icon(Icons.close_rounded, size: 15),
+              label: Text(actionLabel!),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

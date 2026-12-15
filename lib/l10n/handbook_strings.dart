@@ -1,0 +1,338 @@
+import 'app_language.dart';
+
+/// 「手册」页与文章详情页的界面文案。
+///
+/// 正文内容来自 w3schools 的英文原文，只有界面外壳做多语言翻译。
+abstract class HandbookStrings {
+  const HandbookStrings();
+
+  static HandbookStrings of(AppLanguage language) => switch (language) {
+    AppLanguage.zhHans => const _ZhHans(),
+    AppLanguage.zhHant => const _ZhHant(),
+    AppLanguage.en => const _En(),
+    AppLanguage.ja => const _Ja(),
+    AppLanguage.es => const _Es(),
+  };
+
+  /// 工具卡片与页面标题。
+  String get title;
+
+  /// 标题右侧的一句话说明。
+  String get subtitle;
+
+  /// 列出总览：`{0}` 部手册，`{1}` 篇文章。
+  String overview(int handbooks, int pages);
+
+  /// 单部手册的文章数 / 某分区下的文章数。
+  String pageCount(int count);
+
+  /// 单部手册的章节分组数。
+  String sectionCount(int count);
+
+  /// 三部手册的简介。
+  String get taglineJava;
+  String get taglinePhp;
+  String get taglinePython;
+
+  String tagline(String slug) => switch (slug) {
+    'php' => taglinePhp,
+    'python' => taglinePython,
+    _ => taglineJava,
+  };
+
+  String get searchHint;
+  String get searchClear;
+  String get searchResults;
+  String get searchEmpty;
+  String get searchEmptyHint;
+
+  /// 手册目录页内的搜索框提示。
+  String get tocSearchHint;
+
+  /// 目录页内搜索没有结果。
+  String get tocEmpty;
+  String get tocEmptyHint;
+
+  String get copy;
+  String get copied;
+
+  String get previous;
+  String get next;
+
+  /// 数据加载失败时的标题与重试按钮。
+  String get loadFailed;
+  String get retry;
+
+  /// 设置页「番外 / 数据来源」不需要暴露链接，这里只保留给目录页的副标题。
+  String get source => 'w3schools';
+}
+
+class _ZhHans extends HandbookStrings {
+  const _ZhHans();
+
+  @override
+  String get title => '手册';
+  @override
+  String get subtitle => 'Java · PHP · Python 教程与参考，全离线查阅';
+  @override
+  String overview(int handbooks, int pages) => '$handbooks 部手册 · $pages 篇文章';
+  @override
+  String pageCount(int count) => '$count 篇';
+  @override
+  String sectionCount(int count) => '$count 个章节';
+  @override
+  String get taglineJava => 'Java 基础语法、面向对象、集合与常用 API 参考';
+  @override
+  String get taglinePhp => 'PHP 语法、表单、面向对象、数据库与函数参考';
+  @override
+  String get taglinePython => 'Python 基础、类、模块、数据处理与内置参考';
+  @override
+  String get searchHint => '搜索全部手册';
+  @override
+  String get searchClear => '清空搜索';
+  @override
+  String get searchResults => '搜索结果';
+  @override
+  String get searchEmpty => '没有找到相关内容';
+  @override
+  String get searchEmptyHint => '换个关键词，或点右侧的叉号清空搜索。';
+  @override
+  String get tocSearchHint => '在本手册内搜索页面';
+  @override
+  String get tocEmpty => '没有匹配的页面';
+  @override
+  String get tocEmptyHint => '换个关键词，或清空搜索查看全部章节。';
+  @override
+  String get copy => '复制代码';
+  @override
+  String get copied => '已复制代码';
+  @override
+  String get previous => '上一篇';
+  @override
+  String get next => '下一篇';
+  @override
+  String get loadFailed => '手册数据加载失败';
+  @override
+  String get retry => '重试';
+  @override
+  String get source => 'w3schools';
+}
+
+class _ZhHant extends HandbookStrings {
+  const _ZhHant();
+
+  @override
+  String get title => '手冊';
+  @override
+  String get subtitle => 'Java · PHP · Python 教學與參考，全離線查閱';
+  @override
+  String overview(int handbooks, int pages) => '$handbooks 部手冊 · $pages 篇文章';
+  @override
+  String pageCount(int count) => '$count 篇';
+  @override
+  String sectionCount(int count) => '$count 個章節';
+  @override
+  String get taglineJava => 'Java 基礎語法、物件導向、集合與常用 API 參考';
+  @override
+  String get taglinePhp => 'PHP 語法、表單、物件導向、資料庫與函式參考';
+  @override
+  String get taglinePython => 'Python 基礎、類別、模組、資料處理與內建參考';
+  @override
+  String get searchHint => '搜尋全部手冊';
+  @override
+  String get searchClear => '清除搜尋';
+  @override
+  String get searchResults => '搜尋結果';
+  @override
+  String get searchEmpty => '找不到相關內容';
+  @override
+  String get searchEmptyHint => '換個關鍵字，或點右側的叉號清除搜尋。';
+  @override
+  String get tocSearchHint => '在本手冊內搜尋頁面';
+  @override
+  String get tocEmpty => '沒有符合的頁面';
+  @override
+  String get tocEmptyHint => '換個關鍵字，或清除搜尋查看全部章節。';
+  @override
+  String get copy => '複製程式碼';
+  @override
+  String get copied => '已複製程式碼';
+  @override
+  String get previous => '上一篇';
+  @override
+  String get next => '下一篇';
+  @override
+  String get loadFailed => '手冊資料載入失敗';
+  @override
+  String get retry => '重試';
+  @override
+  String get source => 'w3schools';
+}
+
+class _En extends HandbookStrings {
+  const _En();
+
+  @override
+  String get title => 'Handbook';
+  @override
+  String get subtitle =>
+      'Java · PHP · Python tutorials and references, fully offline';
+  @override
+  String overview(int handbooks, int pages) =>
+      '$handbooks handbooks · $pages articles';
+  @override
+  String pageCount(int count) => '$count articles';
+  @override
+  String sectionCount(int count) => '$count sections';
+  @override
+  String get taglineJava =>
+      'Java syntax, OOP, collections and common API reference';
+  @override
+  String get taglinePhp =>
+      'PHP syntax, forms, OOP, databases and function reference';
+  @override
+  String get taglinePython =>
+      'Python basics, classes, modules, data and built-in reference';
+  @override
+  String get searchHint => 'Search all handbooks';
+  @override
+  String get searchClear => 'Clear search';
+  @override
+  String get searchResults => 'Search results';
+  @override
+  String get searchEmpty => 'No matching content';
+  @override
+  String get searchEmptyHint =>
+      'Try another keyword, or tap the cross to clear the search.';
+  @override
+  String get tocSearchHint => 'Search pages in this handbook';
+  @override
+  String get tocEmpty => 'No matching pages';
+  @override
+  String get tocEmptyHint =>
+      'Try another keyword, or clear the search to browse all sections.';
+  @override
+  String get copy => 'Copy code';
+  @override
+  String get copied => 'Code copied';
+  @override
+  String get previous => 'Previous';
+  @override
+  String get next => 'Next';
+  @override
+  String get loadFailed => 'Failed to load handbook data';
+  @override
+  String get retry => 'Retry';
+  @override
+  String get source => 'w3schools';
+}
+
+class _Ja extends HandbookStrings {
+  const _Ja();
+
+  @override
+  String get title => 'ハンドブック';
+  @override
+  String get subtitle => 'Java · PHP · Python のチュートリアルとリファレンスをオフラインで';
+  @override
+  String overview(int handbooks, int pages) =>
+      '$handbooks 冊のハンドブック · $pages 記事';
+  @override
+  String pageCount(int count) => '$count 記事';
+  @override
+  String sectionCount(int count) => '$count セクション';
+  @override
+  String get taglineJava => 'Java の基本構文、OOP、コレクション、主要 API リファレンス';
+  @override
+  String get taglinePhp => 'PHP の構文、フォーム、OOP、データベース、関数リファレンス';
+  @override
+  String get taglinePython => 'Python の基礎、クラス、モジュール、データ処理、組み込みリファレンス';
+  @override
+  String get searchHint => 'すべてのハンドブックを検索';
+  @override
+  String get searchClear => '検索をクリア';
+  @override
+  String get searchResults => '検索結果';
+  @override
+  String get searchEmpty => '一致する内容がありません';
+  @override
+  String get searchEmptyHint => '別のキーワードを試すか、× で検索をクリアしてください。';
+  @override
+  String get tocSearchHint => 'このハンドブック内のページを検索';
+  @override
+  String get tocEmpty => '一致するページがありません';
+  @override
+  String get tocEmptyHint => '別のキーワードを試すか、検索をクリアしてすべてのセクションを表示してください。';
+  @override
+  String get copy => 'コードをコピー';
+  @override
+  String get copied => 'コピーしました';
+  @override
+  String get previous => '前の記事';
+  @override
+  String get next => '次の記事';
+  @override
+  String get loadFailed => 'ハンドブックデータの読み込みに失敗しました';
+  @override
+  String get retry => '再試行';
+  @override
+  String get source => 'w3schools';
+}
+
+class _Es extends HandbookStrings {
+  const _Es();
+
+  @override
+  String get title => 'Manual';
+  @override
+  String get subtitle =>
+      'Tutoriales y referencias de Java · PHP · Python, totalmente sin conexión';
+  @override
+  String overview(int handbooks, int pages) =>
+      '$handbooks manuales · $pages artículos';
+  @override
+  String pageCount(int count) => '$count artículos';
+  @override
+  String sectionCount(int count) => '$count secciones';
+  @override
+  String get taglineJava =>
+      'Sintaxis, POO, colecciones y referencia de API de Java';
+  @override
+  String get taglinePhp =>
+      'Sintaxis, formularios, POO, bases de datos y referencia de PHP';
+  @override
+  String get taglinePython =>
+      'Conceptos básicos, clases, módulos, datos y referencia de Python';
+  @override
+  String get searchHint => 'Buscar en todos los manuales';
+  @override
+  String get searchClear => 'Limpiar búsqueda';
+  @override
+  String get searchResults => 'Resultados';
+  @override
+  String get searchEmpty => 'No se encontró contenido';
+  @override
+  String get searchEmptyHint =>
+      'Prueba con otra palabra o pulsa la cruz para limpiar la búsqueda.';
+  @override
+  String get tocSearchHint => 'Buscar páginas en este manual';
+  @override
+  String get tocEmpty => 'No hay páginas coincidentes';
+  @override
+  String get tocEmptyHint =>
+      'Prueba con otra palabra o limpia la búsqueda para ver todas las secciones.';
+  @override
+  String get copy => 'Copiar código';
+  @override
+  String get copied => 'Código copiado';
+  @override
+  String get previous => 'Anterior';
+  @override
+  String get next => 'Siguiente';
+  @override
+  String get loadFailed => 'Error al cargar los datos del manual';
+  @override
+  String get retry => 'Reintentar';
+  @override
+  String get source => 'w3schools';
+}

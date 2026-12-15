@@ -442,7 +442,8 @@ class _DashedLinePainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
-/// 一个工具的小卡片：图标 + 名称同行居中，高度固定 64，名称最多两行。
+/// 一个工具卡片：图标 + 名称 + 卖点，尺寸与配色对齐「命令」页的手册卡片
+/// （168 × 118，左上角渐变色块 + 圆角边框，悬停高亮）。
 class _ToolTile extends StatefulWidget {
   const _ToolTile({super.key, required this.tool});
 
@@ -459,55 +460,86 @@ class _ToolTileState extends State<_ToolTile> {
   Widget build(BuildContext context) {
     final tool = widget.tool;
     final accent = tool.color;
-    final borderColor = _hovered
-        ? accent.withValues(alpha: 0.55)
-        : AppColors.textSecondary.withValues(alpha: 0.22);
-
     return SizedBox(
       width: 168,
-      height: 64,
+      height: 118,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: _hovered ? accent.withValues(alpha: 0.06) : null,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: borderColor),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                accent.withValues(alpha: _hovered ? 0.2 : 0.14),
+                AppColors.surface,
+                AppColors.surface,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: accent.withValues(alpha: _hovered ? 0.55 : 0.28),
+            ),
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(16),
             child: InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(16),
               onTap: () =>
                   Navigator.of(context)
                       .push(MaterialPageRoute<void>(builder: tool.pageBuilder)),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        tool.icon,
-                        size: 15,
-                        color: _hovered
-                            ? accent
-                            : AppColors.textSecondary.withValues(alpha: 0.8),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          tool.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12.5, height: 1.25),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            accent.withValues(alpha: 0.9),
+                            accent.withValues(alpha: 0.55),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                      child: Icon(
+                        tool.icon,
+                        size: 18,
+                        color: AppColors.onPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Text(
+                        tool.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      tool.tagline,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10.5,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -518,7 +550,6 @@ class _ToolTileState extends State<_ToolTile> {
   }
 }
 
-/// 一个工具都没有时的空态。
 class _EmptyTools extends StatelessWidget {
   const _EmptyTools();
 

@@ -97,6 +97,8 @@ flutter:
   assets:
     # 由 tool/fetch_commands.py 生成，勿手改。
     - assets/db/commands.db
+    # 由 tool/fetch_handbook.py 从 w3schools 抓取生成，勿手改。
+    - assets/db/handbook.db
     # 系统托盘图标（桌面三端）。
     - assets/tray/tray_icon.png
 
