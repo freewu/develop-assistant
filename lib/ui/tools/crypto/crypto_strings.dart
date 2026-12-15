@@ -120,6 +120,23 @@ abstract class CryptoStrings {
 
   /// SM2 结果框提示（密文为 HEX）。
   String get sm2ResultHint;
+
+  // ---- ZUC 专属文案 ----
+
+  /// ZUC 算法下拉的标题。
+  String get zucAlgorithmLabel;
+
+  /// ZUC-128 密钥提示（32 位 HEX）。
+  String get zucKeyHint128;
+
+  /// ZUC-256 密钥提示（64 位 HEX）。
+  String get zucKeyHint256;
+
+  /// ZUC-128 偏移量提示（32 位 HEX）。
+  String get zucIvHint128;
+
+  /// ZUC-256 偏移量提示（46 位 HEX）。
+  String get zucIvHint256;
 }
 
 /// 当前语言的加解密通用文案。
@@ -215,6 +232,16 @@ class _ZhHans extends CryptoStrings {
   String get sm2GenerateLabel => '生成密钥对';
   @override
   String get sm2ResultHint => '密文（HEX）或明文';
+  @override
+  String get zucAlgorithmLabel => '算法';
+  @override
+  String get zucKeyHint128 => '32 位 HEX（16 字节）';
+  @override
+  String get zucKeyHint256 => '64 位 HEX（32 字节）';
+  @override
+  String get zucIvHint128 => '32 位 HEX（16 字节）';
+  @override
+  String get zucIvHint256 => '46 位 HEX（23 字节）';
 }
 
 class _ZhHant extends CryptoStrings {
@@ -308,6 +335,16 @@ class _ZhHant extends CryptoStrings {
   String get sm2GenerateLabel => '產生密鑰對';
   @override
   String get sm2ResultHint => '密文（HEX）或明文';
+  @override
+  String get zucAlgorithmLabel => '演算法';
+  @override
+  String get zucKeyHint128 => '32 位 HEX（16 位元組）';
+  @override
+  String get zucKeyHint256 => '64 位 HEX（32 位元組）';
+  @override
+  String get zucIvHint128 => '32 位 HEX（16 位元組）';
+  @override
+  String get zucIvHint256 => '46 位 HEX（23 位元組）';
 }
 
 class _En extends CryptoStrings {
@@ -405,6 +442,16 @@ class _En extends CryptoStrings {
   String get sm2GenerateLabel => 'Generate key pair';
   @override
   String get sm2ResultHint => 'Ciphertext (hex) or plaintext';
+  @override
+  String get zucAlgorithmLabel => 'Algorithm';
+  @override
+  String get zucKeyHint128 => '32 hex chars (16 bytes)';
+  @override
+  String get zucKeyHint256 => '64 hex chars (32 bytes)';
+  @override
+  String get zucIvHint128 => '32 hex chars (16 bytes)';
+  @override
+  String get zucIvHint256 => '46 hex chars (23 bytes)';
 }
 
 class _Ja extends CryptoStrings {
@@ -499,6 +546,16 @@ class _Ja extends CryptoStrings {
   String get sm2GenerateLabel => '鍵ペアを生成';
   @override
   String get sm2ResultHint => '暗号文（HEX）または平文';
+  @override
+  String get zucAlgorithmLabel => 'アルゴリズム';
+  @override
+  String get zucKeyHint128 => '32 桁の HEX（16 バイト）';
+  @override
+  String get zucKeyHint256 => '64 桁の HEX（32 バイト）';
+  @override
+  String get zucIvHint128 => '32 桁の HEX（16 バイト）';
+  @override
+  String get zucIvHint256 => '46 桁の HEX（23 バイト）';
 }
 
 class _Es extends CryptoStrings {
@@ -597,4 +654,14 @@ class _Es extends CryptoStrings {
   String get sm2GenerateLabel => 'Generar par de claves';
   @override
   String get sm2ResultHint => 'Cifrado (hex) o texto plano';
+  @override
+  String get zucAlgorithmLabel => 'Algoritmo';
+  @override
+  String get zucKeyHint128 => '32 caracteres hex (16 bytes)';
+  @override
+  String get zucKeyHint256 => '64 caracteres hex (32 bytes)';
+  @override
+  String get zucIvHint128 => '32 caracteres hex (16 bytes)';
+  @override
+  String get zucIvHint256 => '46 caracteres hex (23 bytes)';
 }

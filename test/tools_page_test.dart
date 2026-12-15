@@ -120,11 +120,11 @@ void main() {
     // 分类分组标题带数量，工具栏右侧是过滤后的总数。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
-    expect(find.text('( 21 )'), findsOneWidget);
+    expect(find.text('( 22 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '34 个应用',
+      '35 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -380,5 +380,38 @@ void main() {
     await tester.tap(find.byKey(const Key('sm2-decrypt')));
     await tester.pumpAndSettle();
     expect(fieldText('sm2-output'), 'hello SM2');
+  });
+
+  testWidgets('ZUC 页能加密再解密回原文（HEX 输出）', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'ZUC');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ZUC 加解密'));
+    await tester.pumpAndSettle();
+
+    String fieldText(String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+
+    await tester.enterText(find.byKey(const Key('zuc-input')), 'hello ZUC');
+    await tester.enterText(
+      find.byKey(const Key('zuc-key')),
+      '000102030405060708090a0b0c0d0e0f',
+    );
+    await tester.enterText(
+      find.byKey(const Key('zuc-iv')),
+      '0f0e0d0c0b0a09080706050403020100',
+    );
+    await tester.tap(find.byKey(const Key('zuc-encrypt')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('zuc-error')), findsNothing);
+    final cipherText = fieldText('zuc-output');
+    expect(cipherText.length, 'hello ZUC'.length * 2);
+
+    await tester.enterText(find.byKey(const Key('zuc-input')), cipherText);
+    await tester.tap(find.byKey(const Key('zuc-decrypt')));
+    await tester.pumpAndSettle();
+    expect(fieldText('zuc-output'), 'hello ZUC');
   });
 }

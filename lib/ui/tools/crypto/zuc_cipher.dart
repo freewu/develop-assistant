@@ -1,0 +1,763 @@
+import 'dart:typed_data';
+
+/// 祖冲之序列密码 ZUC（GB/T 33133.1-2016 与 ZUC256-version1.1）的纯 Dart 实现。
+///
+/// 结构对照参考实现（Rust `zuc` crate，MIT）逐行移植：
+/// 16 个 31 位 LFSR 寄存器 + 两个 32 位记忆单元 R1/R2；加密即解密（异或密钥流）。
+/// 支持 ZUC-128（16 字节密钥 + 16 字节 IV）与 ZUC-256（32 字节密钥 + 23 字节 IV）。
+
+const int _mask31 = 0x7FFFFFFF;
+
+const List<int> _s0 = <int>[
+  0x3E,
+  0x72,
+  0x5B,
+  0x47,
+  0xCA,
+  0xE0,
+  0x00,
+  0x33,
+  0x04,
+  0xD1,
+  0x54,
+  0x98,
+  0x09,
+  0xB9,
+  0x6D,
+  0xCB,
+  0x7B,
+  0x1B,
+  0xF9,
+  0x32,
+  0xAF,
+  0x9D,
+  0x6A,
+  0xA5,
+  0xB8,
+  0x2D,
+  0xFC,
+  0x1D,
+  0x08,
+  0x53,
+  0x03,
+  0x90,
+  0x4D,
+  0x4E,
+  0x84,
+  0x99,
+  0xE4,
+  0xCE,
+  0xD9,
+  0x91,
+  0xDD,
+  0xB6,
+  0x85,
+  0x48,
+  0x8B,
+  0x29,
+  0x6E,
+  0xAC,
+  0xCD,
+  0xC1,
+  0xF8,
+  0x1E,
+  0x73,
+  0x43,
+  0x69,
+  0xC6,
+  0xB5,
+  0xBD,
+  0xFD,
+  0x39,
+  0x63,
+  0x20,
+  0xD4,
+  0x38,
+  0x76,
+  0x7D,
+  0xB2,
+  0xA7,
+  0xCF,
+  0xED,
+  0x57,
+  0xC5,
+  0xF3,
+  0x2C,
+  0xBB,
+  0x14,
+  0x21,
+  0x06,
+  0x55,
+  0x9B,
+  0xE3,
+  0xEF,
+  0x5E,
+  0x31,
+  0x4F,
+  0x7F,
+  0x5A,
+  0xA4,
+  0x0D,
+  0x82,
+  0x51,
+  0x49,
+  0x5F,
+  0xBA,
+  0x58,
+  0x1C,
+  0x4A,
+  0x16,
+  0xD5,
+  0x17,
+  0xA8,
+  0x92,
+  0x24,
+  0x1F,
+  0x8C,
+  0xFF,
+  0xD8,
+  0xAE,
+  0x2E,
+  0x01,
+  0xD3,
+  0xAD,
+  0x3B,
+  0x4B,
+  0xDA,
+  0x46,
+  0xEB,
+  0xC9,
+  0xDE,
+  0x9A,
+  0x8F,
+  0x87,
+  0xD7,
+  0x3A,
+  0x80,
+  0x6F,
+  0x2F,
+  0xC8,
+  0xB1,
+  0xB4,
+  0x37,
+  0xF7,
+  0x0A,
+  0x22,
+  0x13,
+  0x28,
+  0x7C,
+  0xCC,
+  0x3C,
+  0x89,
+  0xC7,
+  0xC3,
+  0x96,
+  0x56,
+  0x07,
+  0xBF,
+  0x7E,
+  0xF0,
+  0x0B,
+  0x2B,
+  0x97,
+  0x52,
+  0x35,
+  0x41,
+  0x79,
+  0x61,
+  0xA6,
+  0x4C,
+  0x10,
+  0xFE,
+  0xBC,
+  0x26,
+  0x95,
+  0x88,
+  0x8A,
+  0xB0,
+  0xA3,
+  0xFB,
+  0xC0,
+  0x18,
+  0x94,
+  0xF2,
+  0xE1,
+  0xE5,
+  0xE9,
+  0x5D,
+  0xD0,
+  0xDC,
+  0x11,
+  0x66,
+  0x64,
+  0x5C,
+  0xEC,
+  0x59,
+  0x42,
+  0x75,
+  0x12,
+  0xF5,
+  0x74,
+  0x9C,
+  0xAA,
+  0x23,
+  0x0E,
+  0x86,
+  0xAB,
+  0xBE,
+  0x2A,
+  0x02,
+  0xE7,
+  0x67,
+  0xE6,
+  0x44,
+  0xA2,
+  0x6C,
+  0xC2,
+  0x93,
+  0x9F,
+  0xF1,
+  0xF6,
+  0xFA,
+  0x36,
+  0xD2,
+  0x50,
+  0x68,
+  0x9E,
+  0x62,
+  0x71,
+  0x15,
+  0x3D,
+  0xD6,
+  0x40,
+  0xC4,
+  0xE2,
+  0x0F,
+  0x8E,
+  0x83,
+  0x77,
+  0x6B,
+  0x25,
+  0x05,
+  0x3F,
+  0x0C,
+  0x30,
+  0xEA,
+  0x70,
+  0xB7,
+  0xA1,
+  0xE8,
+  0xA9,
+  0x65,
+  0x8D,
+  0x27,
+  0x1A,
+  0xDB,
+  0x81,
+  0xB3,
+  0xA0,
+  0xF4,
+  0x45,
+  0x7A,
+  0x19,
+  0xDF,
+  0xEE,
+  0x78,
+  0x34,
+  0x60,
+];
+
+const List<int> _s1 = <int>[
+  0x55,
+  0xC2,
+  0x63,
+  0x71,
+  0x3B,
+  0xC8,
+  0x47,
+  0x86,
+  0x9F,
+  0x3C,
+  0xDA,
+  0x5B,
+  0x29,
+  0xAA,
+  0xFD,
+  0x77,
+  0x8C,
+  0xC5,
+  0x94,
+  0x0C,
+  0xA6,
+  0x1A,
+  0x13,
+  0x00,
+  0xE3,
+  0xA8,
+  0x16,
+  0x72,
+  0x40,
+  0xF9,
+  0xF8,
+  0x42,
+  0x44,
+  0x26,
+  0x68,
+  0x96,
+  0x81,
+  0xD9,
+  0x45,
+  0x3E,
+  0x10,
+  0x76,
+  0xC6,
+  0xA7,
+  0x8B,
+  0x39,
+  0x43,
+  0xE1,
+  0x3A,
+  0xB5,
+  0x56,
+  0x2A,
+  0xC0,
+  0x6D,
+  0xB3,
+  0x05,
+  0x22,
+  0x66,
+  0xBF,
+  0xDC,
+  0x0B,
+  0xFA,
+  0x62,
+  0x48,
+  0xDD,
+  0x20,
+  0x11,
+  0x06,
+  0x36,
+  0xC9,
+  0xC1,
+  0xCF,
+  0xF6,
+  0x27,
+  0x52,
+  0xBB,
+  0x69,
+  0xF5,
+  0xD4,
+  0x87,
+  0x7F,
+  0x84,
+  0x4C,
+  0xD2,
+  0x9C,
+  0x57,
+  0xA4,
+  0xBC,
+  0x4F,
+  0x9A,
+  0xDF,
+  0xFE,
+  0xD6,
+  0x8D,
+  0x7A,
+  0xEB,
+  0x2B,
+  0x53,
+  0xD8,
+  0x5C,
+  0xA1,
+  0x14,
+  0x17,
+  0xFB,
+  0x23,
+  0xD5,
+  0x7D,
+  0x30,
+  0x67,
+  0x73,
+  0x08,
+  0x09,
+  0xEE,
+  0xB7,
+  0x70,
+  0x3F,
+  0x61,
+  0xB2,
+  0x19,
+  0x8E,
+  0x4E,
+  0xE5,
+  0x4B,
+  0x93,
+  0x8F,
+  0x5D,
+  0xDB,
+  0xA9,
+  0xAD,
+  0xF1,
+  0xAE,
+  0x2E,
+  0xCB,
+  0x0D,
+  0xFC,
+  0xF4,
+  0x2D,
+  0x46,
+  0x6E,
+  0x1D,
+  0x97,
+  0xE8,
+  0xD1,
+  0xE9,
+  0x4D,
+  0x37,
+  0xA5,
+  0x75,
+  0x5E,
+  0x83,
+  0x9E,
+  0xAB,
+  0x82,
+  0x9D,
+  0xB9,
+  0x1C,
+  0xE0,
+  0xCD,
+  0x49,
+  0x89,
+  0x01,
+  0xB6,
+  0xBD,
+  0x58,
+  0x24,
+  0xA2,
+  0x5F,
+  0x38,
+  0x78,
+  0x99,
+  0x15,
+  0x90,
+  0x50,
+  0xB8,
+  0x95,
+  0xE4,
+  0xD0,
+  0x91,
+  0xC7,
+  0xCE,
+  0xED,
+  0x0F,
+  0xB4,
+  0x6F,
+  0xA0,
+  0xCC,
+  0xF0,
+  0x02,
+  0x4A,
+  0x79,
+  0xC3,
+  0xDE,
+  0xA3,
+  0xEF,
+  0xEA,
+  0x51,
+  0xE6,
+  0x6B,
+  0x18,
+  0xEC,
+  0x1B,
+  0x2C,
+  0x80,
+  0xF7,
+  0x74,
+  0xE7,
+  0xFF,
+  0x21,
+  0x5A,
+  0x6A,
+  0x54,
+  0x1E,
+  0x41,
+  0x31,
+  0x92,
+  0x35,
+  0xC4,
+  0x33,
+  0x07,
+  0x0A,
+  0xBA,
+  0x7E,
+  0x0E,
+  0x34,
+  0x88,
+  0xB1,
+  0x98,
+  0x7C,
+  0xF3,
+  0x3D,
+  0x60,
+  0x6C,
+  0x7B,
+  0xCA,
+  0xD3,
+  0x1F,
+  0x32,
+  0x65,
+  0x04,
+  0x28,
+  0x64,
+  0xBE,
+  0x85,
+  0x9B,
+  0x2F,
+  0x59,
+  0x8A,
+  0xD7,
+  0xB0,
+  0x25,
+  0xAC,
+  0xAF,
+  0x12,
+  0x03,
+  0xE2,
+  0xF2,
+];
+
+const List<int> _d128 = <int>[
+  0x44D700,
+  0x26BC00,
+  0x626B00,
+  0x135E00,
+  0x578900,
+  0x35E200,
+  0x713500,
+  0x09AF00,
+  0x4D7800,
+  0x2F1300,
+  0x6BC400,
+  0x1AF100,
+  0x5E2600,
+  0x3C4D00,
+  0x789A00,
+  0x47AC00,
+];
+
+const List<int> _d256 = <int>[
+  0x22,
+  0x2F,
+  0x24,
+  0x2A,
+  0x6D,
+  0x40,
+  0x40,
+  0x40,
+  0x40,
+  0x40,
+  0x40,
+  0x40,
+  0x40,
+  0x52,
+  0x10,
+  0x30,
+];
+
+int _rol(int x, int n) {
+  final shift = n & 31;
+  return ((x << shift) | (x >> (32 - shift))) & 0xFFFFFFFF;
+}
+
+/// L1 线性变换。
+int _l1(int x) =>
+    (x ^ _rol(x, 2) ^ _rol(x, 10) ^ _rol(x, 18) ^ _rol(x, 24)) & 0xFFFFFFFF;
+
+/// L2 线性变换。
+int _l2(int x) =>
+    (x ^ _rol(x, 8) ^ _rol(x, 14) ^ _rol(x, 22) ^ _rol(x, 30)) & 0xFFFFFFFF;
+
+/// S 盒变换：S0、S1、S0、S1 按字节替换。
+int _sbox(int x) =>
+    (_s0[(x >> 24) & 0xFF] << 24) |
+    (_s1[(x >> 16) & 0xFF] << 16) |
+    (_s0[(x >> 8) & 0xFF] << 8) |
+    _s1[x & 0xFF];
+
+/// ZUC 核心：16 个 LFSR 寄存器 + R1 / R2。
+class _Zuc {
+  _Zuc._();
+
+  factory _Zuc.zeros() => _Zuc._();
+
+  final List<int> s = List<int>.filled(16, 0);
+  int r1 = 0;
+  int r2 = 0;
+
+  /// 初始化模式：32 轮 + 1 轮丢弃输出。
+  void init() {
+    for (var i = 0; i < 32; i++) {
+      final x = _bitReconstruction();
+      final w = _f(x);
+      _lfsrInitialization((w >> 1) & 0xFFFFFFFF);
+    }
+    _f(_bitReconstruction());
+  }
+
+  List<int> _bitReconstruction() {
+    final x0 = ((s[15] & 0x7FFF8000) << 1 | (s[14] & 0xFFFF)) & 0xFFFFFFFF;
+    final x1 = ((s[11] & 0xFFFF) << 16 | (s[9] >> 15)) & 0xFFFFFFFF;
+    final x2 = ((s[7] & 0xFFFF) << 16 | (s[5] >> 15)) & 0xFFFFFFFF;
+    final x3 = ((s[2] & 0xFFFF) << 16 | (s[0] >> 15)) & 0xFFFFFFFF;
+    return <int>[x0, x1, x2, x3];
+  }
+
+  /// 非线性函数 F，返回 32 位 W。
+  int _f(List<int> x) {
+    final w = ((x[0] ^ r1) + r2) & 0xFFFFFFFF;
+    final w1 = (r1 + x[1]) & 0xFFFFFFFF;
+    final w2 = (r2 ^ x[2]) & 0xFFFFFFFF;
+    r1 = _sbox(_l1(((w1 << 16) | (w2 >> 16)) & 0xFFFFFFFF));
+    r2 = _sbox(_l2(((w2 << 16) | (w1 >> 16)) & 0xFFFFFFFF));
+    return w;
+  }
+
+  /// LFSRWithInitialisationMode：31 位模 (2^31 - 1) 的线性反馈。
+  void _lfsrInitialization(int u) {
+    var sum = u;
+    sum += s[0];
+    sum += s[0] << 8;
+    sum += s[4] << 20;
+    sum += s[10] << 21;
+    sum += s[13] << 17;
+    sum += s[15] << 15;
+    // (2^31)·x + y ≡ x + y (mod 2^31 - 1)，此处 sum 不超过 2^53，两级折叠即可。
+    sum = (sum >> 31) + (sum & _mask31);
+    sum = (sum >> 31) + (sum & _mask31);
+    for (var i = 0; i < 15; i++) {
+      s[i] = s[i + 1];
+    }
+    s[15] = sum;
+  }
+
+  /// LFSRWithWorkMode：与初始化模式相同，只是 u = 0。
+  void _lfsrWorkMode() => _lfsrInitialization(0);
+
+  /// 产出下一个 32 位密钥流字。
+  int generate() {
+    _lfsrWorkMode();
+    final x = _bitReconstruction();
+    return (_f(x) ^ x[3]) & 0xFFFFFFFF;
+  }
+}
+
+int _concatBits(int a, int b, int c, int d) =>
+    ((a << 23) | (b << 16) | (c << 8) | d) & 0xFFFFFFFF;
+
+/// ZUC-128 密钥流生成器（GB/T 33133.1-2016）。
+class Zuc128 {
+  Zuc128(List<int> key, List<int> iv) {
+    if (key.length != 16) throw ArgumentError('ZUC-128 key must be 16 bytes');
+    if (iv.length != 16) throw ArgumentError('ZUC-128 iv must be 16 bytes');
+    for (var i = 0; i < 16; i++) {
+      _core.s[i] = ((key[i] << 23) | _d128[i] | iv[i]) & 0xFFFFFFFF;
+    }
+    _core.init();
+  }
+
+  final _Zuc _core = _Zuc.zeros();
+
+  /// 下一个 32 位密钥流字。
+  int nextWord() => _core.generate();
+}
+
+/// ZUC-256 密钥流生成器（ZUC256-version1.1）。
+class Zuc256 {
+  Zuc256(List<int> key, List<int> iv) {
+    if (key.length != 32) throw ArgumentError('ZUC-256 key must be 32 bytes');
+    if (iv.length != 23) throw ArgumentError('ZUC-256 iv must be 23 bytes');
+    final k = key;
+    final iv17 = iv[17] >> 2;
+    final iv18 = ((iv[17] & 0x3) << 4) | (iv[18] >> 4);
+    final iv19 = ((iv[18] & 0xF) << 2) | (iv[19] >> 6);
+    final iv20 = iv[19] & 0x3F;
+    final iv21 = iv[20] >> 2;
+    final iv22 = ((iv[20] & 0x3) << 4) | (iv[21] >> 4);
+    final iv23 = ((iv[21] & 0xF) << 2) | (iv[22] >> 6);
+    final iv24 = iv[22] & 0x3F;
+    final d = _d256;
+    final s = _core.s;
+    s[0] = _concatBits(k[0], d[0], k[21], k[16]);
+    s[1] = _concatBits(k[1], d[1], k[22], k[17]);
+    s[2] = _concatBits(k[2], d[2], k[23], k[18]);
+    s[3] = _concatBits(k[3], d[3], k[24], k[19]);
+    s[4] = _concatBits(k[4], d[4], k[25], k[20]);
+    s[5] = _concatBits(iv[0], d[5] | iv17, k[5], k[26]);
+    s[6] = _concatBits(iv[1], d[6] | iv18, k[6], k[27]);
+    s[7] = _concatBits(iv[10], d[7] | iv19, k[7], iv[2]);
+    s[8] = _concatBits(k[8], d[8] | iv20, iv[3], iv[11]);
+    s[9] = _concatBits(k[9], d[9] | iv21, iv[12], iv[4]);
+    s[10] = _concatBits(iv[5], d[10] | iv22, k[10], k[28]);
+    s[11] = _concatBits(k[11], d[11] | iv23, iv[6], iv[13]);
+    s[12] = _concatBits(k[12], d[12] | iv24, iv[7], iv[14]);
+    s[13] = _concatBits(k[13], d[13], iv[15], iv[8]);
+    s[14] = _concatBits(k[14], d[14] | (k[31] >> 4), iv[16], iv[9]);
+    s[15] = _concatBits(k[15], d[15] | (k[31] & 0xF), k[30], k[29]);
+    _core.init();
+  }
+
+  final _Zuc _core = _Zuc.zeros();
+
+  /// 下一个 32 位密钥流字。
+  int nextWord() => _core.generate();
+}
+
+Uint8List _wordsToBytes(Iterable<int> words, int length) {
+  final out = Uint8List(length);
+  var offset = 0;
+  for (final word in words) {
+    for (var i = 3; i >= 0 && offset < length; i--) {
+      out[offset++] = (word >> (i * 8)) & 0xFF;
+    }
+    if (offset >= length) break;
+  }
+  return out;
+}
+
+/// ZUC-128 密钥流字节（长度 [length]）。
+Uint8List zuc128Keystream(List<int> key, List<int> iv, int length) {
+  final generator = Zuc128(key, iv);
+  return _wordsToBytes(
+    Iterable<int>.generate((length + 3) ~/ 4, (_) => generator.nextWord()),
+    length,
+  );
+}
+
+/// ZUC-256 密钥流字节（长度 [length]）。
+Uint8List zuc256Keystream(List<int> key, List<int> iv, int length) {
+  final generator = Zuc256(key, iv);
+  return _wordsToBytes(
+    Iterable<int>.generate((length + 3) ~/ 4, (_) => generator.nextWord()),
+    length,
+  );
+}
+
+/// ZUC-128 加解密（异或密钥流，原地无副作用的副本）。
+Uint8List zuc128Process(List<int> data, List<int> key, List<int> iv) {
+  final stream = zuc128Keystream(key, iv, data.length);
+  final out = Uint8List(data.length);
+  for (var i = 0; i < data.length; i++) {
+    out[i] = data[i] ^ stream[i];
+  }
+  return out;
+}
+
+/// ZUC-256 加解密（异或密钥流）。
+Uint8List zuc256Process(List<int> data, List<int> key, List<int> iv) {
+  final stream = zuc256Keystream(key, iv, data.length);
+  final out = Uint8List(data.length);
+  for (var i = 0; i < data.length; i++) {
+    out[i] = data[i] ^ stream[i];
+  }
+  return out;
+}

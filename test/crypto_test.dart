@@ -9,6 +9,7 @@ import 'package:develop_assistant/ui/tools/crypto/rsa_cipher.dart';
 import 'package:develop_assistant/ui/tools/crypto/sm2_cipher.dart';
 import 'package:develop_assistant/ui/tools/crypto/sm3_digest.dart';
 import 'package:develop_assistant/ui/tools/crypto/xxtea_cipher.dart';
+import 'package:develop_assistant/ui/tools/crypto/zuc_cipher.dart';
 
 import 'dart:io';
 
@@ -657,6 +658,89 @@ void main() {
       expect(
         () => sm2DecryptText(bytesToHex(bytes), sm2Private),
         throwsA(isA<CipherFailure>()),
+      );
+    });
+  });
+
+  group('ZUC（GB/T 33133.1-2016 与 ZUC256-version1.1）', () {
+    test('ZUC-128 标准向量（附录 A 例 1 / 2 / 3）', () {
+      expect(
+        bytesToHex(
+          zuc128Keystream(List<int>.filled(16, 0), List<int>.filled(16, 0), 8),
+        ),
+        '27bede74018082da',
+      );
+      expect(
+        bytesToHex(
+          zuc128Keystream(
+            List<int>.filled(16, 0xFF),
+            List<int>.filled(16, 0xFF),
+            8,
+          ),
+        ),
+        '0657cfa07096398b',
+      );
+      expect(
+        bytesToHex(
+          zuc128Keystream(
+            hexToBytes('3d4c4be96a82fdaeb58f641db17b455b'),
+            hexToBytes('84319aa8de6915ca1f6bda6bfbd8c766'),
+            8,
+          ),
+        ),
+        '14f1c2723279c419',
+      );
+    });
+
+    test('ZUC-256 标准向量', () {
+      expect(
+        bytesToHex(
+          zuc256Keystream(List<int>.filled(32, 0), List<int>.filled(23, 0), 8),
+        ),
+        '58d03ad62e032ce2',
+      );
+      expect(
+        bytesToHex(
+          zuc256Keystream(
+            List<int>.filled(32, 0xFF),
+            List<int>.filled(23, 0xFF),
+            8,
+          ),
+        ),
+        '3356cbaed1a1c18b',
+      );
+    });
+
+    test('ZUC-128 / ZUC-256 加解密对称（含非 4 字节整数倍）', () {
+      final key128 = List<int>.generate(16, (i) => i);
+      final iv128 = List<int>.generate(16, (i) => 15 - i);
+      final key256 = List<int>.generate(32, (i) => (i * 7 + 1) & 0xFF);
+      final iv256 = List<int>.generate(23, (i) => (i * 11 + 3) & 0xFF);
+      for (final length in [0, 1, 3, 4, 5, 17, 64]) {
+        final data = List<int>.generate(length, (i) => (i * 37 + 11) & 0xFF);
+        expect(
+          bytesToHex(
+            zuc128Process(zuc128Process(data, key128, iv128), key128, iv128),
+          ),
+          bytesToHex(data),
+        );
+        expect(
+          bytesToHex(
+            zuc256Process(zuc256Process(data, key256, iv256), key256, iv256),
+          ),
+          bytesToHex(data),
+        );
+      }
+    });
+
+    test('密钥 / IV 长度不对时报错', () {
+      expect(
+        () => Zuc128(List<int>.filled(15, 0), List<int>.filled(16, 0)),
+        throwsArgumentError,
+      );
+      expect(
+        () => Zuc256(List<int>.filled(32, 0), List<int>.filled(16, 0)),
+        throwsArgumentError,
       );
     });
   });
