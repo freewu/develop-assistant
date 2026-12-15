@@ -74,7 +74,10 @@ lib/
       cipher_core.dart          纯算法层：模式 / 填充 / 编码，不依赖 Flutter
     hash/                       哈希分类
       hash_digest.dart          MD5 / SHA-1 / SHA-2 / SHA-3 / RipeMD-160 / SM3 纯算法
-      hash_value/               Hash 值计算工具
+      keccak_core.dart          Keccak-f[1600] 海绵：SHA3 / SHAKE / 原始 Keccak
+      hmac_digest.dart          8 种 HMAC 摘要
+      hash_widgets.dart         哈希类结果行 / 大写开关 / 弱口令快捷填充
+      hash_value/ sha3_hash/ keccak_hash/ hmac_hash/  各工具三件套
     value/                      值计算分类
       byte_utils.dart           HEX / UTF-8 字节解析与单字节格式化
       check_core.dart           BCC / LRC 算法

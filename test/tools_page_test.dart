@@ -161,12 +161,12 @@ void main() {
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
-    expect(find.text('( 1 )'), findsOneWidget);
+    expect(find.text('( 4 )'), findsOneWidget);
     expect(find.text('( 5 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '42 个应用',
+      '45 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -341,6 +341,90 @@ void main() {
     await tester.enterText(find.byKey(const Key('ppi-diag')), '0');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('ppi-error')), findsOneWidget);
+  });
+
+  testWidgets('SHA3 页计算 SHA3 家族与自定义长度 SHAKE', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'SHA3');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SHA3 / SHAKE 哈希'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('sha3-input')), 'abc');
+    await tester.pumpAndSettle();
+    String value(String id) =>
+        tester.widget<SelectableText>(find.byKey(Key('sha3-result-$id'))).data!;
+    expect(
+      value('sha3_256'),
+      '3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532',
+    );
+    expect(value('shake128').length, 64);
+
+    // 输出长度必须是 8 的倍数。
+    await tester.enterText(find.byKey(const Key('sha3-shake-bits')), '100');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sha3-shake-error')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('sha3-shake-bits')), '512');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sha3-shake-error')), findsNothing);
+    expect(value('shake128').length, 128);
+    expect(value('shake256').length, 128);
+
+    // 大写展示。
+    await tester.tap(find.byKey(const Key('sha3-uppercase')));
+    await tester.pumpAndSettle();
+    expect(value('sha3_224'), value('sha3_224').toUpperCase());
+  });
+
+  testWidgets('Keccak 页计算原始 Keccak 摘要', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'Keccak');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keccak 哈希'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('keccak-input')), 'abc');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SelectableText>(
+            find.byKey(const Key('keccak-result-keccak_256')),
+          )
+          .data,
+      '4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45',
+    );
+  });
+
+  testWidgets('HMAC 页随密钥与内容实时重算', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'HMAC');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('HMAC 计算'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('hmac-input')),
+      'The quick brown fox jumps over the lazy dog',
+    );
+    await tester.enterText(find.byKey(const Key('hmac-key')), 'key');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SelectableText>(find.byKey(const Key('hmac-result-sha256')))
+          .data,
+      'f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8',
+    );
+    expect(
+      tester
+          .widget<SelectableText>(find.byKey(const Key('hmac-result-sha3')))
+          .data!
+          .length,
+      128,
+    );
   });
 
   testWidgets('AES 加解密页能加密再解密回原文', (tester) async {

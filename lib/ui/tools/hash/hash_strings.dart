@@ -36,6 +36,15 @@ abstract class HashStrings {
 
   /// MD5 完整 32 位的标签。
   String get md532Label;
+
+  /// HMAC 密钥输入框标签 / 提示。
+  String get keyLabel;
+  String get keyHint;
+
+  /// SHAKE 可扩展输出长度（bit）标签、提示与非法错误。
+  String get shakeLenLabel;
+  String get shakeTip;
+  String get shakeBitsInvalid;
 }
 
 /// 当前语言的哈希通用文案。
@@ -64,6 +73,16 @@ class _ZhHans extends HashStrings {
   String get md516Label => 'MD5 (16 位)';
   @override
   String get md532Label => 'MD5 (32 位)';
+  @override
+  String get keyLabel => '密钥';
+  @override
+  String get keyHint => '输入 HMAC 密钥（可为空）';
+  @override
+  String get shakeLenLabel => 'SHAKE 输出长度 (bit)';
+  @override
+  String get shakeTip => 'SHAKE128/256 的输出长度（bit），须为 8 的整数倍';
+  @override
+  String get shakeBitsInvalid => '输出长度须为 8 的整数倍（8 ~ 8192）';
 }
 
 class _ZhHant extends HashStrings {
@@ -89,6 +108,16 @@ class _ZhHant extends HashStrings {
   String get md516Label => 'MD5 (16 位)';
   @override
   String get md532Label => 'MD5 (32 位)';
+  @override
+  String get keyLabel => '密鑰';
+  @override
+  String get keyHint => '輸入 HMAC 密鑰（可為空）';
+  @override
+  String get shakeLenLabel => 'SHAKE 輸出長度 (bit)';
+  @override
+  String get shakeTip => 'SHAKE128/256 的輸出長度（bit），須為 8 的整數倍';
+  @override
+  String get shakeBitsInvalid => '輸出長度須為 8 的整數倍（8 ~ 8192）';
 }
 
 class _En extends HashStrings {
@@ -114,6 +143,18 @@ class _En extends HashStrings {
   String get md516Label => 'MD5 (16-digit)';
   @override
   String get md532Label => 'MD5 (32-digit)';
+  @override
+  String get keyLabel => 'Key';
+  @override
+  String get keyHint => 'Enter the HMAC key (may be empty)';
+  @override
+  String get shakeLenLabel => 'SHAKE output length (bit)';
+  @override
+  String get shakeTip =>
+      'SHAKE128/256 output length in bits; must be a multiple of 8';
+  @override
+  String get shakeBitsInvalid =>
+      'Output length must be a multiple of 8 (8 ~ 8192)';
 }
 
 class _Ja extends HashStrings {
@@ -139,6 +180,16 @@ class _Ja extends HashStrings {
   String get md516Label => 'MD5 (16 桁)';
   @override
   String get md532Label => 'MD5 (32 桁)';
+  @override
+  String get keyLabel => '鍵';
+  @override
+  String get keyHint => 'HMAC の鍵を入力（空でも可）';
+  @override
+  String get shakeLenLabel => 'SHAKE 出力長 (bit)';
+  @override
+  String get shakeTip => 'SHAKE128/256 の出力長（bit）。8 の倍数である必要があります';
+  @override
+  String get shakeBitsInvalid => '出力長は 8 の倍数で入力してください（8 ~ 8192）';
 }
 
 class _Es extends HashStrings {
@@ -165,4 +216,16 @@ class _Es extends HashStrings {
   String get md516Label => 'MD5 (16 dígitos)';
   @override
   String get md532Label => 'MD5 (32 dígitos)';
+  @override
+  String get keyLabel => 'Clave';
+  @override
+  String get keyHint => 'Introduce la clave HMAC (puede estar vacía)';
+  @override
+  String get shakeLenLabel => 'Longitud de salida SHAKE (bit)';
+  @override
+  String get shakeTip =>
+      'Longitud de salida SHAKE128/256 en bits; debe ser múltiplo de 8';
+  @override
+  String get shakeBitsInvalid =>
+      'La longitud debe ser múltiplo de 8 (8 ~ 8192)';
 }

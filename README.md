@@ -14,7 +14,7 @@
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
 - **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个、
-  **加解密** 23 个、**哈希** 1 个、**值计算** 5 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
+  **加解密** 23 个、**哈希** 4 个、**值计算** 5 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
 
   | 编解码 | 说明 |
   | --- | --- |
@@ -46,6 +46,9 @@
   | 哈希 | 说明 |
   | --- | --- |
   | Hash 值计算 | 边输入边算出 MD5（16 / 32 位）、RipeMD-160、SHA-1、SHA-224/256/384/512、SHA3-512、SM3，可切大写与常用弱口令快捷填充 |
+  | SHA3 / SHAKE | FIPS 202 的 SHA3-224/256/384/512 与可指定长度的 SHAKE128/256 |
+  | Keccak | 原始 Keccak-224/256/384/512（以太坊使用的 Keccak-256） |
+  | HMAC | HMAC-MD5 / SHA-1 / RipeMD-160 / SHA-224/256/384/512 / SHA3-512，支持自定义密钥 |
 
   | 值计算 | 说明 |
   | --- | --- |
@@ -98,8 +101,8 @@ lib/
     codec/                 编解码分类：每个工具一个目录（<tool>_page / _lang / defined）
       *_codec.dart         Base64、Base58、BCD、Gzip、Punycode 等纯算法（可直接单测）
       codec_workbench.dart 输入框 / 输出框 / 编码解码按钮的通用工作台
-    hash/                  哈希分类：hash_digest.dart 算 MD5 / SHA / SM3 全部摘要
-      hash_value/          Hash 值计算工具
+    hash/                  哈希分类：hash_digest / keccak_core / hmac_digest 纯算法
+      hash_value/ sha3_hash/ keccak_hash/ hmac_hash/  各工具三件套
     value/                 值计算分类：byte_utils / check_core / crc_core / complement_core / ppi_core 纯算法
       bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/  各工具三件套
   ui/settings_page.dart    设置页

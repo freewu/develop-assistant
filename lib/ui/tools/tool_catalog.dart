@@ -35,6 +35,9 @@ import 'crypto/hill/defined.dart';
 import 'crypto/rail_fence/defined.dart';
 import 'crypto/vigenere/defined.dart';
 import 'hash/hash_value/defined.dart';
+import 'hash/hmac_hash/defined.dart';
+import 'hash/keccak_hash/defined.dart';
+import 'hash/sha3_hash/defined.dart';
 import 'value/bcc_check/defined.dart';
 import 'value/complement_calc/defined.dart';
 import 'value/crc_check/defined.dart';
@@ -93,6 +96,9 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   sm9Tool,
   // 哈希
   hashValueTool,
+  sha3HashTool,
+  keccakHashTool,
+  hmacHashTool,
   // 值计算
   complementCalcTool,
   bccCheckTool,
