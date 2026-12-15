@@ -75,7 +75,16 @@ lib/
     hash/                       哈希分类
       hash_digest.dart          MD5 / SHA-1 / SHA-2 / SHA-3 / RipeMD-160 / SM3 纯算法
       hash_value/               Hash 值计算工具
+    value/                      值计算分类
+      byte_utils.dart           HEX / UTF-8 字节解析与单字节格式化
+      check_core.dart           BCC / LRC 算法
+      crc_core.dart             55 种 CRC 参数表与参数化逐位引擎
+      complement_core.dart      1~64 位原码 / 反码 / 补码（BigInt）
+      ppi_core.dart             PPI / Pentile 计算与屏幕预设
+      bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/  各工具三件套
   ui/widgets/tool_scaffold.dart 工具页公共外壳（AppBar + 居中限宽滚动区）
+  ui/widgets/tool_controls.dart 工具页表单控件（单行输入 / 下拉 / 胶囊切换）
+  ui/widgets/result_row.dart    结果行与卡片容器
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
 assets/tray/tray_icon.png       桌面端托盘图标

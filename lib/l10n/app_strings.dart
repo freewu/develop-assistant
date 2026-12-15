@@ -37,6 +37,7 @@ abstract class AppStrings {
   String get toolsCategoryCodec;
   String get toolsCategoryCrypto;
   String get toolsCategoryHash;
+  String get toolsCategoryValue;
 
   /// 工具页搜索框的提示语。
   String get toolsSearchHint;
@@ -106,6 +107,8 @@ class _ZhHansStrings extends AppStrings {
   String get toolsCategoryCrypto => '加解密';
   @override
   String get toolsCategoryHash => '哈希';
+  @override
+  String get toolsCategoryValue => '值计算';
 
   @override
   String get toolsSearchHint => '搜索工具名称 / 分类名';
@@ -188,6 +191,8 @@ class _ZhHantStrings extends AppStrings {
   String get toolsCategoryCrypto => '加解密';
   @override
   String get toolsCategoryHash => '雜湊';
+  @override
+  String get toolsCategoryValue => '值計算';
 
   @override
   String get toolsSearchHint => '搜尋工具名稱 / 分類名';
@@ -270,6 +275,8 @@ class _EnStrings extends AppStrings {
   String get toolsCategoryCrypto => 'Crypto';
   @override
   String get toolsCategoryHash => 'Hash';
+  @override
+  String get toolsCategoryValue => 'Value Calc';
 
   @override
   String get toolsSearchHint => 'Search tool or category name';
@@ -356,6 +363,8 @@ class _JaStrings extends AppStrings {
   String get toolsCategoryCrypto => '暗号';
   @override
   String get toolsCategoryHash => 'ハッシュ';
+  @override
+  String get toolsCategoryValue => '値計算';
 
   @override
   String get toolsSearchHint => 'ツール名 / 分類名で検索';
@@ -440,6 +449,8 @@ class _EsStrings extends AppStrings {
   @override
   String get toolsCategoryHash => 'Hash';
 
+  @override
+  String get toolsCategoryValue => 'Cálculo';
   @override
   String get toolsSearchHint => 'Buscar herramienta o categoría';
   @override

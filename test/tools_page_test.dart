@@ -162,10 +162,11 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     expect(find.text('( 1 )'), findsOneWidget);
+    expect(find.text('( 5 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '37 个应用',
+      '42 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -175,12 +176,13 @@ void main() {
     await tester.tap(find.byKey(const Key('tools-search-clear')));
     await tester.pumpAndSettle();
 
-    // 下拉里列出三个有工具的分类，选中编解码后只留 13 个。
+    // 下拉里列出四个有工具的分类，选中编解码后只留 13 个。
     await tester.tap(find.byKey(const Key('tools-category')));
     await tester.pumpAndSettle();
     expect(find.text('全部分类'), findsWidgets);
     expect(find.text('加解密'), findsWidgets);
     expect(find.text('哈希'), findsWidgets);
+    expect(find.text('值计算'), findsWidgets);
     await tester.tap(find.text('编解码').last);
     await tester.pumpAndSettle();
     expect(find.text('Base64 编解码'), findsOneWidget);
@@ -189,6 +191,156 @@ void main() {
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
       '13 个应用',
     );
+  });
+
+  testWidgets('BCC 校验页支持 HEX / 文本与期望值比对', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'BCC');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('BCC 校验'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('bcc-input')),
+      '01 03 00 00 00 02',
+    );
+    await tester.pumpAndSettle();
+    String value(String id) =>
+        tester.widget<SelectableText>(find.byKey(Key('bcc-result-$id'))).data!;
+    expect(value('hex'), '00');
+    expect(value('len'), '6 字节');
+
+    // 填入期望值自动比对。
+    await tester.enterText(find.byKey(const Key('bcc-expected')), '0x00');
+    await tester.pumpAndSettle();
+    expect(find.text('✓ 校验通过'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('bcc-expected')), 'FF');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('校验不通过'), findsOneWidget);
+
+    // 切换 ASCII 输入。
+    await tester.tap(find.byKey(const Key('bcc-mode-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('bcc-input')), 'ABC');
+    await tester.pumpAndSettle();
+    expect(value('hex'), '40');
+
+    await tester.tap(find.byKey(const Key('bcc-clear')));
+    await tester.pumpAndSettle();
+    expect(find.text('输入内容后自动计算'), findsOneWidget);
+  });
+
+  testWidgets('LRC 校验页支持补码 / 累加和切换', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'LRC');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('LRC 校验'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('lrc-input')),
+      '01 03 04 02 00 01 00',
+    );
+    await tester.pumpAndSettle();
+    String hex() => tester
+        .widget<SelectableText>(find.byKey(const Key('lrc-result-hex')))
+        .data!;
+    expect(hex(), 'F5');
+
+    await tester.tap(find.byKey(const Key('lrc-algo-1')));
+    await tester.pumpAndSettle();
+    expect(hex(), '0B');
+  });
+
+  testWidgets('CRC 校验页切换算法实时重算', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'CRC');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CRC 校验'));
+    await tester.pumpAndSettle();
+
+    // 切到 ASCII 输入，输入标准测试串 123456789。
+    await tester.tap(find.byKey(const Key('crc-mode-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('crc-input')), '123456789');
+    await tester.pumpAndSettle();
+    String hex() => tester
+        .widget<SelectableText>(find.byKey(const Key('crc-result-hex')))
+        .data!;
+    expect(hex(), '4B37');
+
+    // 快捷切换算法：CRC-16/CCITT-FALSE -> 29B1。
+    await tester.tap(find.byKey(const Key('crc-algo-quick-1')));
+    await tester.pumpAndSettle();
+    expect(hex(), '29B1');
+    expect(find.textContaining('x16 + x12 + x5 + 1'), findsOneWidget);
+  });
+
+  testWidgets('补码计算页编码与解码互转', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), '补码');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('原码/反码/补码计算'));
+    await tester.pumpAndSettle();
+
+    String value(String id) => tester
+        .widget<SelectableText>(find.byKey(Key('complement-result-$id')))
+        .data!;
+
+    await tester.enterText(find.byKey(const Key('complement-input')), '-5');
+    await tester.pumpAndSettle();
+    expect(value('sm'), '10000101');
+    expect(value('oc'), '11111010');
+    expect(value('tc'), '11111011');
+    expect(value('hex'), '0xFB');
+
+    // -128 只有补码能表示。
+    await tester.enterText(find.byKey(const Key('complement-input')), '-128');
+    await tester.pumpAndSettle();
+    expect(value('tc'), '10000000');
+    expect(find.textContaining('超出原码'), findsWidgets);
+
+    // 切到解码：补码十六进制 FB -> -5。
+    await tester.tap(find.byKey(const Key('complement-mode-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('complement-kind-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('complement-input')), 'FB');
+    await tester.pumpAndSettle();
+    expect(value('dec'), '-5');
+    expect(value('hex'), '0xFB');
+  });
+
+  testWidgets('PPI 计算页实时给出结果与预设', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'PPI');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('PPI 计算'));
+    await tester.pumpAndSettle();
+
+    String std() =>
+        tester.widget<Text>(find.byKey(const Key('ppi-result-std'))).data!;
+    expect(std(), '400.53');
+    expect(find.text('9:16'), findsOneWidget);
+    expect(find.text('2,073,600 (2.07 MP)'), findsOneWidget);
+
+    // 改成 1920×1080 @ 24″ 显示器。
+    await tester.enterText(find.byKey(const Key('ppi-width')), '1920');
+    await tester.enterText(find.byKey(const Key('ppi-height')), '1080');
+    await tester.enterText(find.byKey(const Key('ppi-diag')), '24');
+    await tester.pumpAndSettle();
+    expect(std(), '91.79');
+    expect(find.text('16:9'), findsOneWidget);
+
+    // 非法尺寸给出错误。
+    await tester.enterText(find.byKey(const Key('ppi-diag')), '0');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ppi-error')), findsOneWidget);
   });
 
   testWidgets('AES 加解密页能加密再解密回原文', (tester) async {

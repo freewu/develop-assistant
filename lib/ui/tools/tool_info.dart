@@ -16,13 +16,17 @@ enum ToolCategory {
   crypto,
 
   /// 哈希 / 摘要（MD5、SHA 系列、SM3、HMAC……）。
-  hash;
+  hash,
+
+  /// 值计算（校验和、编码补码、PPI、KDF……）。
+  value;
 
   /// 当前语言下的分类名。
   String get label => switch (this) {
     ToolCategory.codec => t.toolsCategoryCodec,
     ToolCategory.crypto => t.toolsCategoryCrypto,
     ToolCategory.hash => t.toolsCategoryHash,
+    ToolCategory.value => t.toolsCategoryValue,
   };
 }
 
