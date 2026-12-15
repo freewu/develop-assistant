@@ -137,6 +137,83 @@ abstract class CryptoStrings {
 
   /// ZUC-256 偏移量提示（46 位 HEX）。
   String get zucIvHint256;
+
+  // ---- SM9 专属文案 ----
+
+  /// SM9 用途下拉的标题。
+  String get sm9ModeLabel;
+
+  /// 「加密 / 解密」模式名。
+  String get sm9ModeEnc;
+
+  /// 「签名 / 验签」模式名。
+  String get sm9ModeSign;
+
+  /// 用户标识 ID 的标题。
+  String get sm9IdLabel;
+
+  /// 用户标识 ID 的提示。
+  String get sm9IdHint;
+
+  /// 加密模式内容框提示。
+  String get sm9EncContentHint;
+
+  /// 签名模式内容框提示。
+  String get sm9SignContentHint;
+
+  /// 主私钥标题（Ke / Ks）。
+  String get sm9MasterKeyLabel;
+
+  /// 主私钥提示（64 位 HEX）。
+  String get sm9MasterKeyHint;
+
+  /// 主公钥标题（Ppube / Ppubs）。
+  String get sm9PublicKeyLabel;
+
+  /// 加密主公钥提示（130 位 HEX）。
+  String get sm9PublicKeyHintEnc;
+
+  /// 签名主公钥提示（258 位 HEX）。
+  String get sm9PublicKeyHintSign;
+
+  /// 用户私钥标题（de / ds）。
+  String get sm9UserKeyLabel;
+
+  /// 加密用户私钥提示（258 位 HEX）。
+  String get sm9UserKeyHintEnc;
+
+  /// 签名用户私钥提示（130 位 HEX）。
+  String get sm9UserKeyHintSign;
+
+  /// 「由主私钥推导主公钥」按钮。
+  String get sm9DeriveLabel;
+
+  /// 「提取用户私钥」按钮。
+  String get sm9ExtractLabel;
+
+  /// 「生成主密钥」按钮。
+  String get sm9GenerateLabel;
+
+  /// 「签名」按钮。
+  String get sm9SignLabel;
+
+  /// 「验签」按钮。
+  String get sm9VerifyLabel;
+
+  /// 签名框标题。
+  String get sm9SignatureLabel;
+
+  /// 签名框提示。
+  String get sm9SignatureHint;
+
+  /// 加密结果框提示。
+  String get sm9EncResultHint;
+
+  /// 验签通过。
+  String get sm9VerifyOk;
+
+  /// 验签不通过。
+  String get sm9VerifyFail;
 }
 
 /// 当前语言的加解密通用文案。
@@ -242,6 +319,56 @@ class _ZhHans extends CryptoStrings {
   String get zucIvHint128 => '32 位 HEX（16 字节）';
   @override
   String get zucIvHint256 => '46 位 HEX（23 字节）';
+  @override
+  String get sm9ModeLabel => '用途';
+  @override
+  String get sm9ModeEnc => '加密 / 解密';
+  @override
+  String get sm9ModeSign => '签名 / 验签';
+  @override
+  String get sm9IdLabel => '标识 ID';
+  @override
+  String get sm9IdHint => '用户标识，如 Alice@example.com';
+  @override
+  String get sm9EncContentHint => '明文，或待解密的 HEX 密文';
+  @override
+  String get sm9SignContentHint => '待签名的消息；验签时填原消息';
+  @override
+  String get sm9MasterKeyLabel => '主私钥';
+  @override
+  String get sm9MasterKeyHint => '主私钥 Ke / Ks，64 位 HEX';
+  @override
+  String get sm9PublicKeyLabel => '主公钥';
+  @override
+  String get sm9PublicKeyHintEnc => '加密主公钥 Ppube，130 位 HEX（04 开头）';
+  @override
+  String get sm9PublicKeyHintSign => '签名主公钥 Ppubs，258 位 HEX（04 开头）';
+  @override
+  String get sm9UserKeyLabel => '用户私钥';
+  @override
+  String get sm9UserKeyHintEnc => '加密用户私钥 de，258 位 HEX（04 开头）';
+  @override
+  String get sm9UserKeyHintSign => '签名用户私钥 ds，130 位 HEX（04 开头）';
+  @override
+  String get sm9DeriveLabel => '由主私钥推导主公钥';
+  @override
+  String get sm9ExtractLabel => '提取用户私钥';
+  @override
+  String get sm9GenerateLabel => '生成主密钥';
+  @override
+  String get sm9SignLabel => '签名';
+  @override
+  String get sm9VerifyLabel => '验签';
+  @override
+  String get sm9SignatureLabel => '签名';
+  @override
+  String get sm9SignatureHint => '签名 h||S（194 位 HEX），验签时粘贴到这里';
+  @override
+  String get sm9EncResultHint => '密文（HEX）或明文';
+  @override
+  String get sm9VerifyOk => '验签通过';
+  @override
+  String get sm9VerifyFail => '验签不通过';
 }
 
 class _ZhHant extends CryptoStrings {
@@ -345,6 +472,56 @@ class _ZhHant extends CryptoStrings {
   String get zucIvHint128 => '32 位 HEX（16 位元組）';
   @override
   String get zucIvHint256 => '46 位 HEX（23 位元組）';
+  @override
+  String get sm9ModeLabel => '用途';
+  @override
+  String get sm9ModeEnc => '加密 / 解密';
+  @override
+  String get sm9ModeSign => '簽名 / 驗簽';
+  @override
+  String get sm9IdLabel => '識別碼 ID';
+  @override
+  String get sm9IdHint => '使用者識別碼，如 Alice@example.com';
+  @override
+  String get sm9EncContentHint => '明文，或待解密的 HEX 密文';
+  @override
+  String get sm9SignContentHint => '待簽名的訊息；驗簽時填原訊息';
+  @override
+  String get sm9MasterKeyLabel => '主私鑰';
+  @override
+  String get sm9MasterKeyHint => '主私鑰 Ke / Ks，64 位 HEX';
+  @override
+  String get sm9PublicKeyLabel => '主公鑰';
+  @override
+  String get sm9PublicKeyHintEnc => '加密主公鑰 Ppube，130 位 HEX（04 開頭）';
+  @override
+  String get sm9PublicKeyHintSign => '簽名主公鑰 Ppubs，258 位 HEX（04 開頭）';
+  @override
+  String get sm9UserKeyLabel => '使用者私鑰';
+  @override
+  String get sm9UserKeyHintEnc => '加密使用者私鑰 de，258 位 HEX（04 開頭）';
+  @override
+  String get sm9UserKeyHintSign => '簽名使用者私鑰 ds，130 位 HEX（04 開頭）';
+  @override
+  String get sm9DeriveLabel => '由主私鑰推導主公鑰';
+  @override
+  String get sm9ExtractLabel => '擷取使用者私鑰';
+  @override
+  String get sm9GenerateLabel => '產生主私鑰';
+  @override
+  String get sm9SignLabel => '簽名';
+  @override
+  String get sm9VerifyLabel => '驗簽';
+  @override
+  String get sm9SignatureLabel => '簽名';
+  @override
+  String get sm9SignatureHint => '簽名 h||S（194 位 HEX），驗簽時貼到這裡';
+  @override
+  String get sm9EncResultHint => '密文（HEX）或明文';
+  @override
+  String get sm9VerifyOk => '驗簽通過';
+  @override
+  String get sm9VerifyFail => '驗簽不通過';
 }
 
 class _En extends CryptoStrings {
@@ -452,6 +629,62 @@ class _En extends CryptoStrings {
   String get zucIvHint128 => '32 hex chars (16 bytes)';
   @override
   String get zucIvHint256 => '46 hex chars (23 bytes)';
+  @override
+  String get sm9ModeLabel => 'Purpose';
+  @override
+  String get sm9ModeEnc => 'Encrypt / Decrypt';
+  @override
+  String get sm9ModeSign => 'Sign / Verify';
+  @override
+  String get sm9IdLabel => 'Identity ID';
+  @override
+  String get sm9IdHint => 'User identity, e.g. Alice@example.com';
+  @override
+  String get sm9EncContentHint => 'Plaintext, or a hex ciphertext to decrypt';
+  @override
+  String get sm9SignContentHint =>
+      'Message to sign; the original message when verifying';
+  @override
+  String get sm9MasterKeyLabel => 'Master secret key';
+  @override
+  String get sm9MasterKeyHint => 'Master secret key Ke / Ks, 64 hex chars';
+  @override
+  String get sm9PublicKeyLabel => 'Master public key';
+  @override
+  String get sm9PublicKeyHintEnc =>
+      'Encryption master public key Ppube, 130 hex chars (starts with 04)';
+  @override
+  String get sm9PublicKeyHintSign =>
+      'Signing master public key Ppubs, 258 hex chars (starts with 04)';
+  @override
+  String get sm9UserKeyLabel => 'User secret key';
+  @override
+  String get sm9UserKeyHintEnc =>
+      'Encryption user key de, 258 hex chars (starts with 04)';
+  @override
+  String get sm9UserKeyHintSign =>
+      'Signing user key ds, 130 hex chars (starts with 04)';
+  @override
+  String get sm9DeriveLabel => 'Derive master public key';
+  @override
+  String get sm9ExtractLabel => 'Extract user key';
+  @override
+  String get sm9GenerateLabel => 'Generate master key';
+  @override
+  String get sm9SignLabel => 'Sign';
+  @override
+  String get sm9VerifyLabel => 'Verify';
+  @override
+  String get sm9SignatureLabel => 'Signature';
+  @override
+  String get sm9SignatureHint =>
+      'Signature h||S (194 hex chars), paste here to verify';
+  @override
+  String get sm9EncResultHint => 'Ciphertext (hex) or plaintext';
+  @override
+  String get sm9VerifyOk => 'Signature valid';
+  @override
+  String get sm9VerifyFail => 'Signature invalid';
 }
 
 class _Ja extends CryptoStrings {
@@ -556,6 +789,56 @@ class _Ja extends CryptoStrings {
   String get zucIvHint128 => '32 桁の HEX（16 バイト）';
   @override
   String get zucIvHint256 => '46 桁の HEX（23 バイト）';
+  @override
+  String get sm9ModeLabel => '用途';
+  @override
+  String get sm9ModeEnc => '暗号化 / 復号';
+  @override
+  String get sm9ModeSign => '署名 / 検証';
+  @override
+  String get sm9IdLabel => '識別子 ID';
+  @override
+  String get sm9IdHint => 'ユーザー識別子、例: Alice@example.com';
+  @override
+  String get sm9EncContentHint => '平文、または復号する HEX 暗号文';
+  @override
+  String get sm9SignContentHint => '署名するメッセージ；検証時は元のメッセージ';
+  @override
+  String get sm9MasterKeyLabel => 'マスター秘密鍵';
+  @override
+  String get sm9MasterKeyHint => 'マスター秘密鍵 Ke / Ks、64 桁の HEX';
+  @override
+  String get sm9PublicKeyLabel => 'マスター公開鍵';
+  @override
+  String get sm9PublicKeyHintEnc => '暗号化マスター公開鍵 Ppube、130 桁の HEX（04 で始まる）';
+  @override
+  String get sm9PublicKeyHintSign => '署名マスター公開鍵 Ppubs、258 桁の HEX（04 で始まる）';
+  @override
+  String get sm9UserKeyLabel => 'ユーザー秘密鍵';
+  @override
+  String get sm9UserKeyHintEnc => '暗号化ユーザー鍵 de、258 桁の HEX（04 で始まる）';
+  @override
+  String get sm9UserKeyHintSign => '署名ユーザー鍵 ds、130 桁の HEX（04 で始まる）';
+  @override
+  String get sm9DeriveLabel => 'マスター公開鍵を導出';
+  @override
+  String get sm9ExtractLabel => 'ユーザー鍵を抽出';
+  @override
+  String get sm9GenerateLabel => 'マスター鍵を生成';
+  @override
+  String get sm9SignLabel => '署名';
+  @override
+  String get sm9VerifyLabel => '検証';
+  @override
+  String get sm9SignatureLabel => '署名';
+  @override
+  String get sm9SignatureHint => '署名 h||S（194 桁の HEX）、検証時はここに貼り付け';
+  @override
+  String get sm9EncResultHint => '暗号文（HEX）または平文';
+  @override
+  String get sm9VerifyOk => '検証成功';
+  @override
+  String get sm9VerifyFail => '検証失敗';
 }
 
 class _Es extends CryptoStrings {
@@ -664,4 +947,62 @@ class _Es extends CryptoStrings {
   String get zucIvHint128 => '32 caracteres hex (16 bytes)';
   @override
   String get zucIvHint256 => '46 caracteres hex (23 bytes)';
+  @override
+  String get sm9ModeLabel => 'Uso';
+  @override
+  String get sm9ModeEnc => 'Cifrar / Descifrar';
+  @override
+  String get sm9ModeSign => 'Firmar / Verificar';
+  @override
+  String get sm9IdLabel => 'ID de identidad';
+  @override
+  String get sm9IdHint => 'Identidad del usuario, p. ej. Alice@example.com';
+  @override
+  String get sm9EncContentHint =>
+      'Texto plano, o un cifrado hex para descifrar';
+  @override
+  String get sm9SignContentHint =>
+      'Mensaje a firmar; el mensaje original al verificar';
+  @override
+  String get sm9MasterKeyLabel => 'Clave maestra secreta';
+  @override
+  String get sm9MasterKeyHint =>
+      'Clave maestra secreta Ke / Ks, 64 caracteres hex';
+  @override
+  String get sm9PublicKeyLabel => 'Clave maestra pública';
+  @override
+  String get sm9PublicKeyHintEnc =>
+      'Clave maestra pública de cifrado Ppube, 130 caracteres hex (empieza por 04)';
+  @override
+  String get sm9PublicKeyHintSign =>
+      'Clave maestra pública de firma Ppubs, 258 caracteres hex (empieza por 04)';
+  @override
+  String get sm9UserKeyLabel => 'Clave secreta de usuario';
+  @override
+  String get sm9UserKeyHintEnc =>
+      'Clave de usuario de cifrado de, 258 caracteres hex (empieza por 04)';
+  @override
+  String get sm9UserKeyHintSign =>
+      'Clave de usuario de firma ds, 130 caracteres hex (empieza por 04)';
+  @override
+  String get sm9DeriveLabel => 'Derivar clave maestra pública';
+  @override
+  String get sm9ExtractLabel => 'Extraer clave de usuario';
+  @override
+  String get sm9GenerateLabel => 'Generar clave maestra';
+  @override
+  String get sm9SignLabel => 'Firmar';
+  @override
+  String get sm9VerifyLabel => 'Verificar';
+  @override
+  String get sm9SignatureLabel => 'Firma';
+  @override
+  String get sm9SignatureHint =>
+      'Firma h||S (194 caracteres hex), pégala aquí para verificar';
+  @override
+  String get sm9EncResultHint => 'Cifrado (hex) o texto plano';
+  @override
+  String get sm9VerifyOk => 'Firma válida';
+  @override
+  String get sm9VerifyFail => 'Firma no válida';
 }

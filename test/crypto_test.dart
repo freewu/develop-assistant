@@ -7,6 +7,8 @@ import 'package:develop_assistant/ui/tools/crypto/classical_ciphers.dart';
 import 'package:develop_assistant/ui/tools/crypto/custom_ciphers.dart';
 import 'package:develop_assistant/ui/tools/crypto/rsa_cipher.dart';
 import 'package:develop_assistant/ui/tools/crypto/sm2_cipher.dart';
+import 'package:develop_assistant/ui/tools/crypto/sm9_cipher.dart';
+import 'package:develop_assistant/ui/tools/crypto/sm9_pairing.dart';
 import 'package:develop_assistant/ui/tools/crypto/sm3_digest.dart';
 import 'package:develop_assistant/ui/tools/crypto/xxtea_cipher.dart';
 import 'package:develop_assistant/ui/tools/crypto/zuc_cipher.dart';
@@ -742,6 +744,106 @@ void main() {
         () => Zuc256(List<int>.filled(32, 0), List<int>.filled(16, 0)),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('SM9（GM/T 0044-2016，GmSSL 向量）', () {
+    // GmSSL v3.2.0 生成的加密主密钥与 Alice@example.com 的密钥材料
+    const encMsk =
+        '24fbed0f16291a495d0552798b388130d539402dba727dd3548c0e0b371c8981';
+    const encMpk =
+        '046a7b1da01718812b761825596c7528f1c3421c5036df51e0ffd5a0e3026d5c77'
+        '8e8cf5f80168c1a66df21539648c21862b0bdbaf20696a536146a436b0c67c86';
+    const encDe =
+        '0406a5a2598cf3f2d69d78b293598798197c886a71b049d1a20a284ed7fae89585'
+        '7933b0bdf598b0e8e6f1af6225a0bed388c34168170885789798322c5bca31b2'
+        '51390e5d39a081cdd82d82c7385349a818ab899e0ec92e47d84f47408d53d7c3'
+        '64cb0063c134484deb25e033be23668b437d13c4a4c6711e0656ef325fb8a844';
+    // GmSSL 对 'hello sm9' 产生的 C1||C3||C2 密文
+    const cipherC1 =
+        '043995d0586b6767d17089f4fa7a000b40bdb1b20edd3232c02e2eabdcd3b0a9cd'
+        '2dd3688ad5a376d27b6fc5d390592e9e6ada6895e017a62f011500841f49d3c2';
+    const cipherC3 =
+        '88b6da9248776b03cb83564688d708a8da6b7cee3b509070e4ae4e3ed05aabfd';
+    const cipherC2 = '36bb45c4a05e05c3b2';
+
+    const signMsk =
+        'b1732663dbfed786cd1325be3e515001a489364475ebbed0a6d7309f8a752cca';
+    const signMpk =
+        '04b327191fbc834e8c4442e32bfd21be818f5eeaf248c1df3f13d0e0be27deff'
+        '6a9674bae50295b4c905917ba2ff121e4dad335f48e593a3517ad04e1763809c'
+        '9a18145426ba13e78cc932800ba6a15be35177e178d8bb60b06f66e79bf00b27'
+        '606335e91c489f5c105057b06b50d5525436fd7a9aeae8900d329c2ddc492a82bc';
+    const signDs =
+        '0445a74bd58b67af2bc447368cab89913c9cfde0ba7ae4043ad0400ab6360d32'
+        '3cb39cfa891c6263b519e37cb847329bd4bfb4fdb586995bb24e23a30e352ba330';
+    const sigH =
+        '29ce1d0896583f2c3d0a0808c4e20394707a10c439bea33fa5afa276726c5922';
+    const sigS =
+        '041acccc71f856c3d6e1f8a902b4490c15b04ece0dd5673a803f604fe3bf49d18a'
+        'ada5f84b7d77fbbc197351b8dfa5183581f7ddfbf128fe0e43610df03eed88bb';
+    const id = 'Alice@example.com';
+
+    test('SM9 由主私钥推导主公钥（与 GmSSL 一致）', () {
+      expect(sm9EncMasterPublicKey(encMsk), encMpk);
+      expect(sm9SignMasterPublicKey(signMsk), signMpk);
+    });
+
+    test('SM9 提取用户私钥（与 GmSSL 一致）', () {
+      expect(sm9ExtractEncUserKey(encMsk, id), encDe);
+      expect(sm9ExtractSignUserKey(signMsk, id), signDs);
+    });
+
+    test('SM9 解 GmSSL 产生的密文', () {
+      expect(
+        sm9DecryptText(encDe, id, cipherC1 + cipherC3 + cipherC2),
+        'hello sm9',
+      );
+    });
+
+    test('SM9 验签 GmSSL 产生的签名', () {
+      expect(sm9Verify(signMpk, id, 'hello sm9 sign', sigH + sigS), isTrue);
+      expect(
+        sm9Verify(signMpk, id, 'hello sm9 tampered', sigH + sigS),
+        isFalse,
+      );
+    });
+
+    test('SM9 加解密与签名验签往返', () {
+      const msg = 'SM9 国密标识密码 🚀 你好';
+      final cipher = sm9Encrypt(encMpk, id, msg);
+      expect(sm9DecryptText(encDe, id, cipher), msg);
+
+      final sig = sm9Sign(signMpk, signDs, 'message 2');
+      expect(sm9Verify(signMpk, id, 'message 2', sig), isTrue);
+      expect(sm9Verify(signMpk, id, 'message 3', sig), isFalse);
+    });
+
+    test('SM9 失败场景报错', () {
+      expect(() => sm9Encrypt('03abcd', id, 'x'), throwsFormatException);
+      expect(() => sm9DecryptText(encDe, id, 'aabb'), throwsFormatException);
+      // 换一个 ID 提取的用户私钥解不开原密文（C3 校验失败）
+      final otherDe = sm9ExtractEncUserKey(encMsk, 'Bob@example.com');
+      expect(
+        () => sm9DecryptText(otherDe, id, cipherC1 + cipherC3 + cipherC2),
+        throwsFormatException,
+      );
+      expect(
+        () => sm9Encrypt(encMpk, id, 'x' * (kSm9MaxPlaintext + 1)),
+        throwsFormatException,
+      );
+      expect(
+        () => sm9Verify(signMpk, id, 'hello sm9 sign', 'aabb'),
+        throwsFormatException,
+      );
+    });
+
+    test('SM9 双线性对满足双线性', () {
+      final a = BigInt.parse('1234567890abcdef1234567890abcdef', radix: 16);
+      final b = BigInt.parse('0fedcba0987654321fedcba09876543', radix: 16);
+      final base = sm9Pairing(sm9P2, sm9P1);
+      final direct = sm9Pairing(sm9P2.mul(a), sm9P1.mul(b));
+      expect(direct.toString(), base.pow(a * b).toString());
     });
   });
 

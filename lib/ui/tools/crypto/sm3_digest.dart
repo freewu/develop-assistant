@@ -124,3 +124,49 @@ Uint8List _pad(List<int> message) {
   }
   return out;
 }
+
+/// SM3-KDF：`Z || BE32(ct)` 逐块散列并截取到 [length] 字节。
+Uint8List sm3Kdf(List<int> z, int length) {
+  final out = Uint8List(length);
+  var offset = 0;
+  var counter = 1;
+  while (offset < length) {
+    final digest = sm3Digest(<int>[
+      ...z,
+      (counter >> 24) & 0xFF,
+      (counter >> 16) & 0xFF,
+      (counter >> 8) & 0xFF,
+      counter & 0xFF,
+    ]);
+    final need = digest.length < length - offset
+        ? digest.length
+        : length - offset;
+    out.setRange(offset, offset + need, digest);
+    offset += need;
+    counter += 1;
+  }
+  return out;
+}
+
+/// HMAC-SM3（分组长度 64 字节）。
+Uint8List hmacSm3(List<int> key, List<int> data) {
+  var keyBlock = Uint8List(64);
+  if (key.length > 64) {
+    final digest = sm3Digest(key);
+    keyBlock.setRange(0, digest.length, digest);
+  } else {
+    keyBlock.setRange(0, key.length, key);
+  }
+  final inner = Uint8List(64 + data.length);
+  for (var i = 0; i < 64; i++) {
+    inner[i] = keyBlock[i] ^ 0x36;
+  }
+  inner.setRange(64, inner.length, data);
+  final innerDigest = sm3Digest(inner);
+  final outer = Uint8List(64 + innerDigest.length);
+  for (var i = 0; i < 64; i++) {
+    outer[i] = keyBlock[i] ^ 0x5c;
+  }
+  outer.setRange(64, outer.length, innerDigest);
+  return sm3Digest(outer);
+}

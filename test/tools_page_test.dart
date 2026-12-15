@@ -120,11 +120,11 @@ void main() {
     // 分类分组标题带数量，工具栏右侧是过滤后的总数。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
-    expect(find.text('( 22 )'), findsOneWidget);
+    expect(find.text('( 23 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '35 个应用',
+      '36 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -413,5 +413,42 @@ void main() {
     await tester.tap(find.byKey(const Key('zuc-decrypt')));
     await tester.pumpAndSettle();
     expect(fieldText('zuc-output'), 'hello ZUC');
+  });
+
+  testWidgets('SM9 页能生成主密钥、提取用户私钥并加解密', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'SM9');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SM9 标识密码'));
+    await tester.pumpAndSettle();
+
+    String fieldText(String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+
+    await tester.tap(find.byKey(const Key('sm9-generate')));
+    await tester.pumpAndSettle();
+    expect(fieldText('sm9-master-key').length, 64);
+    expect(fieldText('sm9-public-key').startsWith('04'), isTrue);
+    expect(fieldText('sm9-public-key').length, 130);
+
+    await tester.enterText(
+      find.byKey(const Key('sm9-id')),
+      'Alice@example.com',
+    );
+    await tester.enterText(find.byKey(const Key('sm9-input')), 'hello SM9');
+    await tester.tap(find.byKey(const Key('sm9-encrypt')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sm9-error')), findsNothing);
+    final cipherText = fieldText('sm9-output');
+
+    await tester.tap(find.byKey(const Key('sm9-extract')));
+    await tester.pumpAndSettle();
+    expect(fieldText('sm9-user-key').length, 258);
+
+    await tester.enterText(find.byKey(const Key('sm9-input')), cipherText);
+    await tester.tap(find.byKey(const Key('sm9-decrypt')));
+    await tester.pumpAndSettle();
+    expect(fieldText('sm9-output'), 'hello SM9');
   });
 }
