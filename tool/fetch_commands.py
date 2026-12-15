@@ -158,12 +158,13 @@ def _block(text: str) -> str:
     return '\n'.join(ln for ln in lines if ln).strip()
 
 
-# 站点标题统一带「命令速查」后缀（如「Linux命令速查」），界面上手册名只留主题词。
-_NAME_SUFFIXES = ('命令速查',)
+# 站点标题统一带「命令速查 / 命令大全」后缀（如「Linux命令速查」「ADB命令大全」），
+# 界面上手册名只留主题词。
+_NAME_SUFFIXES = ('命令速查', '大全')
 
 
 def _sheet_name(text: str, slug: str) -> str:
-    """把页面 H1 变成手册名：去掉「命令速查」这类后缀，空标题退回 slug。"""
+    """把页面 H1 变成手册名：去掉「命令速查 / 命令大全」这类后缀，空标题退回 slug。"""
     name = _clean(text)
     for suffix in _NAME_SUFFIXES:
         name = name.replace(suffix, '', 1)
