@@ -162,11 +162,11 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     expect(find.text('( 4 )'), findsOneWidget);
-    expect(find.text('( 5 )'), findsOneWidget);
+    expect(find.text('( 8 )'), findsOneWidget);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '45 个应用',
+      '48 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -425,6 +425,129 @@ void main() {
           .length,
       128,
     );
+  });
+
+  testWidgets('PBKDF2 页实时派生密钥并可切换大写', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'PBKDF2');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('PBKDF2 派生密钥'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('pbkdf2-input')), 'password');
+    await tester.enterText(find.byKey(const Key('pbkdf2-salt')), 'salt');
+    await tester.enterText(find.byKey(const Key('pbkdf2-iter')), '1');
+    await tester.enterText(find.byKey(const Key('pbkdf2-key-len')), '256');
+    await tester.pumpAndSettle();
+
+    String result() => tester
+        .widget<TextField>(find.byKey(const Key('pbkdf2-result')))
+        .controller!
+        .text;
+    const expected =
+        '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b';
+    expect(result(), expected);
+
+    await tester.tap(find.byKey(const Key('pbkdf2-uppercase')));
+    await tester.pumpAndSettle();
+    expect(result(), expected.toUpperCase());
+
+    await tester.tap(find.byKey(const Key('pbkdf2-clear')));
+    await tester.pumpAndSettle();
+    expect(result(), isEmpty);
+  });
+
+  testWidgets('Scrypt 页校验口令并按 N/r/p 派生密钥', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'Scrypt');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scrypt 派生密钥'));
+    await tester.pumpAndSettle();
+
+    // 空口令时点计算给出错误。
+    await tester.tap(find.byKey(const Key('scrypt-compute')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('scrypt-error')), findsOneWidget);
+    expect(find.textContaining('请输入口令'), findsOneWidget);
+
+    // 切到最小 N=1024，避免默认 16384 在测试里耗时过长。
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('scrypt-n')),
+        matching: find.byType(DropdownButton<int>),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1024 (2^10)').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('scrypt-password')),
+      'password',
+    );
+    await tester.enterText(find.byKey(const Key('scrypt-salt')), 'NaCl');
+    await tester.tap(find.byKey(const Key('scrypt-compute')));
+    await tester.pumpAndSettle();
+
+    String result() => tester
+        .widget<TextField>(find.byKey(const Key('scrypt-result')))
+        .controller!
+        .text;
+    expect(find.byKey(const Key('scrypt-error')), findsNothing);
+    expect(result(), hasLength(64));
+
+    await tester.tap(find.byKey(const Key('scrypt-uppercase')));
+    await tester.pumpAndSettle();
+    expect(result(), result().toUpperCase());
+
+    await tester.tap(find.byKey(const Key('scrypt-clear')));
+    await tester.pumpAndSettle();
+    expect(result(), isEmpty);
+  });
+
+  testWidgets('HKDF 页按 RFC 5869 派生密钥', (tester) async {
+    await pumpTools(tester);
+
+    await tester.enterText(find.byKey(const Key('tools-search')), 'HKDF');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('HKDF 派生密钥'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('hkdf-compute')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('IKM 不能为空'), findsOneWidget);
+
+    // 切到 HEX 输入并填入 RFC 5869 A.1 向量。
+    await tester.tap(find.byKey(const Key('hkdf-format-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('hkdf-ikm')), '0b' * 22);
+    await tester.enterText(
+      find.byKey(const Key('hkdf-salt')),
+      '000102030405060708090a0b0c',
+    );
+    await tester.enterText(
+      find.byKey(const Key('hkdf-info')),
+      'f0f1f2f3f4f5f6f7f8f9',
+    );
+    await tester.enterText(find.byKey(const Key('hkdf-out-len')), '42');
+    await tester.pumpAndSettle();
+
+    String result() => tester
+        .widget<TextField>(find.byKey(const Key('hkdf-result')))
+        .controller!
+        .text;
+    expect(find.byKey(const Key('hkdf-error')), findsNothing);
+    expect(
+      result(),
+      '3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf'
+      '34007208d5b887185865',
+    );
+
+    await tester.tap(find.byKey(const Key('hkdf-clear')));
+    await tester.pumpAndSettle();
+    expect(result(), isEmpty);
   });
 
   testWidgets('AES 加解密页能加密再解密回原文', (tester) async {

@@ -14,7 +14,7 @@
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
 - **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个、
-  **加解密** 23 个、**哈希** 4 个、**值计算** 5 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
+  **加解密** 23 个、**哈希** 4 个、**值计算** 8 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
 
   | 编解码 | 说明 |
   | --- | --- |
@@ -55,6 +55,7 @@
   | BCC / LRC / CRC 校验 | BCC 异或、LRC（Modbus 补码 / 累加和）、CRC（内置 55 种 3~64 位算法），HEX / 文本输入，实时给出 HEX / DEC / OCT / BIN 并可与期望值比对 |
   | 原码/反码/补码计算 | 1~64 位整数在十进制与原码 / 反码 / 补码之间双向转换 |
   | PPI 计算 | 分辨率 + 对角线英寸算标准 RGB PPI 与 Pentile 等效 PPI，含常用屏幕预设 |
+  | PBKDF2 / Scrypt / HKDF | 口令 + 盐 + 参数（迭代 / N·r·p / IKM·Info）派生密钥；PBKDF2 支持 MD5 / SHA-1 / SHA-2 / SHA3 / RipeMD-160，HKDF 符合 RFC 5869 |
 
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
   桌面端「关闭窗口时收进系统托盘」开关、命令数据规模与生成日期、关于与仓库链接。
@@ -103,8 +104,8 @@ lib/
       codec_workbench.dart 输入框 / 输出框 / 编码解码按钮的通用工作台
     hash/                  哈希分类：hash_digest / keccak_core / hmac_digest 纯算法
       hash_value/ sha3_hash/ keccak_hash/ hmac_hash/  各工具三件套
-    value/                 值计算分类：byte_utils / check_core / crc_core / complement_core / ppi_core 纯算法
-      bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/  各工具三件套
+    value/                 值计算分类：byte_utils / check_core / crc_core / complement_core / ppi_core / kdf_core 纯算法
+      bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/ pbkdf2_calc/ scrypt_calc/ hkdf_calc/  各工具三件套
   ui/settings_page.dart    设置页
 assets/
   db/commands.db           命令速查数据库（构建期生成，勿手改）

@@ -84,7 +84,9 @@ lib/
       crc_core.dart             55 种 CRC 参数表与参数化逐位引擎
       complement_core.dart      1~64 位原码 / 反码 / 补码（BigInt）
       ppi_core.dart             PPI / Pentile 计算与屏幕预设
-      bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/  各工具三件套
+      kdf_core.dart             PBKDF2 / Scrypt / HKDF 密钥派生（pointycastle）
+      kdf_strings.dart          KDF 通用文案（PBKDF2 / Scrypt / HKDF）
+      bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/ pbkdf2_calc/ scrypt_calc/ hkdf_calc/  各工具三件套
   ui/widgets/tool_scaffold.dart 工具页公共外壳（AppBar + 居中限宽滚动区）
   ui/widgets/tool_controls.dart 工具页表单控件（单行输入 / 下拉 / 胶囊切换）
   ui/widgets/result_row.dart    结果行与卡片容器

@@ -41,8 +41,11 @@ import 'hash/sha3_hash/defined.dart';
 import 'value/bcc_check/defined.dart';
 import 'value/complement_calc/defined.dart';
 import 'value/crc_check/defined.dart';
+import 'value/hkdf_calc/defined.dart';
 import 'value/lrc_check/defined.dart';
+import 'value/pbkdf2_calc/defined.dart';
 import 'value/ppi_calc/defined.dart';
+import 'value/scrypt_calc/defined.dart';
 import 'tool_info.dart';
 
 export 'tool_info.dart';
@@ -105,6 +108,9 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   lrcCheckTool,
   crcCheckTool,
   ppiCalcTool,
+  pbkdf2CalcTool,
+  scryptCalcTool,
+  hkdfCalcTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。
