@@ -69,7 +69,7 @@ class _ZhHans extends CommandStrings {
   const _ZhHans();
 
   @override
-  String get title => '命令速查';
+  String get title => '命令';
   @override
   String get subtitle => '全部离线内置';
   @override
@@ -117,14 +117,14 @@ class _ZhHans extends CommandStrings {
   @override
   String get settingsCard => '命令数据';
   @override
-  String get settingsCardHint => '命令速查是内置的离线数据库，按分类、手册与命令三级组织，支持全局搜索。';
+  String get settingsCardHint => '内置的离线命令数据库，按分类、手册与命令三级组织，支持全局搜索。';
 }
 
 class _ZhHant extends CommandStrings {
   const _ZhHant();
 
   @override
-  String get title => '命令速查';
+  String get title => '命令';
   @override
   String get subtitle => '全部離線內建';
   @override
@@ -172,14 +172,14 @@ class _ZhHant extends CommandStrings {
   @override
   String get settingsCard => '命令資料';
   @override
-  String get settingsCardHint => '命令速查是內建的離線資料庫，按分類、手冊與命令三層組織，支援全域搜尋。';
+  String get settingsCardHint => '內建的離線命令資料庫，按分類、手冊與命令三層組織，支援全域搜尋。';
 }
 
 class _En extends CommandStrings {
   const _En();
 
   @override
-  String get title => 'Command cheatsheets';
+  String get title => 'Commands';
   @override
   String get subtitle => 'All bundled offline';
   @override
@@ -231,15 +231,15 @@ class _En extends CommandStrings {
   String get settingsCard => 'Command data';
   @override
   String get settingsCardHint =>
-      'Command cheatsheets ship as a bundled offline database, grouped by '
-      'category, cheatsheet and command, with global search.';
+      'Commands ship as a bundled offline database, grouped by '
+      'category, handbook and command, with global search.';
 }
 
 class _Ja extends CommandStrings {
   const _Ja();
 
   @override
-  String get title => 'コマンド早見表';
+  String get title => 'コマンド';
   @override
   String get subtitle => 'すべてオフライン内蔵';
   @override
@@ -288,14 +288,14 @@ class _Ja extends CommandStrings {
   String get settingsCard => 'コマンドデータ';
   @override
   String get settingsCardHint =>
-      'コマンド早見表はオフライン内蔵のデータベースで、カテゴリ・早見表・コマンドの三層で整理されています。全体検索に対応します。';
+      'コマンドはオフライン内蔵のデータベースで、カテゴリ・マニュアル・コマンドの三層で整理されています。全体検索に対応します。';
 }
 
 class _Es extends CommandStrings {
   const _Es();
 
   @override
-  String get title => 'Chuletas de comandos';
+  String get title => 'Comandos';
   @override
   String get subtitle => 'Todo incluido sin conexión';
   @override
@@ -348,6 +348,6 @@ class _Es extends CommandStrings {
   String get settingsCard => 'Datos de comandos';
   @override
   String get settingsCardHint =>
-      'Las chuletas de comandos son una base de datos incluida sin conexión, '
-      'organizada por categoría, chuleta y comando, con búsqueda global.';
+      'Los comandos son una base de datos incluida sin conexión, '
+      'organizada por categoría, manual y comando, con búsqueda global.';
 }

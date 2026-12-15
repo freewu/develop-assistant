@@ -148,6 +148,7 @@ class _CommandsBodyState extends State<_CommandsBody> {
               Flexible(
                 child: Text(
                   ct.title,
+                  key: const Key('commands-title'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

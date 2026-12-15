@@ -20,7 +20,10 @@ void main() {
 
     // 默认停在「命令」页：标题、搜索框、卡片都在。
     expect(find.byKey(const Key('commands-search')), findsOneWidget);
-    expect(find.text('命令速查'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('commands-title'))).data,
+      '命令',
+    );
     expect(find.byKey(const Key('cheatsheet-linux-commands')), findsOneWidget);
 
     // 领域筛选：下拉切到「文本处理与查找」后只剩该领域的分类。
