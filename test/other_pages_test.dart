@@ -272,4 +272,185 @@ void main() {
       '05:00',
     );
   });
+  testWidgets('时间戳转换页：输入、快捷时间与错误提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, '时间戳', '时间戳转换');
+
+    await tester.enterText(find.byKey(const Key('time-input')), '1578193445');
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'time-ts10'), '1578193445');
+    expect(selectable(tester, 'time-ts13'), '1578193445000');
+    expect(selectable(tester, 'time-iso'), '2020-01-05T03:04:05.000Z');
+    expect(selectable(tester, 'time-utc'), 'Sun, 05 Jan 2020 03:04:05 GMT');
+    expect(selectable(tester, 'time-glonass'), '2020-01-05 06:04:05');
+    expect(selectable(tester, 'time-gps-week'), '2087 周 + 11063 秒');
+    expect(selectable(tester, 'time-gps-csv'), '2087, 11063');
+    expect(selectable(tester, 'time-gps-total'), '1262228663');
+    expect(find.byKey(const Key('time-error')), findsNothing);
+    expect(find.byKey(const Key('time-empty')), findsNothing);
+
+    await tester.enterText(find.byKey(const Key('time-input')), 'hello');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('time-error')), findsOneWidget);
+    expect(find.byKey(const Key('time-empty')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('time-clear')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('time-clear')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'time-input'), isEmpty);
+    expect(find.byKey(const Key('time-error')), findsNothing);
+    expect(find.byKey(const Key('time-empty')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('time-preset-nowTs')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('time-preset-nowTs')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'time-input'), isNotEmpty);
+    expect(int.tryParse(selectable(tester, 'time-ts10')), isNotNull);
+  });
+
+  testWidgets('进制转换页：实时转换、选项与错误提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, '进制', '进制转换');
+
+    await tester.enterText(find.byKey(const Key('number-input')), '255');
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'number-result-bin'), '11111111');
+    expect(selectable(tester, 'number-result-oct'), '377');
+    expect(selectable(tester, 'number-result-dec'), '255');
+    expect(selectable(tester, 'number-result-hex'), 'ff');
+    expect(find.byKey(const Key('number-error')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('number-upper')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'number-result-hex'), 'FF');
+
+    await tester.tap(find.byKey(const Key('number-group')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'number-result-bin'), '1111 1111');
+
+    await tester.tap(find.byKey(const Key('number-type-3')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'number-input'), isEmpty);
+    expect(selectable(tester, 'number-result-dec'), '');
+
+    await tester.enterText(find.byKey(const Key('number-input')), 'ff');
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'number-result-dec'), '255');
+    expect(selectable(tester, 'number-result-hex'), 'FF');
+
+    await tester.tap(find.byKey(const Key('number-type-0')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('number-input')), '102');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('number-error')), findsOneWidget);
+    expect(selectable(tester, 'number-result-dec'), '');
+
+    await tester.ensureVisible(find.byKey(const Key('number-clear')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('number-clear')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'number-input'), isEmpty);
+    expect(find.byKey(const Key('number-error')), findsNothing);
+  });
+
+  testWidgets('颜色格式转换页：自动识别、大小写与配色方案', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await pumpTools(tester);
+    await openTool(tester, '颜色格式', '颜色格式转换');
+
+    await tester.enterText(find.byKey(const Key('color-input')), '#577196');
+    await tester.pumpAndSettle();
+    expect(find.text('自动识别: HEX'), findsOneWidget);
+    expect(selectable(tester, 'color-main-value'), '#577196');
+    expect(selectable(tester, 'color-comp-value'), '#a88e69');
+    expect(selectable(tester, 'color-result-HEX'), '#577196');
+    expect(selectable(tester, 'color-result-RGB'), 'rgb(87, 113, 150)');
+    expect(selectable(tester, 'color-result-HSL'), 'hsl(215, 27, 46)');
+    expect(selectable(tester, 'color-result-CMYK'), 'cmyk(42, 25, 0, 41)');
+    expect(selectable(tester, 'color-result-KEYWORD'), 'slategray');
+    expect(selectable(tester, 'color-result-LAB'), 'lab(47, 1, -23)');
+
+    await tester.ensureVisible(find.byKey(const Key('color-upper')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('color-upper')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'color-result-KEYWORD'), 'SLATEGRAY');
+    expect(selectable(tester, 'color-result-RGB'), 'RGB(87, 113, 150)');
+    expect(selectable(tester, 'color-comp-value'), '#A88E69');
+
+    await tester.enterText(
+      find.byKey(const Key('color-input')),
+      'rgb(87, 113, 150)',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('自动识别: RGB'), findsOneWidget);
+    expect(selectable(tester, 'color-main-value'), 'RGB(87, 113, 150)');
+    expect(selectable(tester, 'color-result-HEX'), '#577196');
+    expect(selectable(tester, 'color-result-KEYWORD'), 'SLATEGRAY');
+
+    await tester.enterText(find.byKey(const Key('color-input')), '#FF0000');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('color-tab-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('color-tab-1')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('color-scheme-title-analogous')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('color-scheme-title-split')), findsOneWidget);
+
+    final swatch = find.byKey(const Key('color-swatch-analogous-1'));
+    await tester.ensureVisible(swatch);
+    await tester.pumpAndSettle();
+    await tester.tap(swatch);
+    await tester.pumpAndSettle();
+    expect(copied.last, '#FF0080');
+    expect(find.textContaining('已复制'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('color-type-HEX')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('color-type-HEX')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'color-input'), isEmpty);
+    expect(find.byKey(const Key('color-scheme-empty')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('color-input')), '#abc');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('color-tab-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('color-tab-0')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'color-result-HEX'), '#ABC');
+    expect(selectable(tester, 'color-result-KEYWORD'), 'LIGHTSTEELBLUE');
+    expect(selectable(tester, 'color-result-RGB'), 'RGB(170, 187, 204)');
+
+    await tester.ensureVisible(find.byKey(const Key('color-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('color-picker')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('color-picker-ok')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('color-picker-ok')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'color-input'), startsWith('#'));
+    expect(selectable(tester, 'color-result-HEX'), startsWith('#'));
+  });
 }

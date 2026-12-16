@@ -1,10 +1,13 @@
 import 'package:develop_assistant/ui/tools/other/bdp_calc/bdp_core.dart';
+import 'package:develop_assistant/ui/tools/other/color_convert/color_convert_core.dart';
 import 'package:develop_assistant/ui/tools/other/chmod/chmod_core.dart';
 import 'package:develop_assistant/ui/tools/other/cidr_calc/cidr_calc.dart';
 import 'package:develop_assistant/ui/tools/other/css_colors/color_core.dart';
 import 'package:develop_assistant/ui/tools/other/css_colors/color_data.dart';
+import 'package:develop_assistant/ui/tools/other/number_convert/number_convert_core.dart';
 import 'package:develop_assistant/ui/tools/other/nvr_calc/nvr_core.dart';
 import 'package:develop_assistant/ui/tools/other/raid_calc/raid_core.dart';
+import 'package:develop_assistant/ui/tools/other/timestamp_convert/timestamp_core.dart';
 import 'package:develop_assistant/ui/tools/other/regex_tester/regex_core.dart';
 import 'package:develop_assistant/ui/tools/other/websocket_debug/ws_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -553,6 +556,371 @@ void main() {
         }
       }
       expect(total, greaterThan(3000));
+    });
+  });
+  group('时间戳转换', () {
+    test('JS 取整与日期格式化', () {
+      expect(jsRound(0.5), 1);
+      expect(jsRound(-0.5), 0);
+      expect(jsRound(2.5), 3);
+      expect(jsRound(-1.5), -1);
+      expect(paddingZero(3), '03');
+      expect(paddingZero(12), '12');
+
+      final local = DateTime(2020, 1, 5, 3, 4, 5);
+      expect(formatDateTime(local), '2020-01-05 03:04:05');
+      expect(
+        formatDateTime(DateTime(2020, 12, 31, 23, 59, 59)),
+        '2020-12-31 23:59:59',
+      );
+
+      final utc = DateTime.utc(2020, 1, 5, 3, 4, 5, 123);
+      expect(formatIso8601(utc), '2020-01-05T03:04:05.123Z');
+      expect(formatUtcString(utc), 'Sun, 05 Jan 2020 03:04:05 GMT');
+      expect(formatLocaleDateTime(local, 'zh-Hans'), '2020/1/5 03:04:05');
+      expect(formatLocaleDateTime(local, 'zh-Hant'), '2020/1/5 上午3:04:05');
+      expect(formatLocaleDateTime(local, 'en'), '1/5/2020, 3:04:05 AM');
+      expect(formatLocaleDateTime(local, 'ja'), '2020/1/5 3:04:05');
+      expect(formatLocaleDateTime(local, 'es'), '5/1/2020, 03:04:05');
+      expect(
+        formatLocaleDateTime(DateTime(2020, 1, 5, 15, 4, 5), 'en'),
+        '1/5/2020, 3:04:05 PM',
+      );
+    });
+
+    test('月历边界与跨月截断', () {
+      expect(daysInMonth(2020, 1), 29);
+      expect(daysInMonth(2021, 1), 28);
+      expect(daysInMonth(2020, 3), 30);
+      expect(daysInMonth(2019, 11), 31);
+
+      final now = DateTime(2020, 1, 31, 12, 0, 0);
+      expect(getLastWeek(now), DateTime(2020, 1, 24, 12, 0, 0));
+      expect(getNextWeek(now), DateTime(2020, 2, 7, 12, 0, 0));
+      expect(getLastMonth(now), DateTime(2019, 12, 31, 12, 0, 0));
+      expect(getNextMonth(now), DateTime(2020, 2, 29, 12, 0, 0));
+      expect(getMonthBegin(now), DateTime(2020, 1, 1));
+      expect(getMonthEnd(now), DateTime(2020, 1, 31, 23, 59, 59));
+      expect(getLastMonthBegin(now), DateTime(2019, 12, 1));
+      expect(getLastMonthEnd(now), DateTime(2019, 12, 31, 23, 59, 59));
+      expect(getNextMonthBegin(now), DateTime(2020, 2, 1));
+      expect(getNextMonthEnd(now), DateTime(2020, 2, 29, 23, 59, 59));
+    });
+
+    test('卫星导航时间与儒略日', () {
+      const utcMs = 1578193445000;
+      final gps = gpsTimeOf(utcMs);
+      expect(gps.week, 2087);
+      expect(gps.tow, 11063);
+      expect(gps.total, 1262228663);
+      final bdt = bdtTimeOf(utcMs);
+      expect(bdt.week, 731);
+      expect(bdt.tow, 11049);
+      final gst = gstTimeOf(utcMs);
+      expect(gst.week, 1063);
+      expect(gst.tow, 11063);
+      expect(glonassTimeText(utcMs), '2020-01-05 06:04:05');
+      final jd = julianDayOf(utcMs);
+      expect(jd.jd, closeTo(utcMs / 86400000 + 2440587.5, 1e-9));
+      expect(jd.mjd, closeTo(jd.jd - 2400000.5, 1e-9));
+      expect(taiMinusUtc(DateTime.utc(1972, 1, 1).millisecondsSinceEpoch), 10);
+      expect(taiMinusUtc(utcMs), 37);
+    });
+
+    test('完整详情与本地字段', () {
+      const utcMs = 1578193445000;
+      final utcDetails = computeTimestampDetails(
+        DateTime.fromMillisecondsSinceEpoch(utcMs, isUtc: true),
+      );
+      expect(utcDetails.ts10, '1578193445');
+      expect(utcDetails.ts13, '1578193445000');
+      expect(utcDetails.iso8601, '2020-01-05T03:04:05.000Z');
+      expect(utcDetails.utc, 'Sun, 05 Jan 2020 03:04:05 GMT');
+      expect(utcDetails.glonass, '2020-01-05 06:04:05');
+      expect(utcDetails.gps.week, 2087);
+
+      final local = DateTime(2020, 1, 5, 3, 4, 5);
+      final details = computeTimestampDetails(local);
+      expect(details.custom, '2020-01-05 03:04:05');
+      expect(details.dateOnly, '2020-01-05');
+      expect(details.locale, '2020/1/5 03:04:05');
+      expect(details.ts13, '${local.millisecondsSinceEpoch}');
+      expect(details.ts10, '${local.millisecondsSinceEpoch ~/ 1000}');
+      expect(
+        computeTimestampDetails(local, locale: 'en').locale,
+        '1/5/2020, 3:04:05 AM',
+      );
+    });
+
+    test('输入解析', () {
+      expect(
+        parseTimestampInput('1578193445')!.millisecondsSinceEpoch,
+        1578193445000,
+      );
+      expect(
+        parseTimestampInput('1578193445000')!.millisecondsSinceEpoch,
+        1578193445000,
+      );
+      expect(
+        parseTimestampInput('2020-01-05T03:04:05.000Z')!.millisecondsSinceEpoch,
+        1578193445000,
+      );
+      expect(
+        parseTimestampInput('Sun, 05 Jan 2020 03:04:05 GMT')!
+            .millisecondsSinceEpoch,
+        1578193445000,
+      );
+      expect(
+        parseTimestampInput('2020-01-05 03:04:05 UTC')!.millisecondsSinceEpoch,
+        1578193445000,
+      );
+      expect(
+        parseTimestampInput('2020-01-05')!.millisecondsSinceEpoch,
+        DateTime.utc(2020, 1, 5).millisecondsSinceEpoch,
+      );
+      final local = parseTimestampInput('2020-01-05 03:04:05')!;
+      expect(
+        [
+          local.year,
+          local.month,
+          local.day,
+          local.hour,
+          local.minute,
+          local.second,
+        ],
+        [2020, 1, 5, 3, 4, 5],
+      );
+      expect(parseTimestampInput('hello'), isNull);
+      expect(parseTimestampInput('2020-02-30'), isNull);
+      expect(parseTimestampInput('2020-01-05 25:00:00'), isNull);
+      expect(parseTimestampInput(''), isNull);
+    });
+
+    test('快捷时间项', () {
+      final now = DateTime(2020, 3, 31, 12, 34, 56);
+      expect(kTimePresetKeys.length, 12);
+      expect(timePresetValue('nowTs', now), '${now.millisecondsSinceEpoch}');
+      expect(timePresetValue('now', now), '2020-03-31 12:34:56');
+      expect(
+        timePresetValue('lastW', now),
+        formatDateTime(now.subtract(const Duration(days: 7))),
+      );
+      expect(timePresetValue('lastM', now), '2020-02-29 12:34:56');
+      expect(timePresetValue('nextM', now), '2020-04-30 12:34:56');
+      expect(timePresetValue('mBegin', now), '2020-03-01 00:00:00');
+      expect(timePresetValue('mEnd', now), '2020-03-31 23:59:59');
+      expect(timePresetValue('lmBegin', now), '2020-02-01 00:00:00');
+      expect(timePresetValue('lmEnd', now), '2020-02-29 23:59:59');
+      expect(timePresetValue('nmBegin', now), '2020-04-01 00:00:00');
+      expect(timePresetValue('nmEnd', now), '2020-04-30 23:59:59');
+      expect(timePresetValue('unknown', now), '');
+    });
+  });
+
+  group('进制转换', () {
+    test('各进制输入解析', () {
+      expect(translateDecimal('1010', NumberInputType.bin), BigInt.from(10));
+      expect(
+        translateDecimal(' 1 0 1 0 ', NumberInputType.bin),
+        BigInt.from(10),
+      );
+      expect(translateDecimal('377', NumberInputType.oct), BigInt.from(255));
+      expect(translateDecimal('255', NumberInputType.dec), BigInt.from(255));
+      expect(translateDecimal('+255', NumberInputType.dec), BigInt.from(255));
+      expect(translateDecimal('-10', NumberInputType.dec), BigInt.from(-10));
+      expect(translateDecimal('ff', NumberInputType.hex), BigInt.from(255));
+      expect(translateDecimal('FF', NumberInputType.hex), BigInt.from(255));
+      expect(translateDecimal('2', NumberInputType.bin), isNull);
+      expect(translateDecimal('8', NumberInputType.oct), isNull);
+      expect(translateDecimal('abc', NumberInputType.dec), isNull);
+      expect(translateDecimal('g', NumberInputType.hex), isNull);
+      expect(translateDecimal('', NumberInputType.hex), isNull);
+      expect(translateDecimal('   ', NumberInputType.dec), isNull);
+    });
+
+    test('字符串工具与分组', () {
+      expect(reverseString('abc'), 'cba');
+      expect(reverseString(''), '');
+      expect(insertIntervalString('abcdef', 2), 'ab cd ef ');
+      expect(insertIntervalString('abcde', 2, '-'), 'ab-cd-e');
+      expect(groupDigits('123456', 4), '12 3456');
+      expect(groupDigits('abcdef', 2), 'ab cd ef');
+      expect(groupDigits('1234', 4), '1234');
+      expect(groupDigits('', 4), '');
+    });
+
+    test('转换结果与大小写 / 分组', () {
+      final r = convertNumber(BigInt.from(255));
+      expect(r.bin, '11111111');
+      expect(r.oct, '377');
+      expect(r.dec, '255');
+      expect(r.hex, 'ff');
+
+      final upper = convertNumber(BigInt.from(255), upper: true);
+      expect(upper.hex, 'FF');
+      expect(upper.dec, '255');
+
+      final grouped = convertNumber(BigInt.from(255), grouped: true);
+      expect(grouped.bin, '1111 1111');
+      expect(grouped.oct, '377');
+      expect(grouped.dec, '255');
+      expect(grouped.hex, 'ff');
+
+      final big = convertNumber(
+        BigInt.from(123456),
+        grouped: true,
+        upper: true,
+      );
+      expect(big.dec, '12 3456');
+      expect(big.oct, '36 1100');
+
+      expect(kNumberInputTypes.map((t) => t.code).toList(), [
+        'BIN',
+        'OCT',
+        'DEC',
+        'HEX',
+      ]);
+      expect(kNumberInputTypes.map((t) => t.radix).toList(), [2, 8, 10, 16]);
+    });
+  });
+
+  group('颜色格式转换', () {
+    test('格式输出与自动识别', () {
+      expect(formatColorString('#577196', kColorHex), '#577196');
+      expect(formatColorString('#577196', kColorRgb), 'rgb(87, 113, 150)');
+      expect(formatColorString('#577196', kColorHsl), 'hsl(215, 27, 46)');
+      expect(formatColorString('#577196', kColorHsv), 'hsv(215, 42, 59)');
+      expect(formatColorString('#577196', kColorCmyk), 'cmyk(42, 25, 0, 41)');
+      expect(formatColorString('#577196', kColorLab), 'lab(47, 1, -23)');
+      expect(formatColorString('#577196', kColorLch), 'lch(47, 23, 271)');
+      expect(formatColorString('#577196', kColorXyz), 'xyz(15, 16, 31)');
+      expect(formatColorString('#577196', kColorKeyword), 'slategray');
+      expect(formatColorString('#abc', kColorHex), '#abc');
+      expect(colorHexToRgb('#abc'), [170, 187, 204]);
+      expect(colorHexToRgb('ABC'), [170, 187, 204]);
+
+      expect(detectColorType('rgb(87, 113, 150)'), kColorRgb);
+      expect(detectColorType('hsl(215, 27%, 46%)'), kColorHsl);
+      expect(detectColorType('cmyk(0,0,0,100)'), kColorCmyk);
+      expect(detectColorType('hsv(215,42,59)'), kColorHsv);
+      expect(detectColorType('lab(47,1,-23)'), kColorLab);
+      expect(detectColorType('lch(47,23,271)'), kColorLch);
+      expect(detectColorType('xyz(15,16,31)'), kColorXyz);
+      expect(detectColorType('(87, 113, 150)'), kColorRgb);
+      expect(detectColorType('(215, 27%, 46%)'), kColorHsl);
+      expect(detectColorType('#577196'), kColorHex);
+      expect(detectColorType('577196'), kColorHex);
+      expect(detectColorType('hello world'), '');
+      expect(detectColorType(''), '');
+    });
+
+    test('转换为 HEX 与补色 / 取色器换算', () {
+      expect(translateToHex('rgb(87, 113, 150)', kColorAuto), '577196');
+      expect(translateToHex('hsl(215, 27%, 46%)', kColorAuto), '567095');
+      expect(translateToHex('lab(47, 1, -23)', kColorAuto), '587196');
+      expect(translateToHex('hsv(215, 42, 59)', kColorAuto), '577296');
+      expect(translateToHex('lch(47, 23, 271)', kColorAuto), '577196');
+      expect(translateToHex('xyz(15, 16, 31)', kColorAuto), '537296');
+      expect(translateToHex('cmyk(0, 0, 0, 100)', kColorAuto), '000000');
+      expect(translateToHex('#577196', kColorAuto), '#577196');
+      expect(translateToHex('577196', kColorAuto), '577196');
+      expect(translateToHex('(215, 27%, 46%)', kColorAuto), '567095');
+      expect(translateToHex('(87, 113, 150)', kColorAuto), '577196');
+      expect(translateToHex('hello world', kColorAuto), '');
+      expect(translateToHex('bad', kColorRgb), '');
+      expect(colorTypeOrHex(kColorAuto), kColorHex);
+      expect(colorTypeOrHex(null), kColorHex);
+      expect(colorTypeOrHex(kColorRgb), kColorRgb);
+
+      expect(calcComplementaryColorHex('#577196'), '#A88E69');
+      expect(calcComplementaryColorHex('000000'), '#FFFFFF');
+      expect(hsvToHex(215, 42, 59), '#577296');
+      expect(kColorInputTypes.length, 9);
+    });
+
+    test('全部格式结果与大小写', () {
+      final r = buildColorResult('#577196');
+      expect(r.isEmpty, isFalse);
+      expect(r.hex, '#577196');
+      expect(r.rgb, 'rgb(87, 113, 150)');
+      expect(r.hsl, 'hsl(215, 27, 46)');
+      expect(r.cmyk, 'cmyk(42, 25, 0, 41)');
+      expect(r.hsv, 'hsv(215, 42, 59)');
+      expect(r.lab, 'lab(47, 1, -23)');
+      expect(r.lch, 'lch(47, 23, 271)');
+      expect(r.xyz, 'xyz(15, 16, 31)');
+      expect(r.keyword, 'slategray');
+      expect(r.complementaryColor, '#a88e69');
+
+      final abc = buildColorResult('#abc');
+      expect(abc.hex, '#abc');
+      expect(abc.rgb, 'rgb(170, 187, 204)');
+      expect(abc.hsl, 'hsl(210, 25, 73)');
+      expect(abc.keyword, 'lightsteelblue');
+
+      final upper = buildColorResult('#abc', upper: true);
+      expect(upper.hex, '#ABC');
+      expect(upper.rgb, 'RGB(170, 187, 204)');
+      expect(upper.keyword, 'LIGHTSTEELBLUE');
+      expect(ColorResult.empty.isEmpty, isTrue);
+      expect(buildColorResult('').isEmpty, isTrue);
+      expect(buildColorResult('   ').isEmpty, isTrue);
+    });
+
+    test('七组配色方案', () {
+      List<String> colorsOf(String color, String key) =>
+          calcColorSchemes(color)
+              .firstWhere((scheme) => scheme.key == key)
+              .colors
+              .map((c) => c.hex)
+              .toList();
+
+      expect(colorsOf('#FF0000', 'analogous'), [
+        '#FF0000',
+        '#FF0080',
+        '#FF8000',
+      ]);
+      expect(colorsOf('#FF0000', 'split'), ['#FF0000', '#00FF80', '#007FFF']);
+      expect(colorsOf('#FF0000', 'triadic'), ['#FF0000', '#00FF00', '#0000FF']);
+      expect(colorsOf('#FF0000', 'tetradic'), [
+        '#FF0000',
+        '#FFFF00',
+        '#00FFFF',
+        '#0000FF',
+      ]);
+      expect(colorsOf('#FF0000', 'square'), [
+        '#FF0000',
+        '#80FF00',
+        '#00FFFF',
+        '#7F00FF',
+      ]);
+      expect(colorsOf('#FF0000', 'compound'), [
+        '#FF0000',
+        '#FF8000',
+        '#00FF80',
+        '#00FFFF',
+      ]);
+      expect(colorsOf('#FF0000', 'doubleSplit'), [
+        '#FF0000',
+        '#FF0080',
+        '#FF8000',
+        '#00FF80',
+        '#007FFF',
+      ]);
+      expect(colorsOf('#00FFFF', 'analogous'), [
+        '#00FFFF',
+        '#00FF80',
+        '#007FFF',
+      ]);
+
+      final schemes = calcColorSchemes('#FF0000');
+      expect(schemes.length, 7);
+      expect(schemes[0].colors[0].isMain, isTrue);
+      expect(schemes[0].colors[1].offset, -30);
+      expect(schemes[3].colors[2].isComplement, isTrue);
+      expect(calcColorSchemes('#abc'), isEmpty);
+      expect(calcColorSchemes('invalid'), isEmpty);
+      expect(calcColorSchemes(''), isEmpty);
     });
   });
 }
