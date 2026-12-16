@@ -157,7 +157,26 @@ void main() {
   testWidgets('工具页按分类分组，下拉筛选与右侧计数同步', (tester) async {
     await pumpTools(tester);
 
-    // 分类分组标题带数量，工具栏右侧是过滤后的总数。
+    // 搜索框与分类下拉外框同高、上下对齐。
+    final searchRect = tester.getRect(find.byKey(const Key('tools-search')));
+    final selectRect = tester.getRect(
+      find.byKey(const Key('tools-category-box')),
+    );
+    expect(searchRect.height, 40);
+    expect(selectRect.height, searchRect.height);
+    expect(selectRect.top, searchRect.top);
+    expect(selectRect.bottom, searchRect.bottom);
+
+    // 应用总数用命令页同款徽标展示在标题旁；离线说明贴右。
+    final titleRect = tester.getRect(find.byKey(const Key('tools-title')));
+    final countRect = tester.getRect(find.byKey(const Key('tools-count')));
+    expect((countRect.center.dy - titleRect.center.dy).abs(), lessThan(1.0));
+    expect(countRect.left, greaterThan(titleRect.right));
+    final offline = find.byKey(const Key('tools-offline'));
+    expect(tester.widget<Text>(offline).textAlign, TextAlign.right);
+    expect(tester.getTopRight(offline).dx, closeTo(1280 - 18, 1));
+
+    // 分类分组标题带数量。
     expect(find.text('编解码'), findsWidgets);
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);

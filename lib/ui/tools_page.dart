@@ -94,7 +94,7 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     if (kTools.every((tool) => !tool.isAvailable)) {
       return Column(
         children: [
-          _buildHeader(),
+          _buildHeader(0),
           const Expanded(child: _EmptyTools()),
         ],
       );
@@ -103,8 +103,8 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     final matched = _matched;
     return Column(
       children: [
-        _buildHeader(),
-        _buildToolbar(matched.length),
+        _buildHeader(matched.length),
+        _buildToolbar(),
         Expanded(
           child: matched.isEmpty ? _emptyResults() : _categoryGroups(matched),
         ),
@@ -112,32 +112,77 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(int count) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
-      child: Row(
-        children: [
-          Icon(Icons.apps_rounded, size: 19, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Text(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 窄屏放不下「标题 + 计数 + 副标题」，隐藏副标题并允许标题收缩。
+          final compact = constraints.maxWidth < 560;
+          final title = Text(
             t.toolsTitle,
+            key: const Key('tools-title'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              t.toolsOffline,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5),
-            ),
-          ),
-        ],
+          );
+          return Row(
+            children: [
+              Icon(Icons.apps_rounded, size: 19, color: AppColors.primary),
+              const SizedBox(width: 8),
+              if (compact) Flexible(child: title) else title,
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.45,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    t.toolsCount(count),
+                    key: const Key('tools-count'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.secondary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              if (!compact) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    t.toolsOffline,
+                    key: const Key('tools-offline'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
 
-  /// 工具栏：左搜索框 + 分类下拉，右过滤后的应用总数（同 magic-tools）。
-  Widget _buildToolbar(int count) {
+  /// 工具栏：左搜索框 + 分类下拉（与命令页同高对齐）。
+  Widget _buildToolbar() {
     final border = BorderSide(
       color: AppColors.textSecondary.withValues(alpha: 0.22),
     );
@@ -176,11 +221,17 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
                           size: 16,
                           color: AppColors.textSecondary,
                         ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                          width: 32,
+                          height: 32,
+                        ),
                         onPressed: _clearSearch,
                       )
                     : null,
                 suffixIconConstraints: const BoxConstraints(minWidth: 36),
-                contentPadding: const EdgeInsets.symmetric(vertical: 11),
+                constraints: const BoxConstraints.tightFor(height: 40),
+                contentPadding: const EdgeInsets.symmetric(vertical: 9),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: border,
@@ -201,12 +252,6 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
             categories: _categories,
             value: _category,
             onChanged: (value) => setState(() => _category = value),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            t.toolsCount(count),
-            key: const Key('tools-count'),
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
           ),
         ],
       ),
@@ -296,7 +341,8 @@ class _CategoryDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 39,
+      key: const Key('tools-category-box'),
+      height: 40,
       constraints: const BoxConstraints(maxWidth: 150),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(

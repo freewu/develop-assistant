@@ -36,6 +36,20 @@ void main() {
     );
     expect((searchCenter.dy - selectCenter.dy).abs(), lessThan(1.0));
     expect(selectCenter.dx, greaterThan(searchCenter.dx));
+    // 搜索框与分类下拉外框同高、上下对齐。
+    final searchRect = tester.getRect(find.byKey(const Key('commands-search')));
+    final selectRect = tester.getRect(
+      find.byKey(const Key('commands-category-box')),
+    );
+    expect(searchRect.height, 40);
+    expect(selectRect.height, searchRect.height);
+    expect(selectRect.top, searchRect.top);
+    expect(selectRect.bottom, searchRect.bottom);
+
+    // 副标题贴右（与左侧标题、计数分离）。
+    final subtitle = find.byKey(const Key('commands-subtitle'));
+    expect(tester.widget<Text>(subtitle).textAlign, TextAlign.right);
+    expect(tester.getTopRight(subtitle).dx, closeTo(1280 - 18, 1));
 
     await tester.tap(find.byKey(const Key('commands-category')));
     await tester.pumpAndSettle();

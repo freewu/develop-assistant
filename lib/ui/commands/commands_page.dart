@@ -146,22 +146,19 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
         builder: (context, constraints) {
           // 窄屏（手机竖屏）放不下「标题 + 副标题 + 计数」，副标题优先让位。
           final compact = constraints.maxWidth < 560;
+          final title = Text(
+            ct.title,
+            key: const Key('commands-title'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          );
           return Row(
             children: [
               Icon(Icons.terminal_rounded, size: 19, color: AppColors.primary),
               const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  ct.title,
-                  key: const Key('commands-title'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+              // 窄屏允许标题收缩；宽屏标题保持自然宽度，让副标题贴到最右侧。
+              if (compact) Flexible(child: title) else title,
               const SizedBox(width: 10),
               // 大字号（系统辅助字号）下计数文案可能比屏幕还宽，给它上封顶宽度。
               ConstrainedBox(
@@ -190,12 +187,14 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
                 ),
               ),
               if (!compact) ...[
-                const Spacer(),
-                Flexible(
+                const SizedBox(width: 12),
+                Expanded(
                   child: Text(
                     ct.subtitle,
+                    key: const Key('commands-subtitle'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11.5,
@@ -269,11 +268,17 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
                   size: 16,
                   color: AppColors.textSecondary,
                 ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
                 onPressed: _clearSearch,
               )
             : null,
         suffixIconConstraints: const BoxConstraints(minWidth: 38),
-        contentPadding: const EdgeInsets.symmetric(vertical: 11),
+        constraints: const BoxConstraints.tightFor(height: 40),
+        contentPadding: const EdgeInsets.symmetric(vertical: 9),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
@@ -501,7 +506,8 @@ class _CategorySelect extends StatelessWidget {
       color: AppColors.textSecondary.withValues(alpha: 0.22),
     );
     return Container(
-      height: 38,
+      key: const Key('commands-category-box'),
+      height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
