@@ -5,6 +5,7 @@ import '../../l10n/app_i18n.dart';
 import '../../models/handbook_models.dart';
 import '../../services/handbook_store.dart';
 import '../../theme/app_theme.dart';
+import 'handbook_language_icon.dart';
 import 'handbook_style.dart';
 import 'handbook_syntax.dart';
 
@@ -45,7 +46,11 @@ class HandbookContent extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(handbookIcon(summary.handbookSlug), size: 15, color: accent),
+              HandbookLanguageIcon(
+                slug: summary.handbookSlug,
+                size: 15,
+                color: accent,
+              ),
               const SizedBox(width: 7),
               Expanded(
                 child: Text(

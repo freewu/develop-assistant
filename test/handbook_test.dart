@@ -1,6 +1,7 @@
 import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
+import 'package:develop_assistant/ui/handbook/handbook_language_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,6 +40,33 @@ void main() {
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-cpp')), findsOneWidget);
+    // 每张语言卡片都使用对应语言的品牌图标（Java / PHP / Python / C++）。
+    for (final entry in const {
+      'java': 'assets/handbook/java.png',
+      'php': 'assets/handbook/php.png',
+      'python': 'assets/handbook/python.png',
+      'cpp': 'assets/handbook/cpp.png',
+    }.entries) {
+      final card = find.byKey(Key('handbook-card-${entry.key}'));
+      final iconFinder = find.descendant(
+        of: card,
+        matching: find.byType(HandbookLanguageIcon),
+      );
+      expect(iconFinder, findsOneWidget);
+      expect(
+        tester.widget<HandbookLanguageIcon>(iconFinder).assetPath,
+        entry.value,
+      );
+      final imageFinder = find.descendant(
+        of: card,
+        matching: find.byType(Image),
+      );
+      expect(imageFinder, findsOneWidget);
+      expect(
+        (tester.widget<Image>(imageFinder).image as AssetImage).assetName,
+        entry.value,
+      );
+    }
     expect(find.byKey(const Key('handbook-tree-pane')), findsNothing);
     expect(find.byKey(const Key('handbook-content-pane')), findsNothing);
 

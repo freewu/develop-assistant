@@ -4,6 +4,7 @@ import '../l10n/app_i18n.dart';
 import '../state/app_appearance.dart';
 import '../theme/app_theme.dart';
 import 'tools/tool_catalog.dart';
+import 'widgets/filter_bar.dart';
 
 /// 「工具」页：按分类分组的应用墙，样式对齐 magic-tools 的应用商店——
 ///
@@ -181,82 +182,90 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     );
   }
 
-  /// 工具栏：左搜索框 + 分类下拉（与命令页同高对齐）。
+  /// 工具栏：左搜索框 + 分类下拉（与命令页同高、同宽对齐）。
   Widget _buildToolbar() {
     final border = BorderSide(
       color: AppColors.textSecondary.withValues(alpha: 0.22),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
-      child: Row(
-        children: [
-          Expanded(
-            // 固定 40 高，保证搜索框可见边框与右侧下拉外框一致。
-            child: SizedBox(
-              height: 40,
-              child: TextField(
-                key: const Key('tools-search'),
-                controller: _search,
-                textInputAction: TextInputAction.search,
-                style: const TextStyle(fontSize: 13),
-                onChanged: (value) => setState(() => _query = value),
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.surface,
-                  hintText: t.toolsSearchHint,
-                  hintStyle: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12.5,
-                  ),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    size: 17,
-                    color: AppColors.textSecondary,
-                  ),
-                  prefixIconConstraints: const BoxConstraints(minWidth: 36),
-                  suffixIcon: _searching
-                      ? IconButton(
-                          key: const Key('tools-search-clear'),
-                          tooltip: t.toolsSearchClear,
-                          icon: Icon(
-                            Icons.close_rounded,
-                            size: 16,
-                            color: AppColors.textSecondary,
-                          ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints.tightFor(
-                            width: 32,
-                            height: 32,
-                          ),
-                          onPressed: _clearSearch,
-                        )
-                      : null,
-                  suffixIconConstraints: const BoxConstraints(minWidth: 36),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: border,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: border,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.primary),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final selectWidth = categorySelectWidth(constraints.maxWidth);
+          return SizedBox(
+            height: kFilterBarHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('tools-search'),
+                    controller: _search,
+                    textInputAction: TextInputAction.search,
+                    style: const TextStyle(fontSize: 13),
+                    onChanged: (value) => setState(() => _query = value),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      filled: true,
+                      fillColor: AppColors.surface,
+                      hintText: t.toolsSearchHint,
+                      hintStyle: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12.5,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        size: 17,
+                        color: AppColors.textSecondary,
+                      ),
+                      prefixIconConstraints: const BoxConstraints(minWidth: 36),
+                      suffixIcon: _searching
+                          ? IconButton(
+                              key: const Key('tools-search-clear'),
+                              tooltip: t.toolsSearchClear,
+                              icon: Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: AppColors.textSecondary,
+                              ),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints.tightFor(
+                                width: 32,
+                                height: 32,
+                              ),
+                              onPressed: _clearSearch,
+                            )
+                          : null,
+                      suffixIconConstraints: const BoxConstraints(minWidth: 36),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: border,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: border,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: AppColors.primary),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: selectWidth,
+                  child: _CategoryDropdown(
+                    categories: _categories,
+                    value: _category,
+                    onChanged: (value) => setState(() => _category = value),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: 8),
-          _CategoryDropdown(
-            categories: _categories,
-            value: _category,
-            onChanged: (value) => setState(() => _category = value),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -329,7 +338,24 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
   }
 }
 
-/// 分类下拉：紧凑样式，宽度固定，与搜索框同高。
+/// 工具分类的图标与颜色，和命令页的领域下拉保持同一套视觉语言。
+IconData _toolCategoryIcon(ToolCategory? category) => switch (category) {
+  ToolCategory.codec => Icons.swap_horiz_rounded,
+  ToolCategory.crypto => Icons.enhanced_encryption_rounded,
+  ToolCategory.hash => Icons.fingerprint_rounded,
+  ToolCategory.value => Icons.calculate_rounded,
+  null => Icons.apps_rounded,
+};
+
+Color _toolCategoryColor(ToolCategory? category) => switch (category) {
+  ToolCategory.codec => AppColors.secondary,
+  ToolCategory.crypto => AppColors.violet,
+  ToolCategory.hash => AppColors.orange,
+  ToolCategory.value => AppColors.tertiary,
+  null => AppColors.textSecondary,
+};
+
+/// 分类下拉：宽度由外层按与命令页相同的规则给，与搜索框同高。
 class _CategoryDropdown extends StatelessWidget {
   const _CategoryDropdown({
     required this.categories,
@@ -341,12 +367,34 @@ class _CategoryDropdown extends StatelessWidget {
   final ToolCategory? value;
   final ValueChanged<ToolCategory?> onChanged;
 
+  Widget _label(ToolCategory? category, String label, {required bool strong}) {
+    return Row(
+      children: [
+        Icon(
+          _toolCategoryIcon(category),
+          size: 14,
+          color: _toolCategoryColor(category),
+        ),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: strong ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       key: const Key('tools-category-box'),
-      height: 40,
-      constraints: const BoxConstraints(maxWidth: 150),
+      height: kFilterBarHeight,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -369,23 +417,22 @@ class _CategoryDropdown extends StatelessWidget {
           dropdownColor: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+          selectedItemBuilder: (context) => <Widget>[
+            _label(null, t.toolsCategoryAll, strong: true),
+            for (final category in categories)
+              _label(category, category.label, strong: true),
+          ],
           items: <DropdownMenuItem<ToolCategory?>>[
             DropdownMenuItem<ToolCategory?>(
+              key: const Key('tools-category-item-all'),
               value: null,
-              child: Text(
-                t.toolsCategoryAll,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5),
-              ),
+              child: _label(null, t.toolsCategoryAll, strong: false),
             ),
             for (final category in categories)
               DropdownMenuItem<ToolCategory?>(
+                key: Key('tools-category-item-${category.name}'),
                 value: category,
-                child: Text(
-                  category.label,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5),
-                ),
+                child: _label(category, category.label, strong: false),
               ),
           ],
           onChanged: onChanged,

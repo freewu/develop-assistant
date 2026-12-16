@@ -7,6 +7,7 @@ import '../../state/app_appearance.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
 import 'handbook_book_page.dart';
+import 'handbook_language_icon.dart';
 import 'handbook_style.dart';
 
 /// 加载完成后的手册列表数据：全部手册 + 数据源。
@@ -242,8 +243,8 @@ class _HandbookCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      child: Icon(
-                        handbookIcon(book.slug),
+                      child: HandbookLanguageIcon(
+                        slug: book.slug,
                         size: 20,
                         color: AppColors.onPrimary,
                       ),

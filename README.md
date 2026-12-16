@@ -114,6 +114,7 @@ lib/
 assets/
   db/commands.db           命令速查数据库（构建期生成，勿手改）
   db/handbook.db           手册数据库（构建期生成，勿手改）
+  handbook/                手册语言品牌图标（Java / PHP / Python / C++）
   tray/tray_icon.png       托盘图标（桌面端）
   logo.jpg                 应用图标源文件
 third_party/sqlite/        SQLite amalgamation 源码（构建期编译，离线可构建）

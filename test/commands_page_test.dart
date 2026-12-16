@@ -9,9 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// 直接加载真实的内置数据库，所以既能验证 UI 结构，也能验证数据能被读出来。
 
-/// 取输入框实际绘制边框的容器高度（InputDecoration.constraints 只约束外框，
+/// 取输入框实际绘制边框的矩形（InputDecoration.constraints 只约束外框，
 /// 内部边框会按内容收缩，必须量这个 CustomPaint 才能发现视觉高度不一致）。
-double _searchBorderHeight(WidgetTester tester, Key key) {
+Rect _searchBorderRect(WidgetTester tester, Key key) {
   final paints = find.descendant(
     of: find.byKey(key),
     matching: find.byWidgetPredicate(
@@ -24,7 +24,7 @@ double _searchBorderHeight(WidgetTester tester, Key key) {
     ),
   );
   expect(paints, findsOneWidget);
-  return tester.getRect(paints).height;
+  return tester.getRect(paints);
 }
 
 void main() {
@@ -61,10 +61,15 @@ void main() {
       find.byKey(const Key('commands-category-box')),
     );
     expect(searchRect.height, 40);
-    expect(_searchBorderHeight(tester, const Key('commands-search')), 40);
+    final borderRect = _searchBorderRect(tester, const Key('commands-search'));
+    expect(borderRect.height, 40);
+    expect(borderRect.top, selectRect.top);
+    expect(borderRect.bottom, selectRect.bottom);
     expect(selectRect.height, searchRect.height);
     expect(selectRect.top, searchRect.top);
     expect(selectRect.bottom, searchRect.bottom);
+    // 宽屏下拉宽度固定 220，与工具页一致。
+    expect(selectRect.width, 220);
 
     // 副标题贴右（与左侧标题、计数分离）。
     final subtitle = find.byKey(const Key('commands-subtitle'));

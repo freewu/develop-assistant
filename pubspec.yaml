@@ -101,6 +101,8 @@ flutter:
     - assets/db/handbook.db
     # 系统托盘图标（桌面三端）。
     - assets/tray/tray_icon.png
+    # 手册语言品牌图标（Java / PHP / Python / C++）。
+    - assets/handbook/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

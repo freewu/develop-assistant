@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+
+import 'handbook_style.dart';
+
+/// 手册语言品牌图标：Java / PHP / Python / C++ 各用对应语言的标志，
+/// 白色剪影通过 [color] 按当前主题和卡片配色着色。
+class HandbookLanguageIcon extends StatelessWidget {
+  const HandbookLanguageIcon({
+    super.key,
+    required this.slug,
+    required this.size,
+    required this.color,
+  });
+
+  final String slug;
+  final double size;
+  final Color color;
+
+  static const Map<String, String> _assets = {
+    'java': 'assets/handbook/java.png',
+    'php': 'assets/handbook/php.png',
+    'python': 'assets/handbook/python.png',
+    'cpp': 'assets/handbook/cpp.png',
+  };
+
+  /// 当前语言对应的品牌图标资源路径；未知语言返回 null（走兜底图标）。
+  String? get assetPath => _assets[slug];
+
+  @override
+  Widget build(BuildContext context) {
+    final path = assetPath;
+    if (path == null) {
+      return Icon(handbookIcon(slug), size: size, color: color);
+    }
+    return Image.asset(
+      path,
+      width: size,
+      height: size,
+      color: color,
+      colorBlendMode: BlendMode.srcIn,
+      filterQuality: FilterQuality.medium,
+    );
+  }
+}

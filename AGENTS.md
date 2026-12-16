@@ -69,6 +69,7 @@ lib/
   ui/handbook/                  手册页（卡片列表 → 单部手册左树右文阅读页，窄屏目录进抽屉）
     handbook_content.dart      正文渲染（段落 / 标题 / 列表 / 表格 / 代码块）
     handbook_syntax.dart       纯 Dart 代码高亮（Java / Python / PHP / C++ / HTML 等）
+    handbook_language_icon.dart 语言品牌图标（assets/handbook/*.png，按主题着色）
   ui/tools/                     内置工具：tools_page（网格 + 搜索）+ tool_catalog（kTools 汇总）
     codec/                      编解码分类（每个工具一个目录：<tool>_page / _lang / defined）
       codec_workbench.dart      输入 / 输出两栏的通用工作台（编码、解码、复制、清空）
@@ -93,12 +94,14 @@ lib/
       kdf_core.dart             PBKDF2 / Scrypt / HKDF 密钥派生（pointycastle）
       kdf_strings.dart          KDF 通用文案（PBKDF2 / Scrypt / HKDF）
       bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/ pbkdf2_calc/ scrypt_calc/ hkdf_calc/  各工具三件套
+  ui/widgets/filter_bar.dart    命令页 / 工具页筛选栏公共尺寸（40 高、分类下拉同宽）
   ui/widgets/tool_scaffold.dart 工具页公共外壳（AppBar + 居中限宽滚动区）
   ui/widgets/tool_controls.dart 工具页表单控件（单行输入 / 下拉 / 胶囊切换）
   ui/widgets/result_row.dart    结果行与卡片容器
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
 assets/db/handbook.db           手册数据库（Java / PHP / Python / C++，抓取生成，勿手改）
+assets/handbook/                手册语言品牌图标（96px PNG，Java / PHP / Python / C++）
 assets/tray/tray_icon.png       桌面端托盘图标
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本

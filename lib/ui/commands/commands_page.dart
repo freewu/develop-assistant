@@ -6,6 +6,7 @@ import '../../services/command_store.dart';
 import '../../state/app_appearance.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/filter_bar.dart';
 import 'cheatsheet_page.dart';
 import 'command_actions.dart';
 import 'command_icon.dart';
@@ -217,23 +218,25 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
         builder: (context, constraints) {
           final field = _searchField();
           if (_searching) return field;
-          // 窄屏时下拉只留图标 + 名称，宽度按可用宽度收窄。
-          final selectWidth = constraints.maxWidth < 420
-              ? (constraints.maxWidth * 0.42).clamp(120.0, 168.0)
-              : 220.0;
-          return Row(
-            children: [
-              Expanded(child: field),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: selectWidth,
-                child: _CategorySelect(
-                  categories: categories,
-                  value: _category,
-                  onChanged: (key) => setState(() => _category = key),
+          // 窄屏时下拉只留图标 + 名称，宽度规则与工具页共用。
+          final selectWidth = categorySelectWidth(constraints.maxWidth);
+          return SizedBox(
+            height: kFilterBarHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: field),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: selectWidth,
+                  child: _CategorySelect(
+                    categories: categories,
+                    value: _category,
+                    onChanged: (key) => setState(() => _category = key),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -244,7 +247,7 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
     // 固定 40 高：InputDecoration.constraints 只约束外框，内部绘制边框的容器
     // 仍会按内容高度收缩（曾出现搜索框视觉高度 38、下拉 40 的错位）。
     return SizedBox(
-      height: 40,
+      height: kFilterBarHeight,
       child: TextField(
         key: const Key('commands-search'),
         controller: _search,
@@ -511,7 +514,7 @@ class _CategorySelect extends StatelessWidget {
     );
     return Container(
       key: const Key('commands-category-box'),
-      height: 40,
+      height: kFilterBarHeight,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: AppColors.surface,

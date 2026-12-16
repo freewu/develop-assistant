@@ -4,12 +4,13 @@ import 'dart:io';
 import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
+import 'package:develop_assistant/ui/tools/tool_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 工具页的端到端冒烟测试：卡片列表 → 搜索 → 打开工具 → 编解码。
-/// 取输入框实际绘制边框的容器高度，确保与下拉外框视觉同高。
-double _searchBorderHeight(WidgetTester tester, Key key) {
+/// 取输入框实际绘制边框的矩形，确保与下拉外框视觉同高。
+Rect _searchBorderRect(WidgetTester tester, Key key) {
   final paints = find.descendant(
     of: find.byKey(key),
     matching: find.byWidgetPredicate(
@@ -22,7 +23,7 @@ double _searchBorderHeight(WidgetTester tester, Key key) {
     ),
   );
   expect(paints, findsOneWidget);
-  return tester.getRect(paints).height;
+  return tester.getRect(paints);
 }
 
 void main() {
@@ -180,10 +181,15 @@ void main() {
       find.byKey(const Key('tools-category-box')),
     );
     expect(searchRect.height, 40);
-    expect(_searchBorderHeight(tester, const Key('tools-search')), 40);
+    final borderRect = _searchBorderRect(tester, const Key('tools-search'));
+    expect(borderRect.height, 40);
+    expect(borderRect.top, selectRect.top);
+    expect(borderRect.bottom, selectRect.bottom);
     expect(selectRect.height, searchRect.height);
     expect(selectRect.top, searchRect.top);
     expect(selectRect.bottom, searchRect.bottom);
+    // 宽屏下拉宽度固定 220，与命令页一致。
+    expect(selectRect.width, 220);
 
     // 应用总数用命令页同款徽标展示在标题旁；离线说明贴右。
     final titleRect = tester.getRect(find.byKey(const Key('tools-title')));
@@ -235,6 +241,82 @@ void main() {
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
       '13 个应用',
+    );
+  });
+
+  testWidgets('分类下拉与命令页同宽，选项与收起态都带图标', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      DevelopAssistantApp(
+        settings: SettingsController(language: AppLanguage.zhHans),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final commandWidth = tester
+        .getSize(find.byKey(const Key('commands-category-box')))
+        .width;
+    expect(commandWidth, 220);
+
+    await tester.tap(find.text('工具'));
+    await tester.pumpAndSettle();
+    final toolsWidth = tester
+        .getSize(find.byKey(const Key('tools-category-box')))
+        .width;
+    expect(toolsWidth, commandWidth);
+
+    // 收起态显示「全部分类」并带图标。
+    final select = find.byKey(const Key('tools-category'));
+    expect(
+      find.descendant(of: select, matching: find.byIcon(Icons.apps_rounded)),
+      findsOneWidget,
+    );
+
+    await tester.tap(select);
+    await tester.pumpAndSettle();
+
+    // 菜单每一项都配了对应图标。
+    final expected = <String, IconData>{
+      'all': Icons.apps_rounded,
+      'codec': Icons.swap_horiz_rounded,
+      'crypto': Icons.enhanced_encryption_rounded,
+      'hash': Icons.fingerprint_rounded,
+      'value': Icons.calculate_rounded,
+    };
+    for (final entry in expected.entries) {
+      final item = find.byKey(Key('tools-category-item-${entry.key}'));
+      expect(item, findsOneWidget);
+      expect(
+        find.descendant(of: item, matching: find.byIcon(entry.value)),
+        findsOneWidget,
+      );
+    }
+
+    // 选中「编解码」后收起态图标同步切换，计数也跟着筛选。
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('tools-category-item-codec')),
+        matching: find.text('编解码'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<DropdownButton<ToolCategory?>>(select).value,
+      ToolCategory.codec,
+    );
+    expect(
+      (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
+      '13 个应用',
+    );
+    expect(
+      find.descendant(
+        of: select,
+        matching: find.byIcon(Icons.swap_horiz_rounded),
+      ),
+      findsOneWidget,
     );
   });
 

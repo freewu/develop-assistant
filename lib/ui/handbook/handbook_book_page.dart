@@ -7,6 +7,7 @@ import '../../state/app_appearance.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
 import 'handbook_content.dart';
+import 'handbook_language_icon.dart';
 import 'handbook_style.dart';
 
 enum _TreeRowKind { section, page }
@@ -158,7 +159,7 @@ class _HandbookBookBodyState extends State<_HandbookBookBody>
       titleSpacing: 0,
       title: Row(
         children: [
-          Icon(handbookIcon(widget.book.slug), size: 18, color: accent),
+          HandbookLanguageIcon(slug: widget.book.slug, size: 18, color: accent),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -492,8 +493,8 @@ class _HitTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        handbookIcon(page.handbookSlug),
+                      HandbookLanguageIcon(
+                        slug: page.handbookSlug,
                         size: 13,
                         color: accent,
                       ),
