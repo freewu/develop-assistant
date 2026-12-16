@@ -47,6 +47,7 @@ import 'generator/htpasswd_generator/defined.dart';
 import 'generator/mock_data/defined.dart';
 import 'generator/password_generator/defined.dart';
 import 'other/config_convert/defined.dart';
+import 'other/jsonl_convert/defined.dart';
 import 'hash/hash_value/defined.dart';
 import 'hash/hmac_hash/defined.dart';
 import 'hash/keccak_hash/defined.dart';
@@ -146,6 +147,7 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   kmacCalcTool,
   // 其他
   configConvertTool,
+  jsonlConvertTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。
