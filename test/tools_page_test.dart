@@ -8,6 +8,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 工具页的端到端冒烟测试：卡片列表 → 搜索 → 打开工具 → 编解码。
+/// 取输入框实际绘制边框的容器高度，确保与下拉外框视觉同高。
+double _searchBorderHeight(WidgetTester tester, Key key) {
+  final paints = find.descendant(
+    of: find.byKey(key),
+    matching: find.byWidgetPredicate(
+      (w) =>
+          w is CustomPaint &&
+          w.foregroundPainter?.runtimeType.toString().contains(
+                'InputBorderPainter',
+              ) ==
+              true,
+    ),
+  );
+  expect(paints, findsOneWidget);
+  return tester.getRect(paints).height;
+}
+
 void main() {
   Future<void> pumpTools(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -163,6 +180,7 @@ void main() {
       find.byKey(const Key('tools-category-box')),
     );
     expect(searchRect.height, 40);
+    expect(_searchBorderHeight(tester, const Key('tools-search')), 40);
     expect(selectRect.height, searchRect.height);
     expect(selectRect.top, searchRect.top);
     expect(selectRect.bottom, searchRect.bottom);

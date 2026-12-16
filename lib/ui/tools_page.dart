@@ -191,58 +191,61 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
-              key: const Key('tools-search'),
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              style: const TextStyle(fontSize: 13),
-              onChanged: (value) => setState(() => _query = value),
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                fillColor: AppColors.surface,
-                hintText: t.toolsSearchHint,
-                hintStyle: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12.5,
-                ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  size: 17,
-                  color: AppColors.textSecondary,
-                ),
-                prefixIconConstraints: const BoxConstraints(minWidth: 36),
-                suffixIcon: _searching
-                    ? IconButton(
-                        key: const Key('tools-search-clear'),
-                        tooltip: t.toolsSearchClear,
-                        icon: Icon(
-                          Icons.close_rounded,
-                          size: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints.tightFor(
-                          width: 32,
-                          height: 32,
-                        ),
-                        onPressed: _clearSearch,
-                      )
-                    : null,
-                suffixIconConstraints: const BoxConstraints(minWidth: 36),
-                constraints: const BoxConstraints.tightFor(height: 40),
-                contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: border,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: border,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.primary),
+            // 固定 40 高，保证搜索框可见边框与右侧下拉外框一致。
+            child: SizedBox(
+              height: 40,
+              child: TextField(
+                key: const Key('tools-search'),
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                style: const TextStyle(fontSize: 13),
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  hintText: t.toolsSearchHint,
+                  hintStyle: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    size: 17,
+                    color: AppColors.textSecondary,
+                  ),
+                  prefixIconConstraints: const BoxConstraints(minWidth: 36),
+                  suffixIcon: _searching
+                      ? IconButton(
+                          key: const Key('tools-search-clear'),
+                          tooltip: t.toolsSearchClear,
+                          icon: Icon(
+                            Icons.close_rounded,
+                            size: 16,
+                            color: AppColors.textSecondary,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 32,
+                            height: 32,
+                          ),
+                          onPressed: _clearSearch,
+                        )
+                      : null,
+                  suffixIconConstraints: const BoxConstraints(minWidth: 36),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: border,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: border,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: AppColors.primary),
+                  ),
                 ),
               ),
             ),

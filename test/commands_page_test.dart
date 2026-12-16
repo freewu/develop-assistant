@@ -8,6 +8,25 @@ import 'package:flutter_test/flutter_test.dart';
 /// 命令页的端到端冒烟测试：列表 → 搜索 → 打开手册 → 页内搜索。
 ///
 /// 直接加载真实的内置数据库，所以既能验证 UI 结构，也能验证数据能被读出来。
+
+/// 取输入框实际绘制边框的容器高度（InputDecoration.constraints 只约束外框，
+/// 内部边框会按内容收缩，必须量这个 CustomPaint 才能发现视觉高度不一致）。
+double _searchBorderHeight(WidgetTester tester, Key key) {
+  final paints = find.descendant(
+    of: find.byKey(key),
+    matching: find.byWidgetPredicate(
+      (w) =>
+          w is CustomPaint &&
+          w.foregroundPainter?.runtimeType.toString().contains(
+                'InputBorderPainter',
+              ) ==
+              true,
+    ),
+  );
+  expect(paints, findsOneWidget);
+  return tester.getRect(paints).height;
+}
+
 void main() {
   testWidgets('命令页：列表、全局搜索、进入手册', (tester) async {
     // 用宽屏尺寸，避免默认 800x600 下底部导航挤压列表。
@@ -42,6 +61,7 @@ void main() {
       find.byKey(const Key('commands-category-box')),
     );
     expect(searchRect.height, 40);
+    expect(_searchBorderHeight(tester, const Key('commands-search')), 40);
     expect(selectRect.height, searchRect.height);
     expect(selectRect.top, searchRect.top);
     expect(selectRect.bottom, searchRect.bottom);
