@@ -246,4 +246,30 @@ void main() {
     expect(copied.last, startsWith('#'));
     expect(find.text('复制到粘贴板成功'), findsOneWidget);
   });
+
+  testWidgets('番茄时钟页：从工具墙打开并切换阶段', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, '番茄', '番茄时钟');
+
+    expect(find.byKey(const Key('pomodoro-stage')), findsOneWidget);
+    expect(fieldText(tester, 'pomodoro-work-minutes'), '25');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('pomodoro-clock'))).data,
+      '25:00',
+    );
+
+    await tester.enterText(find.byKey(const Key('pomodoro-work-minutes')), '1');
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const Key('pomodoro-clock'))).data,
+      '01:00',
+    );
+
+    await tester.tap(find.byKey(const Key('pomodoro-phase-short')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const Key('pomodoro-clock'))).data,
+      '05:00',
+    );
+  });
 }

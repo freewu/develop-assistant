@@ -57,6 +57,7 @@ import 'other/config_convert/defined.dart';
 import 'other/css_colors/defined.dart';
 import 'other/jsonl_convert/defined.dart';
 import 'other/nvr_calc/defined.dart';
+import 'other/pomodoro/defined.dart';
 import 'other/raid_calc/defined.dart';
 import 'other/regex_tester/defined.dart';
 import 'other/websocket_debug/defined.dart';
@@ -172,6 +173,7 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   regexTesterTool,
   wsDebugTool,
   cssColorsTool,
+  pomodoroTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。
