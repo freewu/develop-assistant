@@ -395,6 +395,19 @@ HANDBOOKS = [
         'ref_section': None,
         'ref_prefix': None,
     },
+    {
+        'slug': 'mysql',
+        'name': 'MySQL',
+        'home': 'https://www.w3schools.com/mysql/',
+        'sections': [
+            'MySQL Tutorial',
+            'MySQL SQL',
+            'MySQL Database',
+            'MySQL References',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
 ]
 
 # 非教学页 / 广告页的链接。
@@ -911,12 +924,19 @@ def main() -> None:
         home_html = fetch(config['home'], home_cache, args.refresh)
         sections = parse_sidebar(home_html, config)
         section_plans = []
+        seen_slugs: set[str] = set()
         for sec_title, items in sections:
             page_plans = []
             for href, title in items:
                 page_cache = PAGES / f'{lang}_{href}'
                 url = f'{BASE}/{lang}/{href}'
-                slug = _slug_of(href, lang)
+                base_slug = _slug_of(href, lang)
+                slug = base_slug
+                suffix = 2
+                while slug in seen_slugs:
+                    slug = f'{base_slug}-{suffix}'
+                    suffix += 1
+                seen_slugs.add(slug)
                 all_jobs.append((lang, href, title, page_cache, url))
                 page_plans.append({'href': href, 'title': title, 'slug': slug})
             section_plans.append((sec_title, page_plans))

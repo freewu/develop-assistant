@@ -31,6 +31,10 @@ void main() {
     expect(normalizeHandbookLanguage('postgresql'), 'sql');
     expect(normalizeHandbookLanguage('pgsql'), 'sql');
     expect(normalizeHandbookLanguage('mysql'), 'sql');
+    expect(
+      kindsOf(highlightHandbookCode('SELECT 1 FROM t;', 'mysql'), 'SELECT'),
+      contains(HandbookTokenKind.keyword),
+    );
     expect(normalizeHandbookLanguage('c'), 'c');
     expect(normalizeHandbookLanguage('PY'), 'python');
     expect(normalizeHandbookLanguage(''), 'plain');
