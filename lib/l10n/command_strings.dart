@@ -37,6 +37,7 @@ abstract class CommandStrings {
   String get searchHint;
   String get searchClear;
   String get searchResults;
+  String get sheetResults;
   String get searchEmpty;
   String get searchEmptyHint;
 
@@ -86,6 +87,8 @@ class _ZhHans extends CommandStrings {
   String get searchClear => '清空搜索';
   @override
   String get searchResults => '搜索结果';
+  @override
+  String get sheetResults => '匹配的命令集';
   @override
   String get searchEmpty => '没有匹配的命令';
   @override
@@ -141,6 +144,8 @@ class _ZhHant extends CommandStrings {
   String get searchClear => '清空搜尋';
   @override
   String get searchResults => '搜尋結果';
+  @override
+  String get sheetResults => '符合的命令集';
   @override
   String get searchEmpty => '沒有符合的命令';
   @override
@@ -198,6 +203,8 @@ class _En extends CommandStrings {
   String get searchClear => 'Clear search';
   @override
   String get searchResults => 'Search results';
+  @override
+  String get sheetResults => 'Matching command sets';
   @override
   String get searchEmpty => 'No matching command';
   @override
@@ -257,6 +264,8 @@ class _Ja extends CommandStrings {
   @override
   String get searchResults => '検索結果';
   @override
+  String get sheetResults => '一致するコマンド集';
+  @override
   String get searchEmpty => '一致するコマンドがありません';
   @override
   String get searchEmptyHint => 'restart、backup、kubectl など別のキーワードを試してください。';
@@ -314,6 +323,8 @@ class _Es extends CommandStrings {
   String get searchClear => 'Limpiar búsqueda';
   @override
   String get searchResults => 'Resultados';
+  @override
+  String get sheetResults => 'Conjuntos de comandos';
   @override
   String get searchEmpty => 'Ningún comando coincide';
   @override

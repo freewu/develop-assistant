@@ -124,12 +124,17 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
     final categories = store.categories();
     final sheets = store.cheatSheets(categoryKey: _category);
     final hits = _searching ? store.search(_query) : const <CommandEntry>[];
+    final sheetHits = _searching
+        ? store.searchSheets(_query)
+        : const <CheatSheet>[];
 
     return Column(
       children: [
         _header(store),
         _filterRow(categories),
-        Expanded(child: _searching ? _results(hits, store) : _grid(sheets)),
+        Expanded(
+          child: _searching ? _results(hits, sheetHits, store) : _grid(sheets),
+        ),
       ],
     );
   }
@@ -307,52 +312,98 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
     );
   }
 
-  /// 全局搜索的结果：每条命令都带出处（手册 · 分组）。
-  Widget _results(List<CommandEntry> hits, CommandStore store) {
-    if (hits.isEmpty) return _emptyState();
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      itemCount: hits.length + 1,
-      separatorBuilder: (_, index) =>
-          index == 0 ? const SizedBox.shrink() : const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.search_rounded,
-                  size: 15,
-                  color: AppColors.textSecondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  ct.searchResults,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${hits.length}',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
+  /// 全局搜索的结果：上方是按名称命中的命令集，下方是原有命令结果。
+  ///
+  /// 命令集为空时整个分区不展示；两边都没有命中时才显示空态。
+  Widget _results(
+    List<CommandEntry> hits,
+    List<CheatSheet> sheetHits,
+    CommandStore store,
+  ) {
+    if (hits.isEmpty && sheetHits.isEmpty) return _emptyState();
+    return CustomScrollView(
+      slivers: [
+        if (sheetHits.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: _resultsHeader(
+              key: const Key('commands-sheet-results'),
+              icon: Icons.menu_book_rounded,
+              label: ct.sheetResults,
+              count: sheetHits.length,
             ),
-          );
-        }
-        final hit = hits[index - 1];
-        return _HitCard(
-          hit: hit,
-          onOpen: () => _openHit(hit, store),
-          onCopy: () => copyCommand(context, hit.command),
-        );
-      },
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 168,
+                mainAxisExtent: 118,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final sheet = sheetHits[index];
+                return _SheetCard(sheet: sheet, onTap: () => _open(sheet));
+              }, childCount: sheetHits.length),
+            ),
+          ),
+        ],
+        if (hits.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: _resultsHeader(
+              key: const Key('commands-hit-results'),
+              icon: Icons.search_rounded,
+              label: ct.searchResults,
+              count: hits.length,
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final hit = hits[index];
+                return Padding(
+                  padding: EdgeInsets.only(
+                    bottom: index == hits.length - 1 ? 0 : 8,
+                  ),
+                  child: _HitCard(
+                    hit: hit,
+                    onOpen: () => _openHit(hit, store),
+                    onCopy: () => copyCommand(context, hit.command),
+                  ),
+                );
+              }, childCount: hits.length),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _resultsHeader({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required int count,
+  }) {
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
+      child: Row(
+        children: [
+          Icon(icon, size: 15, color: AppColors.textSecondary),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$count',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 

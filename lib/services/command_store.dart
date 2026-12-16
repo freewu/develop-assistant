@@ -116,6 +116,27 @@ class CommandStore {
     return [for (final row in rows) _sheetOf(row)];
   }
 
+  /// 按名称搜索命令集（速查手册）：匹配关键词的手册排在名称以关键词开头的后面。
+  ///
+  /// 结果与 [cheatSheets] 使用同一套字段，页面可以直接复用卡片展示。
+  List<CheatSheet> searchSheets(String query, {int limit = 24}) {
+    final keyword = query.trim();
+    if (keyword.isEmpty) return const <CheatSheet>[];
+    final rows = _db.select(
+      '''
+      SELECT s.id, s.slug, s.url, s.name, s.tagline, s.summary, s.icon,
+             s.command_count, s.group_count, c.key AS category_key, c.name AS category_name
+      FROM cheatsheet s
+      JOIN category c ON c.id = s.category_id
+      WHERE s.name LIKE ? ESCAPE '\\'
+      ORDER BY (s.name LIKE ? ESCAPE '\\') DESC, s.position
+      LIMIT ?
+      ''',
+      <Object?>[_like(keyword), _prefix(keyword), limit],
+    );
+    return [for (final row in rows) _sheetOf(row)];
+  }
+
   /// 按 slug 查一部手册（深链用）。
   CheatSheet? cheatSheetBySlug(String slug) =>
       _sheetWhere('s.slug = ?', [slug]);

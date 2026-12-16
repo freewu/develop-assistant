@@ -65,6 +65,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('搜索结果'), findsOneWidget);
     expect(find.textContaining('git fetch'), findsWidgets);
+    // 没有按名称命中的命令集时，上方的命令集分区整体不展示。
+    expect(find.byKey(const Key('commands-sheet-results')), findsNothing);
 
     // 清空搜索后回到列表，进入 git 手册详情页。
     await tester.tap(find.byKey(const Key('commands-search-clear')));
@@ -89,6 +91,41 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('reset --hard'), findsWidgets);
+  });
+
+  testWidgets('命令页：搜索按名称命中的命令集展示在顶部，下方保留命令结果', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const DevelopAssistantApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('commands-search')), 'git');
+    await tester.pumpAndSettle();
+
+    // 上方：按名称命中的命令集卡片。
+    expect(find.byKey(const Key('commands-sheet-results')), findsOneWidget);
+    expect(find.text('匹配的命令集'), findsOneWidget);
+    expect(
+      find.byKey(const Key('cheatsheet-git-ops-commands')),
+      findsOneWidget,
+    );
+    // 下方：原有的命令搜索结果，位置在命令集分区之后。
+    expect(find.byKey(const Key('commands-hit-results')), findsOneWidget);
+    expect(find.text('搜索结果'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('commands-sheet-results'))).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('commands-hit-results'))).dy,
+      ),
+    );
+
+    // 点上方命令集卡片直接进入该手册详情。
+    await tester.tap(find.byKey(const Key('cheatsheet-git-ops-commands')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cheatsheet-search')), findsOneWidget);
+    expect(find.text('仓库与远程'), findsOneWidget);
   });
 
   testWidgets('命令页：ADB 速查（补充抓取）能搜到并打开', (tester) async {

@@ -115,6 +115,16 @@ void main() {
     );
   });
 
+  test('按名称搜索命令集', () {
+    final sheets = store.searchSheets('git');
+    expect(sheets, isNotEmpty);
+    expect(sheets.any((sheet) => sheet.slug == 'git-ops-commands'), isTrue);
+    expect(sheets.every((sheet) => sheet.name.contains('Git')), isTrue);
+    expect(store.searchSheets('zzz-no-such-command'), isEmpty);
+    // 通配符同样按字面量处理。
+    expect(store.searchSheets('%'), isEmpty);
+  });
+
   test('全局搜索跨手册并带上出处', () {
     final hits = store.search('docker ps');
     expect(hits, isNotEmpty);
