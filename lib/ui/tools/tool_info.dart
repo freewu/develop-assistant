@@ -19,7 +19,10 @@ enum ToolCategory {
   hash,
 
   /// 值计算（校验和、编码补码、PPI、KDF……）。
-  value;
+  value,
+
+  /// 格式化（JSON、JS、SQL、XML、HTML、SVG……）。
+  formatter;
 
   /// 当前语言下的分类名。
   String get label => switch (this) {
@@ -27,6 +30,7 @@ enum ToolCategory {
     ToolCategory.crypto => t.toolsCategoryCrypto,
     ToolCategory.hash => t.toolsCategoryHash,
     ToolCategory.value => t.toolsCategoryValue,
+    ToolCategory.formatter => t.toolsCategoryFormatter,
   };
 }
 

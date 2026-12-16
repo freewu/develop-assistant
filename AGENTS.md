@@ -94,6 +94,14 @@ lib/
       kdf_core.dart             PBKDF2 / Scrypt / HKDF 密钥派生（pointycastle）
       kdf_strings.dart          KDF 通用文案（PBKDF2 / Scrypt / HKDF）
       bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/ pbkdf2_calc/ scrypt_calc/ hkdf_calc/  各工具三件套
+    formatter/                  格式化分类（纯 Dart 逻辑 + 通用工作台）
+      formatter_workbench.dart  统一输入 / 选项 / 操作按钮 / 输出工作台
+      formatter_strings.dart    格式化通用文案（5 种语言）
+      json_format.dart json5_codec.dart
+      js_tokenize.dart js_format.dart js_obfuscate.dart
+      xml_format.dart html_format.dart svg_format.dart sql_format.dart
+      json_formatter/ json5_formatter/ js_formatter/ sql_formatter/
+      xml_formatter/ html_formatter/ svg_formatter/  各工具三件套
   ui/widgets/filter_bar.dart    命令页 / 工具页筛选栏公共尺寸（40 高、分类下拉同宽）
   ui/widgets/tool_scaffold.dart 工具页公共外壳（AppBar + 居中限宽滚动区）
   ui/widgets/tool_controls.dart 工具页表单控件（单行输入 / 下拉 / 胶囊切换）

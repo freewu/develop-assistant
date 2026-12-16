@@ -344,6 +344,7 @@ IconData _toolCategoryIcon(ToolCategory? category) => switch (category) {
   ToolCategory.crypto => Icons.enhanced_encryption_rounded,
   ToolCategory.hash => Icons.fingerprint_rounded,
   ToolCategory.value => Icons.calculate_rounded,
+  ToolCategory.formatter => Icons.auto_fix_high_rounded,
   null => Icons.apps_rounded,
 };
 
@@ -352,6 +353,7 @@ Color _toolCategoryColor(ToolCategory? category) => switch (category) {
   ToolCategory.crypto => AppColors.violet,
   ToolCategory.hash => AppColors.orange,
   ToolCategory.value => AppColors.tertiary,
+  ToolCategory.formatter => AppColors.primary,
   null => AppColors.textSecondary,
 };
 

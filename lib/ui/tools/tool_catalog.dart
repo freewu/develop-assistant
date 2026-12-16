@@ -34,6 +34,13 @@ import 'crypto/cisco_type7/defined.dart';
 import 'crypto/hill/defined.dart';
 import 'crypto/rail_fence/defined.dart';
 import 'crypto/vigenere/defined.dart';
+import 'formatter/json_formatter/defined.dart';
+import 'formatter/json5_formatter/defined.dart';
+import 'formatter/js_formatter/defined.dart';
+import 'formatter/sql_formatter/defined.dart';
+import 'formatter/xml_formatter/defined.dart';
+import 'formatter/html_formatter/defined.dart';
+import 'formatter/svg_formatter/defined.dart';
 import 'hash/hash_value/defined.dart';
 import 'hash/hmac_hash/defined.dart';
 import 'hash/keccak_hash/defined.dart';
@@ -100,6 +107,14 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   sm2Tool,
   zucTool,
   sm9Tool,
+  // 格式化
+  jsonFormatterTool,
+  json5FormatterTool,
+  jsFormatterTool,
+  sqlFormatterTool,
+  xmlFormatterTool,
+  htmlFormatterTool,
+  svgFormatterTool,
   // 哈希
   hashValueTool,
   sha3HashTool,
