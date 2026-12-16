@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
-/// 手册标识色：Java 橙、PHP 紫、Python 青、C++ 黄绿、C 绿、C# 紫、Go 青、Rust 橙、React 青、Node.js 绿、Vue 绿、Angular 红。
+/// 手册标识色：Java 橙、PHP 紫、Python 青、C++ 黄绿、C 绿、C# 紫、Go 青、Rust 橙、React 青、Node.js 绿、Vue 绿、Angular 红，
+/// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿。
 Color handbookAccent(String slug) => switch (slug) {
   'java' => AppColors.orange,
   'php' => AppColors.violet,
@@ -16,6 +17,12 @@ Color handbookAccent(String slug) => switch (slug) {
   'nodejs' => AppColors.primary,
   'vue' => AppColors.primary,
   'angular' => AppColors.error,
+  'html' => AppColors.orange,
+  'css' => AppColors.secondary,
+  'js' => AppColors.warning,
+  'typescript' => AppColors.error,
+  'kotlin' => AppColors.violet,
+  'bash' => AppColors.primary,
   _ => AppColors.primary,
 };
 
@@ -33,6 +40,12 @@ IconData handbookIcon(String slug) => switch (slug) {
   'nodejs' => Icons.dns_rounded,
   'vue' => Icons.layers_rounded,
   'angular' => Icons.shield_rounded,
+  'html' => Icons.web_rounded,
+  'css' => Icons.palette_rounded,
+  'js' => Icons.javascript_rounded,
+  'typescript' => Icons.code_rounded,
+  'kotlin' => Icons.memory_rounded,
+  'bash' => Icons.terminal_rounded,
   _ => Icons.menu_book_rounded,
 };
 

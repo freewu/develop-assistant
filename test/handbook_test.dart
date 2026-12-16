@@ -36,7 +36,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('12 部手册 · 1379 篇文章'), findsOneWidget);
+    expect(find.text('18 部手册 · 2165 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -49,6 +49,12 @@ void main() {
     expect(find.byKey(const Key('handbook-card-nodejs')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-vue')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-angular')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-html')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-css')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-js')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-typescript')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-kotlin')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-bash')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -68,6 +74,12 @@ void main() {
       'nodejs': 'assets/handbook/nodejs.png',
       'vue': 'assets/handbook/vue.png',
       'angular': 'assets/handbook/angular.png',
+      'html': 'assets/handbook/html.png',
+      'css': 'assets/handbook/css.png',
+      'js': 'assets/handbook/js.png',
+      'typescript': 'assets/handbook/typescript.png',
+      'kotlin': 'assets/handbook/kotlin.png',
+      'bash': 'assets/handbook/bash.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -361,4 +373,130 @@ void main() {
       expect(find.byKey(Key('handbook-card-${item.slug}')), findsOneWidget);
     }
   });
+
+  testWidgets(
+    '手册页：HTML / CSS / JavaScript / TypeScript / Kotlin / Bash 可打开并高亮代码',
+    (tester) async {
+      await pumpHandbook(tester);
+
+      const additions = [
+        (
+          slug: 'html',
+          sectionId: 95,
+          first: 'html-default',
+          firstTitle: 'HTML Tutorial',
+          breadcrumb: 'HTML · HTML Tutorial',
+          codePage: 'html-attributes',
+          codeTitle: 'HTML Attributes',
+        ),
+        (
+          slug: 'css',
+          sectionId: 103,
+          first: 'css-default',
+          firstTitle: 'CSS Tutorial',
+          breadcrumb: 'CSS · CSS Tutorial',
+          codePage: 'css-default',
+          codeTitle: 'CSS Tutorial',
+        ),
+        (
+          slug: 'js',
+          sectionId: 109,
+          first: 'js-default',
+          firstTitle: 'JavaScript Tutorial',
+          breadcrumb: 'JavaScript · JS Tutorial',
+          codePage: 'js-syntax',
+          codeTitle: 'JavaScript Syntax',
+        ),
+        (
+          slug: 'typescript',
+          sectionId: 114,
+          first: 'typescript-index',
+          firstTitle: 'TypeScript Tutorial',
+          breadcrumb: 'TypeScript · TypeScript tutorial',
+          codePage: 'typescript-intro',
+          codeTitle: 'TypeScript Introduction',
+        ),
+        (
+          slug: 'kotlin',
+          sectionId: 116,
+          first: 'kotlin-index',
+          firstTitle: 'Kotlin Tutorial',
+          breadcrumb: 'Kotlin · Kotlin Tutorial',
+          codePage: 'kotlin-index',
+          codeTitle: 'Kotlin Tutorial',
+        ),
+        (
+          slug: 'bash',
+          sectionId: 122,
+          first: 'bash-index',
+          firstTitle: 'Bash Tutorial',
+          breadcrumb: 'Bash · Bash Tutorial',
+          codePage: 'bash-syntax',
+          codeTitle: 'Basic Bash Syntax',
+        ),
+      ];
+
+      for (final item in additions) {
+        final card = find.byKey(Key('handbook-card-${item.slug}'));
+        await tester.ensureVisible(card);
+        await tester.tap(card);
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+        expect(
+          find.byKey(Key('handbook-section-${item.sectionId}')),
+          findsOneWidget,
+        );
+        expect(find.byKey(Key('handbook-page-${item.first}')), findsOneWidget);
+        expect(
+          tester
+              .widget<Text>(find.byKey(const Key('handbook-article-title')))
+              .data,
+          item.firstTitle,
+        );
+        expect(
+          tester
+              .widget<Text>(find.byKey(const Key('handbook-breadcrumb')))
+              .data,
+          item.breadcrumb,
+        );
+
+        if (item.codePage != item.first) {
+          await tester.enterText(
+            find.byKey(const Key('handbook-search')),
+            item.codeTitle,
+          );
+          await tester.pumpAndSettle();
+          final hit = find.byKey(Key('handbook-hit-${item.codePage}'));
+          await tester.ensureVisible(hit);
+          await tester.tap(hit);
+          await tester.pumpAndSettle();
+          expect(
+            tester
+                .widget<Text>(find.byKey(const Key('handbook-article-title')))
+                .data,
+            item.codeTitle,
+          );
+        }
+
+        final codeBlocks = tester.widgetList<SelectableText>(codeBlockFinder());
+        expect(codeBlocks, isNotEmpty);
+        var highlighted = false;
+        for (final code in codeBlocks) {
+          final spans = code.textSpan!.children!.cast<TextSpan>();
+          final colors = {for (final span in spans) span.style?.color}
+            ..remove(null);
+          if (spans.length > 1 && colors.length > 1) {
+            highlighted = true;
+            break;
+          }
+        }
+        expect(highlighted, isTrue, reason: item.slug);
+
+        await tester.tap(find.byKey(const Key('handbook-back')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(Key('handbook-card-${item.slug}')), findsOneWidget);
+      }
+    },
+  );
 }

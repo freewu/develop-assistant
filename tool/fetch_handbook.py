@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular 教程与参考页，
-生成离线手册数据库。
+"""抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
+HTML / CSS / JavaScript / TypeScript / Kotlin / Bash 教程与参考页，生成离线手册数据库。
 
 用法::
 
@@ -259,6 +259,97 @@ HANDBOOKS = [
         'sections': [
             'Angular Tutorial',
             'Advanced Angular',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'html',
+        'name': 'HTML',
+        'home': 'https://www.w3schools.com/html/',
+        'sections': [
+            'HTML Tutorial',
+            'HTML Forms',
+            'HTML Graphics',
+            'HTML Media',
+            'Web Accessibility',
+            'Web APIs',
+            'HTML Advanced',
+            'HTML Examples',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'css',
+        'name': 'CSS',
+        'home': 'https://www.w3schools.com/css/',
+        'sections': [
+            'CSS Tutorial',
+            'CSS Advanced',
+            'CSS Flexbox',
+            'CSS Grid',
+            'CSS Responsive',
+            'CSS Examples',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'js',
+        'name': 'JavaScript',
+        'home': 'https://www.w3schools.com/js/',
+        'sections': [
+            'JS Tutorial',
+            'JS Web API',
+            'JS Advanced',
+            'Old Technologies',
+            'JS Examples',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'typescript',
+        'name': 'TypeScript',
+        'home': 'https://www.w3schools.com/typescript/',
+        'sections': [
+            'TypeScript tutorial',
+            'TypeScript Advanced',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'kotlin',
+        'name': 'Kotlin',
+        'home': 'https://www.w3schools.com/kotlin/',
+        'sections': [
+            'Kotlin Tutorial',
+            'Kotlin Collections',
+            'Kotlin Classes',
+            'Kotlin Errors',
+            'Kotlin Problem Solving',
+            'Kotlin Examples',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'bash',
+        'name': 'Bash',
+        'home': 'https://www.w3schools.com/bash/',
+        'sections': [
+            'Bash Tutorial',
+            'Basic Commands',
+            'Pipes and Redirection',
+            'Text Processing',
+            'System Monitoring',
+            'Networking',
+            'File Compression',
+            'File Permissions',
+            'Scripting',
+            'Bash Reference',
         ],
         'ref_section': None,
         'ref_prefix': None,

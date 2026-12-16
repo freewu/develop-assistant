@@ -39,6 +39,12 @@ abstract class HandbookStrings {
   String get taglineNodejs;
   String get taglineVue;
   String get taglineAngular;
+  String get taglineHtml;
+  String get taglineCss;
+  String get taglineJs;
+  String get taglineTypescript;
+  String get taglineKotlin;
+  String get taglineBash;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -52,6 +58,12 @@ abstract class HandbookStrings {
     'nodejs' => taglineNodejs,
     'vue' => taglineVue,
     'angular' => taglineAngular,
+    'html' => taglineHtml,
+    'css' => taglineCss,
+    'js' => taglineJs,
+    'typescript' => taglineTypescript,
+    'kotlin' => taglineKotlin,
+    'bash' => taglineBash,
     _ => taglineJava,
   };
 
@@ -117,6 +129,18 @@ class _ZhHans extends HandbookStrings {
   String get taglineVue => 'Vue 指令、组件、表单、路由与 Composition API';
   @override
   String get taglineAngular => 'Angular 模板、组件、依赖注入、路由与 Signals';
+  @override
+  String get taglineHtml => 'HTML 基础标签、表单、图形、媒体与 Web API 入门';
+  @override
+  String get taglineCss => 'CSS 选择器、盒模型、Flexbox、Grid 与响应式布局';
+  @override
+  String get taglineJs => 'JavaScript 语法、DOM、事件、异步、Web API 与高级特性';
+  @override
+  String get taglineTypescript => 'TypeScript 类型系统、接口、泛型、配置与高级用法';
+  @override
+  String get taglineKotlin => 'Kotlin 语法、集合、类与对象、异常与实战示例';
+  @override
+  String get taglineBash => 'Bash 脚本、基本命令、管道重定向、文本处理与系统管理';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -184,6 +208,18 @@ class _ZhHant extends HandbookStrings {
   String get taglineVue => 'Vue 指令、元件、表單、路由與 Composition API';
   @override
   String get taglineAngular => 'Angular 範本、元件、依賴注入、路由與 Signals';
+  @override
+  String get taglineHtml => 'HTML 基礎標籤、表單、圖形、媒體與 Web API 入門';
+  @override
+  String get taglineCss => 'CSS 選擇器、盒模型、Flexbox、Grid 與響應式版面';
+  @override
+  String get taglineJs => 'JavaScript 語法、DOM、事件、非同步、Web API 與進階特性';
+  @override
+  String get taglineTypescript => 'TypeScript 型別系統、介面、泛型、設定與進階用法';
+  @override
+  String get taglineKotlin => 'Kotlin 語法、集合、類別與物件、例外與實戰範例';
+  @override
+  String get taglineBash => 'Bash 腳本、基本指令、管線重新導向、文字處理與系統管理';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -264,6 +300,24 @@ class _En extends HandbookStrings {
   String get taglineAngular =>
       'Angular templates, components, dependency injection, routing and signals';
   @override
+  String get taglineHtml =>
+      'HTML elements, forms, graphics, media and Web APIs';
+  @override
+  String get taglineCss =>
+      'CSS selectors, box model, Flexbox, Grid and responsive design';
+  @override
+  String get taglineJs =>
+      'JavaScript syntax, DOM, events, async, Web APIs and advanced topics';
+  @override
+  String get taglineTypescript =>
+      'TypeScript types, interfaces, generics, config and advanced usage';
+  @override
+  String get taglineKotlin =>
+      'Kotlin syntax, collections, classes, exceptions and examples';
+  @override
+  String get taglineBash =>
+      'Bash scripting, commands, pipes, redirection, text processing and system tools';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -333,6 +387,18 @@ class _Ja extends HandbookStrings {
   String get taglineVue => 'Vue のディレクティブ、コンポーネント、フォーム、ルーティング、Composition API';
   @override
   String get taglineAngular => 'Angular のテンプレート、コンポーネント、DI、ルーティング、Signals';
+  @override
+  String get taglineHtml => 'HTML の基本タグ、フォーム、グラフィック、メディア、Web API';
+  @override
+  String get taglineCss => 'CSS セレクタ、ボックスモデル、Flexbox、Grid、レスポンシブ設計';
+  @override
+  String get taglineJs => 'JavaScript の構文、DOM、イベント、非同期、Web API、応用';
+  @override
+  String get taglineTypescript => 'TypeScript の型システム、インターフェース、ジェネリクス、設定';
+  @override
+  String get taglineKotlin => 'Kotlin の構文、コレクション、クラス、例外、実践例';
+  @override
+  String get taglineBash => 'Bash のスクリプト、基本コマンド、パイプ、リダイレクト、テキスト処理';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -413,6 +479,24 @@ class _Es extends HandbookStrings {
   @override
   String get taglineAngular =>
       'Plantillas, componentes, inyección de dependencias, rutas y signals de Angular';
+  @override
+  String get taglineHtml =>
+      'Elementos HTML, formularios, gráficos, multimedia y Web APIs';
+  @override
+  String get taglineCss =>
+      'Selectores CSS, modelo de caja, Flexbox, Grid y diseño responsive';
+  @override
+  String get taglineJs =>
+      'Sintaxis de JavaScript, DOM, eventos, async, Web APIs y temas avanzados';
+  @override
+  String get taglineTypescript =>
+      'Tipos de TypeScript, interfaces, genéricos, configuración y uso avanzado';
+  @override
+  String get taglineKotlin =>
+      'Sintaxis de Kotlin, colecciones, clases, excepciones y ejemplos';
+  @override
+  String get taglineBash =>
+      'Scripts de Bash, comandos, tuberías, redirección, texto y sistema';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

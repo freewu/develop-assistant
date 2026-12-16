@@ -20,7 +20,11 @@ void main() {
     expect(normalizeHandbookLanguage('react'), 'javascript');
     expect(normalizeHandbookLanguage('nodejs'), 'javascript');
     expect(normalizeHandbookLanguage('ts'), 'javascript');
+    expect(normalizeHandbookLanguage('typescript'), 'javascript');
     expect(normalizeHandbookLanguage('vue'), 'html');
+    expect(normalizeHandbookLanguage('shell'), 'bash');
+    expect(normalizeHandbookLanguage('sh'), 'bash');
+    expect(normalizeHandbookLanguage('kt'), 'kotlin');
     expect(normalizeHandbookLanguage('c'), 'c');
     expect(normalizeHandbookLanguage('PY'), 'python');
     expect(normalizeHandbookLanguage(''), 'plain');
@@ -237,6 +241,47 @@ ECHO $name;
     expect(kindsOf(tokens, 'class'), contains(HandbookTokenKind.type));
     expect(kindsOf(tokens, '"box"'), contains(HandbookTokenKind.string));
     expect(kindsOf(tokens, '</div>'), contains(HandbookTokenKind.keyword));
+  });
+
+  test('CSS：属性与值高亮', () {
+    const code = 'p {\n  color: red;\n  font-size: 20px;\n}';
+    final tokens = highlightHandbookCode(code, 'css');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'color'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'red'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, '20'), contains(HandbookTokenKind.number));
+  });
+
+  test('Kotlin：关键字、内建类型与字符串', () {
+    const code =
+        'fun main() {\n'
+        '  val name: String = "Kotlin"\n'
+        '  if (name.isNotEmpty()) println(name)\n'
+        '}';
+    final tokens = highlightHandbookCode(code, 'kotlin');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'fun'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'val'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'if'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'String'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"Kotlin"'), contains(HandbookTokenKind.string));
+  });
+
+  test('Bash：井号注释、命令关键字与变量', () {
+    const code =
+        '# greet\n'
+        'echo "hi"\n'
+        'name=\$USER\n'
+        'if [ -f file ]; then\n'
+        '  cat file\n'
+        'fi';
+    final tokens = highlightHandbookCode(code, 'shell');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, '# greet'), contains(HandbookTokenKind.comment));
+    expect(kindsOf(tokens, 'echo'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'if'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, r'$USER'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
   });
 
   test('空文本与未知语言不报错', () {
