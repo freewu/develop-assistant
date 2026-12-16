@@ -91,6 +91,12 @@ void main() {
     );
   });
 
+  test('部分手册在界面上使用简短名称', () {
+    expect(store.cheatSheetBySlug('systemctl-commands')!.name, 'systemctl');
+    expect(store.cheatSheetBySlug('adb-commands')!.name, 'adb');
+    expect(store.cheatSheetBySlug('wireshark-filters')!.name, 'Wireshark');
+  });
+
   test('自定义整理的 awk 速查已并入「文本处理与查找」', () {
     final sheet = store.cheatSheetBySlug('awk-commands');
     expect(sheet, isNotNull);

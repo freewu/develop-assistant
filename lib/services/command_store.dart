@@ -26,7 +26,7 @@ class CommandStore {
   static const String assetPath = 'assets/db/commands.db';
 
   /// 缓存文件名带上版本：资产管理里的数据换了版本号，旧缓存自动失效。
-  static const String _cacheName = 'commands-v1.db';
+  static const String _cacheName = 'commands-v2.db';
 
   /// 打开（或复用）全局唯一的数据源。
   static Future<CommandStore> instance() {
