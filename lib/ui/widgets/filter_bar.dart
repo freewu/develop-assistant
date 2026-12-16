@@ -54,6 +54,11 @@ class FilterSearchField extends StatelessWidget {
         key: fieldKey,
         controller: controller,
         textInputAction: TextInputAction.search,
+        // 让边框容器强制撑满 40 高；桌面端默认的紧凑密度会让内部边框
+        // 按内容收缩，导致下边框比右侧下拉高出一截。
+        expands: true,
+        maxLines: null,
+        minLines: null,
         style: const TextStyle(fontSize: 13),
         onChanged: onChanged,
         decoration: InputDecoration(

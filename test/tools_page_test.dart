@@ -5,6 +5,7 @@ import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
 import 'package:develop_assistant/ui/tools/tool_info.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -347,6 +348,33 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('桌面端紧凑密度下搜索框与分类下拉下边框对齐', (tester) async {
+    // Windows / macOS / Linux 的默认紧凑密度下，InputDecorator 曾按内容
+    // 收缩边框容器，导致可见边框只有 32 高、下边框比分类下拉高一截。
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      await pumpTools(tester);
+
+      void expectAligned(String prefix) {
+        final selectRect = tester.getRect(
+          find.byKey(Key('$prefix-category-box')),
+        );
+        final borderRect = _searchBorderRect(tester, Key('$prefix-search'));
+        expect(borderRect.height, 40);
+        expect(borderRect.top, selectRect.top);
+        expect(borderRect.bottom, selectRect.bottom);
+      }
+
+      expectAligned('tools');
+
+      await tester.tap(find.text('命令'));
+      await tester.pumpAndSettle();
+      expectAligned('commands');
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('BCC 校验页支持 HEX / 文本与期望值比对', (tester) async {
