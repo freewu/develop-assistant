@@ -9,7 +9,7 @@ import '../../theme/app_theme.dart';
 import 'handbook_book_page.dart';
 import 'handbook_style.dart';
 
-/// 加载完成后的手册列表数据：三部手册 + 数据源。
+/// 加载完成后的手册列表数据：全部手册 + 数据源。
 class _HandbookListData {
   const _HandbookListData({required this.store, required this.books});
 
@@ -17,8 +17,8 @@ class _HandbookListData {
   final List<Handbook> books;
 }
 
-/// 「手册」一级页面：用与「命令」页一致的卡片网格展示 Java / PHP / Python
-/// 三部手册；点击卡片进入该手册的左右双栏阅读页（目录树 + 正文）。
+/// 「手册」一级页面：用与「命令」页一致的卡片网格展示 Java / PHP / Python / C++
+/// 手册；点击卡片进入该手册的左右双栏阅读页（目录树 + 正文）。
 class HandbookPage extends StatelessWidget {
   const HandbookPage({super.key});
 

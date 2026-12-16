@@ -23,14 +23,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Finder codeBlockFinder() => find.byWidgetPredicate(
+    (w) =>
+        w is SelectableText &&
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('handbook-code-'),
+  );
+
   testWidgets('手册页：列表卡片进入 PHP 阅读页，目录与搜索可切换文章', (tester) async {
     await pumpHandbook(tester);
 
-    // 一级页是 Java / PHP / Python 三张卡片，而不是直接展开目录树。
+    // 一级页是 Java / PHP / Python / C++ 四张卡片，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-cpp')), findsOneWidget);
     expect(find.byKey(const Key('handbook-tree-pane')), findsNothing);
     expect(find.byKey(const Key('handbook-content-pane')), findsNothing);
 
@@ -57,6 +65,13 @@ void main() {
     await tester.tap(find.byKey(const Key('handbook-page-php-syntax')));
     await tester.pumpAndSettle();
     expect(articleTitle(), 'PHP Syntax');
+
+    // 代码块做了语法高亮：同一个块里出现多种颜色的 span。
+    final code = tester.widget<SelectableText>(codeBlockFinder().first);
+    final spans = code.textSpan!.children!.cast<TextSpan>();
+    expect(spans.length, greaterThan(1));
+    final colors = {for (final span in spans) span.style?.color}..remove(null);
+    expect(colors.length, greaterThan(1));
 
     // 手册内搜索：不会命中 PHP 之外的内容。
     await tester.enterText(
@@ -113,5 +128,27 @@ void main() {
     expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
     expect(find.byKey(const Key('handbook-section-18')), findsOneWidget);
     expect(find.byKey(const Key('handbook-search')), findsOneWidget);
+  });
+
+  testWidgets('手册页：C++ 手册可打开，目录与代码高亮正常', (tester) async {
+    await pumpHandbook(tester);
+
+    await tester.tap(find.byKey(const Key('handbook-card-cpp')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-32')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-page-cpp-default')), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'C++ Tutorial',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'C++ · C++ Tutorial',
+    );
+    final code = tester.widget<SelectableText>(codeBlockFinder().first);
+    final spans = code.textSpan!.children!.cast<TextSpan>();
+    expect(spans.length, greaterThan(1));
   });
 }

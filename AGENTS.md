@@ -67,6 +67,8 @@ lib/
   theme/app_theme.dart          深/浅两套 AppPalette，品牌色 kBrandGreen = #0C8918
   ui/commands/                  命令页、手册详情、图标映射、复制动作
   ui/handbook/                  手册页（卡片列表 → 单部手册左树右文阅读页，窄屏目录进抽屉）
+    handbook_content.dart      正文渲染（段落 / 标题 / 列表 / 表格 / 代码块）
+    handbook_syntax.dart       纯 Dart 代码高亮（Java / Python / PHP / C++ / HTML 等）
   ui/tools/                     内置工具：tools_page（网格 + 搜索）+ tool_catalog（kTools 汇总）
     codec/                      编解码分类（每个工具一个目录：<tool>_page / _lang / defined）
       codec_workbench.dart      输入 / 输出两栏的通用工作台（编码、解码、复制、清空）
@@ -96,9 +98,11 @@ lib/
   ui/widgets/result_row.dart    结果行与卡片容器
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
+assets/db/handbook.db           手册数据库（Java / PHP / Python / C++，抓取生成，勿手改）
 assets/tray/tray_icon.png       桌面端托盘图标
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
+tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools）
 tool/pick_target.py             从 flutter --machine 输出里挑设备 / AVD（Justfile 用）
 Justfile                        常用命令封装（just check / just ship …）
 ```
@@ -122,7 +126,8 @@ Justfile                        常用命令封装（just check / just ship …�
   脚本会去页面自己的 JS chunk 里挖整张表。
 - **测试**：改命令页 / 数据层 / 主题时同步更新 `test/` 下用例；UI 测试用 1280x900 视口，
   分类筛选条需 `dragUntilVisible` 才能滚到靠后的 chip；新增编解码算法请把参考向量加到
-  `test/codec_test.dart`（向量多取自 magic-tools 源码注释）。窄屏头部布局改动后跑
+  `test/codec_test.dart`（向量多取自 magic-tools 源码注释）；改手册高亮逻辑跑
+  `test/handbook_syntax_test.dart`。窄屏头部布局改动后跑
   `test/commands_page_test.dart` 里那条 360 宽 × 字号 1.0/1.3/1.6 × 5 语言的溢出用例。
 - **依赖**：新增依赖前先确认离线可用（`flutter pub get --offline`）；`pubspec.lock` 已纳入版本管理。
   目前除 Flutter 外只有 `sqlite3`、`web`、`crypto`（HMAC）、`pointycastle` + `asn1lib`

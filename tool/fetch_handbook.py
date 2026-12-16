@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""抓取 w3schools 的 Java / PHP / Python 教程与参考页，生成离线手册数据库。
+"""抓取 w3schools 的 Java / PHP / Python / C++ 教程与参考页，生成离线手册数据库。
 
 用法::
 
@@ -112,6 +112,28 @@ HANDBOOKS = [
             'Python Reference': ('python_reference.asp|python_ref_', None),
             'Module Reference': ('module_', None),
         },
+    },
+    {
+        'slug': 'cpp',
+        'name': 'C++',
+        'home': 'https://www.w3schools.com/cpp/',
+        'sections': [
+            'C++ Tutorial',
+            'C++ Functions',
+            'C++ Classes',
+            'C++ Files',
+            'C++ Date',
+            'C++ Errors',
+            'C++ Problem Solving',
+            'C++ Projects',
+            'C++ Data Structures',
+            'C++ Namespaces',
+            'C++ How To',
+            'C++ Examples',
+            'C++ Reference',
+        ],
+        'ref_section': 'C++ Reference',
+        'ref_prefix': 'cpp_ref_',
     },
 ]
 
@@ -592,7 +614,10 @@ def build(books: list[dict], output: Path) -> None:
     db.execute("INSERT INTO meta(key, value) VALUES('source', 'w3schools.com')")
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
-    db.execute("INSERT INTO meta(key, value) VALUES('handbook_total', '3')")
+    db.execute(
+        "INSERT INTO meta(key, value) VALUES('handbook_total', ?)",
+        (str(len(books)),),
+    )
     db.commit()
     db.execute('VACUUM')
     db.close()

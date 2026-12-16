@@ -29,14 +29,16 @@ abstract class HandbookStrings {
   /// 单部手册的章节分组数。
   String sectionCount(int count);
 
-  /// 三部手册的简介。
+  /// 各部手册的简介。
   String get taglineJava;
   String get taglinePhp;
   String get taglinePython;
+  String get taglineCpp;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
     'python' => taglinePython,
+    'cpp' => taglineCpp,
     _ => taglineJava,
   };
 
@@ -73,7 +75,7 @@ class _ZhHans extends HandbookStrings {
   @override
   String get title => '手册';
   @override
-  String get subtitle => 'Java · PHP · Python 教程与参考，全离线查阅';
+  String get subtitle => 'Java · PHP · Python · C++ 教程与参考，全离线查阅';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手册 · $pages 篇文章';
   @override
@@ -86,6 +88,8 @@ class _ZhHans extends HandbookStrings {
   String get taglinePhp => 'PHP 语法、表单、面向对象、数据库与函数参考';
   @override
   String get taglinePython => 'Python 基础、类、模块、数据处理与内置参考';
+  @override
+  String get taglineCpp => 'C++ 基础语法、函数、类、STL 与标准库参考';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -124,7 +128,7 @@ class _ZhHant extends HandbookStrings {
   @override
   String get title => '手冊';
   @override
-  String get subtitle => 'Java · PHP · Python 教學與參考，全離線查閱';
+  String get subtitle => 'Java · PHP · Python · C++ 教學與參考，全離線查閱';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手冊 · $pages 篇文章';
   @override
@@ -137,6 +141,8 @@ class _ZhHant extends HandbookStrings {
   String get taglinePhp => 'PHP 語法、表單、物件導向、資料庫與函式參考';
   @override
   String get taglinePython => 'Python 基礎、類別、模組、資料處理與內建參考';
+  @override
+  String get taglineCpp => 'C++ 基礎語法、函式、類別、STL 與標準函式庫參考';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -176,7 +182,7 @@ class _En extends HandbookStrings {
   String get title => 'Handbook';
   @override
   String get subtitle =>
-      'Java · PHP · Python tutorials and references, fully offline';
+      'Java · PHP · Python · C++ tutorials and references, fully offline';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks handbooks · $pages articles';
@@ -193,6 +199,9 @@ class _En extends HandbookStrings {
   @override
   String get taglinePython =>
       'Python basics, classes, modules, data and built-in reference';
+  @override
+  String get taglineCpp =>
+      'C++ basics, functions, classes, STL and standard library reference';
   @override
   String get searchHint => 'Search all handbooks';
   @override
@@ -233,7 +242,7 @@ class _Ja extends HandbookStrings {
   @override
   String get title => 'ハンドブック';
   @override
-  String get subtitle => 'Java · PHP · Python のチュートリアルとリファレンスをオフラインで';
+  String get subtitle => 'Java · PHP · Python · C++ のチュートリアルとリファレンスをオフラインで';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks 冊のハンドブック · $pages 記事';
@@ -247,6 +256,8 @@ class _Ja extends HandbookStrings {
   String get taglinePhp => 'PHP の構文、フォーム、OOP、データベース、関数リファレンス';
   @override
   String get taglinePython => 'Python の基礎、クラス、モジュール、データ処理、組み込みリファレンス';
+  @override
+  String get taglineCpp => 'C++ の基本構文、関数、クラス、STL、標準ライブラリリファレンス';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -286,7 +297,7 @@ class _Es extends HandbookStrings {
   String get title => 'Manual';
   @override
   String get subtitle =>
-      'Tutoriales y referencias de Java · PHP · Python, totalmente sin conexión';
+      'Tutoriales y referencias de Java · PHP · Python · C++, totalmente sin conexión';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks manuales · $pages artículos';
@@ -303,6 +314,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglinePython =>
       'Conceptos básicos, clases, módulos, datos y referencia de Python';
+  @override
+  String get taglineCpp =>
+      'Sintaxis básica, funciones, clases, STL y referencia de C++';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

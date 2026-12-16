@@ -6,6 +6,7 @@ import '../../models/handbook_models.dart';
 import '../../services/handbook_store.dart';
 import '../../theme/app_theme.dart';
 import 'handbook_style.dart';
+import 'handbook_syntax.dart';
 
 /// 手册右侧的正文区：顶部面包屑 + 标题 / 简介 + 内容块 + 上下篇导航。
 ///
@@ -305,6 +306,7 @@ class _BlockView extends StatelessWidget {
       'java' => AppColors.orange,
       'php' => AppColors.violet,
       'python' => AppColors.secondary,
+      'cpp' => AppColors.tertiary,
       _ => AppColors.primary,
     };
     return Padding(
@@ -377,12 +379,14 @@ class _BlockView extends StatelessWidget {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
-              child: SelectableText(
-                block.text,
-                style: const TextStyle(
+              child: SelectableText.rich(
+                _highlightedText(block.text, lang),
+                key: Key('handbook-code-$index'),
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 12,
                   height: 1.55,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -390,6 +394,34 @@ class _BlockView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// 按语言给代码块上色；token 文本拼起来与原文完全一致，不影响复制。
+  TextSpan _highlightedText(String code, String lang) {
+    final tokens = highlightHandbookCode(code, lang);
+    return TextSpan(
+      children: [
+        for (final token in tokens)
+          TextSpan(text: token.text, style: _syntaxStyle(token.kind)),
+      ],
+    );
+  }
+
+  TextStyle? _syntaxStyle(HandbookTokenKind kind) {
+    return switch (kind) {
+      HandbookTokenKind.plain => null,
+      HandbookTokenKind.keyword => TextStyle(
+        color: AppColors.violet,
+        fontWeight: FontWeight.w600,
+      ),
+      HandbookTokenKind.type => TextStyle(color: AppColors.secondary),
+      HandbookTokenKind.string => TextStyle(color: AppColors.tertiary),
+      HandbookTokenKind.comment => TextStyle(
+        color: AppColors.textSecondary,
+        fontStyle: FontStyle.italic,
+      ),
+      HandbookTokenKind.number => TextStyle(color: AppColors.warning),
+    };
   }
 
   Future<void> _copyCode(BuildContext context) async {

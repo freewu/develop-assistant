@@ -1,0 +1,832 @@
+/// 手册代码块的轻量语法高亮。
+///
+/// 不引入第三方高亮依赖：按语言维护关键字表，用一个逐字符扫描器拆出
+/// 注释 / 字符串 / 数字 / 关键字 / 类型标识符五类 token，其余原样保留。
+/// 纯 Dart 实现，不依赖 Flutter，方便直接单测。
+library;
+
+enum HandbookTokenKind { plain, keyword, type, string, comment, number }
+
+class HandbookToken {
+  const HandbookToken(this.text, this.kind);
+
+  final String text;
+  final HandbookTokenKind kind;
+}
+
+/// 把抓取数据里的各种语言别名归一成扫描器认识的名字。
+String normalizeHandbookLanguage(String lang) {
+  final value = lang.trim().toLowerCase();
+  return switch (value) {
+    'c++' || 'cc' || 'cxx' => 'cpp',
+    'c#' || 'cs' => 'csharp',
+    'py' => 'python',
+    'js' || 'javascript' => 'javascript',
+    'htm' || 'xhtml' || 'xml' => 'html',
+    '' => 'plain',
+    _ => value,
+  };
+}
+
+/// 把一段代码拆成带类型的 token 列表，拼接后与原文完全一致。
+List<HandbookToken> highlightHandbookCode(String code, String lang) {
+  if (code.isEmpty) return const <HandbookToken>[];
+  final language = normalizeHandbookLanguage(lang);
+  if (language == 'html') return _highlightMarkup(code);
+  final rules = _rulesFor(language);
+  return _scan(code, rules, language);
+}
+
+class _LangRules {
+  const _LangRules({
+    this.keywords = const <String>{},
+    this.types = const <String>{},
+    this.hashComments = false,
+    this.slashComments = true,
+    this.dollarVariables = false,
+    this.preprocessor = false,
+    this.caseInsensitive = false,
+  });
+
+  final Set<String> keywords;
+  final Set<String> types;
+  final bool hashComments;
+  final bool slashComments;
+  final bool dollarVariables;
+  final bool preprocessor;
+  final bool caseInsensitive;
+}
+
+const Set<String> _javaKeywords = <String>{
+  'abstract',
+  'assert',
+  'boolean',
+  'break',
+  'byte',
+  'case',
+  'catch',
+  'char',
+  'class',
+  'const',
+  'continue',
+  'default',
+  'do',
+  'double',
+  'else',
+  'enum',
+  'extends',
+  'final',
+  'finally',
+  'float',
+  'for',
+  'goto',
+  'if',
+  'implements',
+  'import',
+  'instanceof',
+  'int',
+  'interface',
+  'long',
+  'native',
+  'new',
+  'package',
+  'private',
+  'protected',
+  'public',
+  'record',
+  'return',
+  'sealed',
+  'short',
+  'static',
+  'strictfp',
+  'super',
+  'switch',
+  'synchronized',
+  'this',
+  'throw',
+  'throws',
+  'transient',
+  'try',
+  'var',
+  'void',
+  'volatile',
+  'while',
+  'yield',
+  'true',
+  'false',
+  'null',
+  'permits',
+  'non-sealed',
+};
+
+const Set<String> _pythonKeywords = <String>{
+  'False',
+  'None',
+  'True',
+  'and',
+  'as',
+  'assert',
+  'async',
+  'await',
+  'break',
+  'class',
+  'continue',
+  'def',
+  'del',
+  'elif',
+  'else',
+  'except',
+  'finally',
+  'for',
+  'from',
+  'global',
+  'if',
+  'import',
+  'in',
+  'is',
+  'lambda',
+  'match',
+  'nonlocal',
+  'not',
+  'or',
+  'pass',
+  'raise',
+  'return',
+  'try',
+  'while',
+  'with',
+  'yield',
+  'case',
+  'self',
+  'cls',
+};
+
+const Set<String> _phpKeywords = <String>{
+  'abstract',
+  'and',
+  'array',
+  'as',
+  'break',
+  'callable',
+  'case',
+  'catch',
+  'class',
+  'clone',
+  'const',
+  'continue',
+  'declare',
+  'default',
+  'die',
+  'do',
+  'echo',
+  'else',
+  'elseif',
+  'empty',
+  'enddeclare',
+  'endfor',
+  'endforeach',
+  'endif',
+  'endswitch',
+  'endwhile',
+  'enum',
+  'eval',
+  'exit',
+  'extends',
+  'final',
+  'finally',
+  'fn',
+  'for',
+  'foreach',
+  'function',
+  'global',
+  'goto',
+  'if',
+  'implements',
+  'include',
+  'include_once',
+  'instanceof',
+  'insteadof',
+  'interface',
+  'isset',
+  'list',
+  'match',
+  'namespace',
+  'new',
+  'or',
+  'print',
+  'private',
+  'protected',
+  'public',
+  'readonly',
+  'require',
+  'require_once',
+  'return',
+  'static',
+  'switch',
+  'throw',
+  'trait',
+  'try',
+  'unset',
+  'use',
+  'var',
+  'while',
+  'xor',
+  'yield',
+  'true',
+  'false',
+  'null',
+  'self',
+  'parent',
+};
+
+const Set<String> _cppKeywords = <String>{
+  'alignas',
+  'alignof',
+  'and',
+  'and_eq',
+  'asm',
+  'auto',
+  'bitand',
+  'bitor',
+  'bool',
+  'break',
+  'case',
+  'catch',
+  'char',
+  'char8_t',
+  'char16_t',
+  'char32_t',
+  'class',
+  'compl',
+  'concept',
+  'const',
+  'consteval',
+  'constexpr',
+  'constinit',
+  'const_cast',
+  'continue',
+  'co_await',
+  'co_return',
+  'co_yield',
+  'decltype',
+  'default',
+  'delete',
+  'do',
+  'double',
+  'dynamic_cast',
+  'else',
+  'enum',
+  'explicit',
+  'export',
+  'extern',
+  'false',
+  'float',
+  'for',
+  'friend',
+  'goto',
+  'if',
+  'inline',
+  'int',
+  'long',
+  'mutable',
+  'namespace',
+  'new',
+  'noexcept',
+  'not',
+  'not_eq',
+  'nullptr',
+  'operator',
+  'or',
+  'or_eq',
+  'private',
+  'protected',
+  'public',
+  'register',
+  'reinterpret_cast',
+  'requires',
+  'return',
+  'short',
+  'signed',
+  'sizeof',
+  'static',
+  'static_assert',
+  'static_cast',
+  'struct',
+  'switch',
+  'template',
+  'this',
+  'thread_local',
+  'throw',
+  'true',
+  'try',
+  'typedef',
+  'typeid',
+  'typename',
+  'union',
+  'unsigned',
+  'using',
+  'virtual',
+  'void',
+  'volatile',
+  'wchar_t',
+  'while',
+  'xor',
+  'xor_eq',
+  'include',
+  'define',
+  'ifdef',
+  'ifndef',
+  'endif',
+  'pragma',
+  'undef',
+  'std',
+  'string',
+  'vector',
+  'map',
+  'set',
+  'cout',
+  'cin',
+  'cerr',
+  'endl',
+};
+
+const Set<String> _csharpKeywords = <String>{
+  'abstract',
+  'as',
+  'base',
+  'bool',
+  'break',
+  'byte',
+  'case',
+  'catch',
+  'char',
+  'checked',
+  'class',
+  'const',
+  'continue',
+  'decimal',
+  'default',
+  'delegate',
+  'do',
+  'double',
+  'else',
+  'enum',
+  'event',
+  'explicit',
+  'extern',
+  'false',
+  'finally',
+  'fixed',
+  'float',
+  'for',
+  'foreach',
+  'get',
+  'goto',
+  'if',
+  'implicit',
+  'in',
+  'init',
+  'int',
+  'interface',
+  'internal',
+  'is',
+  'lock',
+  'long',
+  'namespace',
+  'new',
+  'null',
+  'object',
+  'operator',
+  'out',
+  'override',
+  'params',
+  'private',
+  'protected',
+  'public',
+  'readonly',
+  'record',
+  'ref',
+  'return',
+  'sbyte',
+  'sealed',
+  'set',
+  'short',
+  'sizeof',
+  'stackalloc',
+  'static',
+  'string',
+  'struct',
+  'switch',
+  'this',
+  'throw',
+  'true',
+  'try',
+  'typeof',
+  'uint',
+  'ulong',
+  'unchecked',
+  'unsafe',
+  'ushort',
+  'using',
+  'var',
+  'virtual',
+  'void',
+  'volatile',
+  'while',
+  'async',
+  'await',
+};
+
+const Set<String> _jsKeywords = <String>{
+  'async',
+  'await',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'const',
+  'continue',
+  'debugger',
+  'default',
+  'delete',
+  'do',
+  'else',
+  'export',
+  'extends',
+  'false',
+  'finally',
+  'for',
+  'function',
+  'if',
+  'import',
+  'in',
+  'instanceof',
+  'let',
+  'new',
+  'null',
+  'of',
+  'return',
+  'static',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'true',
+  'try',
+  'typeof',
+  'undefined',
+  'var',
+  'void',
+  'while',
+  'with',
+  'yield',
+};
+
+const Set<String> _builtinTypes = <String>{
+  'String',
+  'Integer',
+  'Long',
+  'Double',
+  'Float',
+  'Boolean',
+  'Character',
+  'Object',
+  'Arrays',
+  'Math',
+  'System',
+  'List',
+  'ArrayList',
+  'HashMap',
+  'Map',
+  'Set',
+  'HashSet',
+  'Exception',
+  'RuntimeException',
+  'Thread',
+  'StringBuilder',
+  'Optional',
+  'Stream',
+  'Iterator',
+  'Override',
+  'print',
+  'len',
+  'range',
+  'str',
+  'int',
+  'float',
+  'bool',
+  'dict',
+  'tuple',
+  'list',
+  'set',
+  'input',
+  'open',
+  'type',
+  'None',
+  'True',
+  'False',
+};
+
+_LangRules _rulesFor(String language) => switch (language) {
+  'java' => const _LangRules(keywords: _javaKeywords, types: _builtinTypes),
+  'python' => const _LangRules(
+    keywords: _pythonKeywords,
+    types: _builtinTypes,
+    hashComments: true,
+    slashComments: false,
+  ),
+  'php' => const _LangRules(
+    keywords: _phpKeywords,
+    types: _builtinTypes,
+    hashComments: true,
+    dollarVariables: true,
+    caseInsensitive: true,
+  ),
+  'cpp' => const _LangRules(
+    keywords: _cppKeywords,
+    types: _builtinTypes,
+    preprocessor: true,
+  ),
+  'csharp' => const _LangRules(keywords: _csharpKeywords, types: _builtinTypes),
+  'javascript' => const _LangRules(keywords: _jsKeywords, types: _builtinTypes),
+  'css' => const _LangRules(types: _builtinTypes),
+  _ => const _LangRules(),
+};
+
+final RegExp _decimalNumber = RegExp(
+  r'^(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(?:\.[0-9_]+)?(?:[eE][+-]?[0-9_]+)?)[uUlLfFdD]*',
+);
+final RegExp _identifier = RegExp(r'^[A-Za-z_][A-Za-z0-9_]*');
+
+List<HandbookToken> _scan(String code, _LangRules rules, String language) {
+  final tokens = <HandbookToken>[];
+  final plain = StringBuffer();
+
+  void flushPlain() {
+    if (plain.isEmpty) return;
+    _append(tokens, plain.toString(), HandbookTokenKind.plain);
+    plain.clear();
+  }
+
+  void add(String text, HandbookTokenKind kind) {
+    flushPlain();
+    _append(tokens, text, kind);
+  }
+
+  var i = 0;
+  final length = code.length;
+  while (i < length) {
+    final char = code[i];
+
+    // 行注释 / 块注释。
+    if (rules.slashComments && char == '/' && i + 1 < length) {
+      final next = code[i + 1];
+      if (next == '/') {
+        final end = _lineEnd(code, i);
+        add(code.substring(i, end), HandbookTokenKind.comment);
+        i = end;
+        continue;
+      }
+      if (next == '*') {
+        final close = code.indexOf('*/', i + 2);
+        final end = close < 0 ? length : close + 2;
+        add(code.substring(i, end), HandbookTokenKind.comment);
+        i = end;
+        continue;
+      }
+    }
+    if (rules.hashComments && char == '#') {
+      final end = _lineEnd(code, i);
+      add(code.substring(i, end), HandbookTokenKind.comment);
+      i = end;
+      continue;
+    }
+    if (rules.preprocessor && char == '#') {
+      final end = _lineEnd(code, i);
+      add(code.substring(i, end), HandbookTokenKind.keyword);
+      i = end;
+      continue;
+    }
+
+    // PHP 开始 / 结束标记（只吃标记本身，不要把整段代码都吞掉）。
+    if (language == 'php') {
+      final lower = code
+          .substring(i, i + 5 < length ? i + 5 : length)
+          .toLowerCase();
+      if (lower.startsWith('<?php')) {
+        add(code.substring(i, i + 5), HandbookTokenKind.keyword);
+        i += 5;
+        continue;
+      }
+      if (code.startsWith('<?=', i)) {
+        add('<?=', HandbookTokenKind.keyword);
+        i += 3;
+        continue;
+      }
+      if (code.startsWith('?>', i)) {
+        add('?>', HandbookTokenKind.keyword);
+        i += 2;
+        continue;
+      }
+    }
+
+    // 字符串（支持三引号与反斜杠转义）。
+    if (char == '"' || char == "'" || char == '`') {
+      final triple = '$char$char$char';
+      final isTriple = code.startsWith(triple, i);
+      final delimiter = isTriple ? triple : char;
+      var j = i + delimiter.length;
+      while (j < length) {
+        if (!isTriple && code[j] == '\n') break;
+        if (code[j] == '\\' && j + 1 < length) {
+          j += 2;
+          continue;
+        }
+        if (code.startsWith(delimiter, j)) {
+          j += delimiter.length;
+          break;
+        }
+        j++;
+      }
+      add(code.substring(i, j), HandbookTokenKind.string);
+      i = j;
+      continue;
+    }
+
+    // 注解 / 装饰器：@Override、@staticmethod。
+    if (char == '@' && i + 1 < length) {
+      final match = _identifier.firstMatch(code.substring(i + 1));
+      if (match != null) {
+        final end = i + 1 + match.end;
+        add(code.substring(i, end), HandbookTokenKind.type);
+        i = end;
+        continue;
+      }
+    }
+
+    // PHP 变量：$name。
+    if (rules.dollarVariables && char == r'$' && i + 1 < length) {
+      final match = _identifier.firstMatch(code.substring(i + 1));
+      if (match != null) {
+        final end = i + 1 + match.end;
+        add(code.substring(i, end), HandbookTokenKind.type);
+        i = end;
+        continue;
+      }
+    }
+
+    // 数字：0x1F、3.14f、1_000 等。
+    if (_isDigit(char)) {
+      final match = _decimalNumber.firstMatch(code.substring(i));
+      if (match != null) {
+        final text = match.group(0)!;
+        add(text, HandbookTokenKind.number);
+        i += text.length;
+        continue;
+      }
+    }
+
+    // 标识符 / 关键字 / 类型。
+    if (_isIdentifierStart(char)) {
+      final match = _identifier.firstMatch(code.substring(i))!;
+      final text = match.group(0)!;
+      final probe = rules.caseInsensitive ? text.toLowerCase() : text;
+      if (_containsKeyword(rules.keywords, probe, rules.caseInsensitive)) {
+        add(text, HandbookTokenKind.keyword);
+      } else if (rules.types.contains(text) || _looksLikeTypeName(text)) {
+        add(text, HandbookTokenKind.type);
+      } else {
+        plain.write(text);
+      }
+      i += text.length;
+      continue;
+    }
+
+    plain.write(char);
+    i++;
+  }
+  flushPlain();
+  return tokens;
+}
+
+bool _containsKeyword(Set<String> set, String probe, bool caseInsensitive) {
+  if (!caseInsensitive) return set.contains(probe);
+  for (final keyword in set) {
+    if (keyword.toLowerCase() == probe) return true;
+  }
+  return false;
+}
+
+bool _looksLikeTypeName(String text) {
+  if (text.isEmpty) return false;
+  final first = text.codeUnitAt(0);
+  if (first < 65 || first > 90) return false;
+  // 全大写常量（如 MAX_SIZE）不当作类型。
+  return text.length > 1 &&
+      text.substring(1) != text.substring(1).toUpperCase();
+}
+
+bool _isDigit(String char) {
+  final code = char.codeUnitAt(0);
+  return code >= 48 && code <= 57;
+}
+
+bool _isIdentifierStart(String char) {
+  final code = char.codeUnitAt(0);
+  return (code >= 65 && code <= 90) ||
+      (code >= 97 && code <= 122) ||
+      code == 95 ||
+      code == 36;
+}
+
+int _lineEnd(String code, int start) {
+  final index = code.indexOf('\n', start);
+  return index < 0 ? code.length : index;
+}
+
+void _append(List<HandbookToken> tokens, String text, HandbookTokenKind kind) {
+  if (text.isEmpty) return;
+  if (tokens.isNotEmpty && tokens.last.kind == kind) {
+    final previous = tokens.removeLast();
+    tokens.add(HandbookToken(previous.text + text, kind));
+  } else {
+    tokens.add(HandbookToken(text, kind));
+  }
+}
+
+List<HandbookToken> _highlightMarkup(String code) {
+  final tokens = <HandbookToken>[];
+  final plain = StringBuffer();
+
+  void flushPlain() {
+    if (plain.isEmpty) return;
+    _append(tokens, plain.toString(), HandbookTokenKind.plain);
+    plain.clear();
+  }
+
+  void add(String text, HandbookTokenKind kind) {
+    flushPlain();
+    _append(tokens, text, kind);
+  }
+
+  var i = 0;
+  final length = code.length;
+  while (i < length) {
+    if (code.startsWith('<!--', i)) {
+      final close = code.indexOf('-->', i + 4);
+      final end = close < 0 ? length : close + 3;
+      add(code.substring(i, end), HandbookTokenKind.comment);
+      i = end;
+      continue;
+    }
+    if (code[i] == '<') {
+      var j = i + 1;
+      if (j < length && (code[j] == '/' || code[j] == '!' || code[j] == '?')) {
+        j++;
+      }
+      final nameMatch = _identifier.firstMatch(code.substring(j));
+      if (nameMatch == null) {
+        plain.write('<');
+        i++;
+        continue;
+      }
+      final name = nameMatch.group(0)!;
+      add('<${code.substring(i + 1, j)}$name', HandbookTokenKind.keyword);
+      j += name.length;
+      // 标签属性直到 '>'。
+      while (j < length && code[j] != '>') {
+        final char = code[j];
+        if (char == '"' || char == "'") {
+          final quote = char;
+          var k = j + 1;
+          while (k < length && code[k] != quote) {
+            k++;
+          }
+          if (k < length) k++;
+          add(code.substring(j, k), HandbookTokenKind.string);
+          j = k;
+          continue;
+        }
+        if (_isIdentifierStart(char) && char != r'$') {
+          final attr = _identifier.firstMatch(code.substring(j))!;
+          final text = attr.group(0)!;
+          add(text, HandbookTokenKind.type);
+          j += text.length;
+          continue;
+        }
+        plain.write(char);
+        j++;
+      }
+      if (j < length) {
+        add('>', HandbookTokenKind.keyword);
+        j++;
+      }
+      i = j;
+      continue;
+    }
+    plain.write(code[i]);
+    i++;
+  }
+  flushPlain();
+  return tokens;
+}

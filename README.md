@@ -1,11 +1,11 @@
 # 开发助手 (develop-assistant)
 
-使用 Flutter 开发的应用「开发助手」：**命令速查** + 内置工具 + 设置，全部离线可用。
+使用 Flutter 开发的应用「开发助手」：**命令速查** + 内置工具 + 手册（编程教程）+ 设置，四个 tab，全部离线可用。
 
 ## 功能
 
 - **命令**（首页）：把 [tool.geek.cab 命令速查](https://tool.geek.cab/category/cheatsheet) 的内容离线内置，共
-  **91 部手册 · 13496 条命令**，覆盖 13 个领域（系统与 Shell、文本处理、网络诊断、压测、容器与 Kubernetes、
+  **92 部速查 · 13590 条命令**，覆盖 13 个领域（系统与 Shell、文本处理、网络诊断、压测、容器与 Kubernetes、
   Web 服务与负载均衡、数据库、消息队列、存储与对象存储、监控与可观测、CI/CD 与 IaC、安全与证书、虚拟化）。
   - 顶部搜索框在**全部**手册的命令与说明里检索，结果带出处（手册 · 分组）。
   - 领域筛选条按分类缩小范围。
@@ -14,7 +14,7 @@
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
 - **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个、
-  **加解密** 23 个、**哈希** 4 个、**值计算** 8 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
+  **加解密** 23 个、**哈希** 4 个、**值计算** 11 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
 
   | 编解码 | 说明 |
   | --- | --- |
@@ -57,6 +57,9 @@
   | PPI 计算 | 分辨率 + 对角线英寸算标准 RGB PPI 与 Pentile 等效 PPI，含常用屏幕预设 |
   | PBKDF2 / Scrypt / HKDF | 口令 + 盐 + 参数（迭代 / N·r·p / IKM·Info）派生密钥；PBKDF2 支持 MD5 / SHA-1 / SHA-2 / SHA3 / RipeMD-160，HKDF 符合 RFC 5869 |
 
+- **手册**：内置 w3schools 的 **Java / PHP / Python / C++** 教程与参考（共 4 部 · 754 篇），
+  卡片列表进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮，完全离线。
+
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
   桌面端「关闭窗口时收进系统托盘」开关、命令数据规模与生成日期、关于与仓库链接。
 
@@ -96,6 +99,7 @@ lib/
   state/                   设置控制器、外观刷新通知
   theme/app_theme.dart     深/浅两套配色，品牌色 #0C8918
   ui/commands/             命令页（列表、详情、图标映射、复制动作）
+  ui/handbook/             手册页（卡片列表、左树右文阅读、代码语法高亮、搜索）
   ui/tools_page.dart       工具页：搜索 + 分类下拉 + 按分类分组的应用墙（对齐 magic-tools）
   ui/tools/                各内置工具（目录 = 分类）
     tool_catalog.dart      工具汇总（kTools 顺序即展示顺序，也是分组依据）
@@ -109,11 +113,13 @@ lib/
   ui/settings_page.dart    设置页
 assets/
   db/commands.db           命令速查数据库（构建期生成，勿手改）
+  db/handbook.db           手册数据库（构建期生成，勿手改）
   tray/tray_icon.png       托盘图标（桌面端）
   logo.jpg                 应用图标源文件
 third_party/sqlite/        SQLite amalgamation 源码（构建期编译，离线可构建）
 tool/
   fetch_commands.py        生成 assets/db/commands.db 的抓取脚本
+  fetch_handbook.py        生成 assets/db/handbook.db 的抓取脚本
 ```
 
 ## 命令数据
