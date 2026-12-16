@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
-HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页，生成离线手册数据库。
+HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页，
+以及 Oracle Java SE 27 API 文档的模块 / 包摘要页，生成离线手册数据库。
 
 用法::
 
@@ -10,7 +11,8 @@ HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / Postgre
 输出::
 
     assets/db/handbook.db   # 供 Flutter 应用读取的离线手册数据
-    tool/.cache/w3/         # 抓取到的原始 HTML（不入库，可删）
+    tool/.cache/w3/         # w3schools 抓取到的原始 HTML（不入库，可删）
+    tool/.cache/javadoc/    # Oracle Java 27 API 抓取到的原始 HTML（不入库，可删）
 
 侧栏 `#sidenav` 按 `<h2>` 分区，每个分区取标题匹配的页面链接（参考手册只取
 顶级页面，过滤掉 `ref_*` / `func_*` 之类的函数级页面）。正文 `#main` 解析成
@@ -41,6 +43,19 @@ PAGES = CACHE / 'pages'
 OUTPUT = ROOT / 'assets' / 'db' / 'handbook.db'
 
 BASE = 'https://www.w3schools.com'
+
+JAVADOC_CACHE = ROOT / 'tool' / '.cache' / 'javadoc'
+
+# 非 w3schools 来源：按模块 / 包组织的 API 参考文档。
+JAVADOC_BOOKS = [
+    {
+        'slug': 'java27',
+        'name': 'Java 27',
+        'home': 'https://docs.oracle.com/en/java/javase/27/docs/api/index.html',
+        'index': 'https://docs.oracle.com/en/java/javase/27/docs/api/allpackages-index.html',
+        'base': 'https://docs.oracle.com/en/java/javase/27/docs/api/',
+    },
+]
 
 HEADERS = {
     'User-Agent': (
@@ -877,6 +892,297 @@ def _slug_of(href: str, lang: str) -> str:
     return f'{lang}-{stem}' if not stem.startswith(f'{lang}-') else stem
 
 
+
+_JAVADOC_SKIP = {'script', 'style', 'noscript', 'iframe', 'svg', 'button', 'form', 'input'}
+_JAVADOC_BLOCK = {
+    'p', 'div', 'section', 'ul', 'ol', 'dl', 'pre', 'table',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'hr',
+}
+
+
+def _javadoc_text(el: Tag) -> str:
+    """取元素文本；保留内联标签之间的原始空格，避免 `Object ,` 这类断词。"""
+    return _clean(el.get_text('', strip=False))
+
+
+def _javadoc_summary_table(el: Tag) -> dict | None:
+    """Javadoc 的摘要表用 div 网格排版（div.table-header / div.col-first ...）。"""
+    headers: list[str] = []
+    cells: list[str] = []
+    for child in el.find_all(recursive=False):
+        if not isinstance(child, Tag):
+            continue
+        classes = set(child.get('class') or [])
+        if 'table-header' in classes:
+            headers.append(_javadoc_text(child))
+        elif child.name == 'div':
+            cells.append(_javadoc_text(child))
+    if not headers:
+        return None
+    columns = len(headers)
+    rows = [headers]
+    for i in range(0, len(cells), columns):
+        row = cells[i:i + columns]
+        if len(row) < columns:
+            row += [''] * (columns - len(row))
+        rows.append(row)
+    return {'type': 'table', 'header': True, 'rows': rows}
+
+
+def _javadoc_collect(el: Tag, out: list[dict]) -> None:
+    """把 Javadoc 包页面里的混合正文转成内容块（标题 / 段落 / 列表 / 代码 / 表格）。"""
+    if not isinstance(el, Tag):
+        return
+    if el.name in _JAVADOC_SKIP:
+        return
+    classes = set(el.get('class') or [])
+    name = el.name
+    if 'table-tabs' in classes or 'package-signature' in classes:
+        return
+    if 'summary-table' in classes:
+        block = _javadoc_summary_table(el)
+        if block is not None:
+            out.append(block)
+        return
+    if name == 'h1':
+        return
+    if name in {'h2', 'h3', 'h4', 'h5', 'h6'}:
+        text = _javadoc_text(el)
+        if text:
+            out.append({'type': 'heading', 'level': int(name[1]), 'text': text})
+        return
+    if name == 'pre':
+        code = _code_text(el)
+        if code.strip():
+            out.append({'type': 'code', 'lang': 'java', 'text': code})
+        return
+    if name == 'table':
+        block = _table_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if name in {'ul', 'ol'}:
+        items = []
+        for li in el.find_all('li', recursive=False):
+            text = _javadoc_text(li)
+            if text:
+                items.append(text)
+        if items:
+            out.append({'type': 'list', 'ordered': name == 'ol', 'items': items})
+        return
+    if name == 'dl':
+        text = _javadoc_text(el)
+        if text:
+            out.append({'type': 'note', 'kind': 'note', 'text': text})
+        return
+    if name == 'p':
+        text = _javadoc_text(el)
+        if text:
+            out.append({'type': 'p', 'text': text})
+        return
+    if name == 'blockquote':
+        text = _javadoc_text(el)
+        if text:
+            out.append({'type': 'note', 'kind': 'note', 'text': text})
+        return
+    # 容器：直接文本与块级子元素混排时，先把连续的内联文本拼成段落。
+    buffer: list[str] = []
+
+    def flush() -> None:
+        if not buffer:
+            return
+        text = _clean(''.join(buffer))
+        buffer.clear()
+        if text:
+            out.append({'type': 'p', 'text': text})
+
+    for child in el.children:
+        if isinstance(child, NavigableString):
+            buffer.append(str(child))
+            continue
+        if not isinstance(child, Tag):
+            continue
+        if child.name in _JAVADOC_SKIP:
+            continue
+        child_classes = set(child.get('class') or [])
+        if (
+            child.name in _JAVADOC_BLOCK
+            or 'summary-table' in child_classes
+            or 'table-tabs' in child_classes
+        ):
+            flush()
+            _javadoc_collect(child, out)
+        else:
+            buffer.append(child.get_text('', strip=False))
+    flush()
+
+
+def parse_javadoc_package(
+    html_text: str,
+    fallback_title: str,
+    fallback_description: str,
+) -> tuple[str, str, list[dict]]:
+    """解析一页 Javadoc package-summary.html。"""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    main = soup.select_one('main')
+    if main is None:
+        return fallback_title, fallback_description, []
+    title_el = main.select_one('div.header h1')
+    title = _javadoc_text(title_el) if title_el is not None else ''
+    if title.startswith('Package '):
+        title = title[len('Package '):].strip()
+    if not title:
+        title = fallback_title
+    blocks: list[dict] = []
+    description_el = main.select_one('section.package-description')
+    if description_el is not None:
+        _javadoc_collect(description_el, blocks)
+    summary_el = main.select_one('section.summary')
+    if summary_el is not None:
+        for item in summary_el.select('ul.summary-list > li'):
+            heading = item.select_one('.caption')
+            if heading is not None:
+                heading_text = _javadoc_text(heading)
+            else:
+                active = item.select_one('.table-tabs .active-table-tab')
+                heading_text = _javadoc_text(active) if active is not None else ''
+            if heading_text:
+                blocks.append({'type': 'heading', 'level': 3, 'text': heading_text})
+            for table in item.select('.summary-table'):
+                block = _javadoc_summary_table(table)
+                if block is not None:
+                    blocks.append(block)
+    description = fallback_description
+    for block in blocks:
+        if block.get('type') == 'p':
+            description = str(block.get('text', ''))[:200]
+            break
+    return title, description, blocks
+
+
+def _javadoc_slug(lang: str, package: str) -> str:
+    stem = re.sub(r'[^a-z0-9]+', '-', package.lower()).strip('-')
+    return f'{lang}-{stem}'
+
+
+def load_javadoc_books(refresh: bool) -> list[dict]:
+    """抓取并解析 Oracle API 文档：模块作为分区，包摘要页作为文章。"""
+    books: list[dict] = []
+    for config in JAVADOC_BOOKS:
+        lang = config['slug']
+        base = config['base']
+        print(f'读取 {config["name"]} 索引 {config["index"]}')
+        index_cache = JAVADOC_CACHE / f'{lang}-allpackages-index.html'
+        index_html = fetch(config['index'], index_cache, refresh)
+        soup = BeautifulSoup(index_html, 'html.parser')
+        main = soup.select_one('main') or soup
+        table = main.select_one('div.summary-table')
+        if table is None:
+            raise SystemExit(f'{lang} 索引页没有 div.summary-table，页面结构可能变了')
+        modules: dict[str, list[dict]] = {}
+        seen_href: set[str] = set()
+        seen_slugs: set[str] = set()
+        cells = [c for c in table.find_all(recursive=False) if isinstance(c, Tag)]
+        index = 0
+        while index < len(cells):
+            cell = cells[index]
+            classes = set(cell.get('class') or [])
+            if 'table-header' in classes:
+                index += 1
+                continue
+            if 'col-first' not in classes:
+                index += 1
+                continue
+            link = cell.find('a', href=True)
+            if link is None:
+                index += 1
+                continue
+            href = str(link.get('href', '')).strip()
+            if not href.endswith('package-summary.html') or href in seen_href:
+                index += 2
+                continue
+            package = _clean(link.get_text(' ', strip=True))
+            if not package:
+                index += 2
+                continue
+            description = ''
+            if index + 1 < len(cells):
+                next_cell = cells[index + 1]
+                if 'col-last' in (next_cell.get('class') or []):
+                    description = _javadoc_text(next_cell)
+            module = href.split('/', 1)[0]
+            slug = _javadoc_slug(lang, package)
+            suffix = 2
+            base_slug = slug
+            while slug in seen_slugs:
+                slug = f'{base_slug}-{suffix}'
+                suffix += 1
+            seen_slugs.add(slug)
+            seen_href.add(href)
+            modules.setdefault(module, []).append(
+                {
+                    'href': href,
+                    'title': package,
+                    'slug': slug,
+                    'url': f'{base}{href}',
+                    'description': description,
+                    'cache': JAVADOC_CACHE / 'pages' / href,
+                }
+            )
+            index += 2
+        module_names = sorted(
+            modules,
+            key=lambda name: (0 if name.startswith('java.') else 1, name),
+        )
+        total = sum(len(items) for items in modules.values())
+        print(f'  {config["name"]}: {len(module_names)} 个模块 · {total} 个包')
+        results: dict[str, str] = {}
+        jobs = [item for name in module_names for item in modules[name]]
+        done = 0
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            futures = {
+                pool.submit(fetch, item['url'], item['cache'], refresh): item['href']
+                for item in jobs
+            }
+            for future in as_completed(futures):
+                results[futures[future]] = future.result()
+                done += 1
+                if done % 25 == 0 or done == total:
+                    print(f'  抓取进度 {done}/{total}')
+        sections: list[tuple[str, list[dict]]] = []
+        for module in module_names:
+            pages: list[dict] = []
+            for item in modules[module]:
+                title, description, blocks = parse_javadoc_package(
+                    results[item['href']],
+                    item['title'],
+                    item['description'],
+                )
+                if not blocks:
+                    print(f'  ! {lang}/{item["href"]} 没有解析到正文', file=sys.stderr)
+                    if item['description']:
+                        blocks = [{'type': 'p', 'text': item['description']}]
+                pages.append(
+                    {
+                        'slug': item['slug'],
+                        'title': title or item['title'],
+                        'url': item['url'],
+                        'description': description,
+                        'blocks': blocks,
+                    }
+                )
+            sections.append((module, pages))
+        books.append(
+            {
+                'slug': lang,
+                'name': config['name'],
+                'home': config['home'],
+                'sections': sections,
+            }
+        )
+    return books
+
+
 def build(books: list[dict], output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
@@ -925,7 +1231,7 @@ def build(books: list[dict], output: Path) -> None:
                         page_pos,
                     ),
                 )
-    db.execute("INSERT INTO meta(key, value) VALUES('source', 'w3schools.com')")
+    db.execute("INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com')")
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
     db.execute(
@@ -1026,6 +1332,7 @@ def main() -> None:
                 'sections': sections_out,
             }
         )
+    books.extend(load_javadoc_books(args.refresh))
     build(books, Path(args.output))
 
 

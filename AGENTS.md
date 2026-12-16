@@ -115,7 +115,7 @@ assets/handbook/                手册语言品牌图标（96px PNG，Java / PHP
 assets/tray/tray_icon.png       桌面端托盘图标
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
-tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools）
+tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools + Oracle Java 27 API）
 tool/pick_target.py             从 flutter --machine 输出里挑设备 / AVD（Justfile 用）
 Justfile                        常用命令封装（just check / just ship …）
 ```

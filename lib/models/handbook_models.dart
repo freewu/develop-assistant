@@ -2,12 +2,13 @@
 ///
 /// 数据来自内置的 SQLite 数据库（`assets/db/handbook.db`，由
 /// `tool/fetch_handbook.py` 抓取 w3schools 的 Java / PHP / Python / C++ / C / C# / Go / Rust / React /
-/// Node.js / Vue / Angular / HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页生成）。
+/// Node.js / Vue / Angular / HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页，
+/// 以及 Oracle Java SE 27 API 包摘要页生成）。
 /// 这些类只负责把查询结果装成 Dart 对象，不含任何业务逻辑。
 library;
 
 /// 一部手册（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular /
-/// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart）。
+/// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart / Java 27）。
 class Handbook {
   const Handbook({
     required this.id,
@@ -21,12 +22,12 @@ class Handbook {
   final int id;
 
   /// 稳定标识：`java` / `php` / `python` / `cpp` / `c` / `cs` / `go` / `rust` / `react` / `nodejs` /
-  /// `vue` / `angular` / `html` / `css` / `js` / `typescript` / `kotlin` / `bash` / `swift` / `mongodb` / `postgresql` / `mysql` / `sqlite` / `dart`。
+  /// `vue` / `angular` / `html` / `css` / `js` / `typescript` / `kotlin` / `bash` / `swift` / `mongodb` / `postgresql` / `mysql` / `sqlite` / `dart` / `java27`。
   final String slug;
 
   final String name;
 
-  /// w3schools 对应首页地址。
+  /// 来源首页地址。
   final String homeUrl;
 
   /// 手册包含的文章总数。

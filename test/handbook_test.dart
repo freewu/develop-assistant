@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('24 部手册 · 2884 篇文章'), findsOneWidget);
+    expect(find.text('25 部手册 · 3111 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -83,6 +83,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-mysql')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-sqlite')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-dart')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-java27')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -91,6 +92,7 @@ void main() {
     // 每张语言卡片都使用对应语言的品牌图标。
     for (final entry in const {
       'java': 'assets/handbook/java.png',
+      'java27': 'assets/handbook/java.png',
       'php': 'assets/handbook/php.png',
       'python': 'assets/handbook/python.png',
       'cpp': 'assets/handbook/cpp.png',
@@ -723,5 +725,32 @@ void main() {
     expect(spans.length, greaterThan(1));
     final colors = {for (final span in spans) span.style?.color}..remove(null);
     expect(colors.length, greaterThan(1));
+  });
+  testWidgets('手册页：Java 27 手册可打开并展示 API 包文档', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-java27'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-165')), findsOneWidget);
+    expect(
+      find.byKey(const Key('handbook-page-java27-java-io')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('handbook-page-java27-java-io')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'java.io',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Java 27 · java.base',
+    );
+    expect(find.byType(Table), findsWidgets);
   });
 }
