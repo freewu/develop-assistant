@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/app_version.dart';
 import '../l10n/app_i18n.dart';
 import '../l10n/app_language.dart';
 import '../services/command_store.dart';
@@ -13,9 +14,6 @@ import 'widgets/settings_card.dart';
 
 /// 仓库地址，设置页「关于」里展示与复制。
 const String kRepositoryUrl = 'https://github.com/freewu/develop-assistant';
-
-/// 应用版本号，与 pubspec.yaml 的 version 保持一致。
-const String kAppVersion = '1.0.0';
 
 /// 「设置」页：主题模式（跟随系统 / 浅色 / 深色）与界面语言。
 class SettingsPage extends StatelessWidget {

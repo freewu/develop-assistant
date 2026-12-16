@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../core/app_version.dart';
 import '../l10n/app_strings.dart';
 import '../state/settings_controller.dart';
 
@@ -24,8 +25,7 @@ class TrayService {
 
   /// 当前平台是否支持系统托盘。
   static bool get isSupported =>
-      !kIsWeb &&
-      (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+      !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
   /// 是否是「测试里跑起来的」进程。
   ///
@@ -40,6 +40,7 @@ class TrayService {
   /// 一旦被 GC，nativeapi 的 finalizer 会把原生菜单释放掉。
   // ignore: unused_field
   Menu? _menu;
+  MenuItem? _versionItem;
   MenuItem? _showItem;
   MenuItem? _quitItem;
   Window? _window;
@@ -65,12 +66,17 @@ class TrayService {
     if (tray == null) throw StateError('系统不支持托盘图标');
     _icon = tray;
 
+    final strings = AppStrings.of(_settings.language);
     tray.icon = ImageAsset.fromAsset(kTrayIconAsset);
     tray
       ..isIconTemplate = Platform.isMacOS
-      ..setTooltip(AppStrings.of(_settings.language).appTitle);
+      ..setTooltip(appTitleWithVersion(strings.appTitle));
 
-    final strings = AppStrings.of(_settings.language);
+    // 顶部用禁用项展示应用名与版本号，既可见又不会被误点。
+    final version = MenuItem.createWithLabelAndType(
+      appTitleWithVersion(strings.appTitle),
+      MenuItemType.normal,
+    );
     final show = MenuItem.createWithLabelAndType(
       strings.trayShowWindow,
       MenuItemType.normal,
@@ -79,7 +85,11 @@ class TrayService {
       strings.trayQuit,
       MenuItemType.normal,
     );
-    if (show == null || quit == null) throw StateError('创建托盘菜单项失败');
+    if (version == null || show == null || quit == null) {
+      throw StateError('创建托盘菜单项失败');
+    }
+    version.isEnabled = false;
+    _versionItem = version;
     _showItem = show;
     _quitItem = quit;
     show.addListener((event) {
@@ -93,6 +103,8 @@ class TrayService {
     if (menu == null) throw StateError('创建托盘菜单失败');
     _menu = menu;
     menu
+      ..addItem(version)
+      ..addSeparator()
       ..addItem(show)
       ..addSeparator()
       ..addItem(quit);
@@ -149,7 +161,9 @@ class TrayService {
   /// 语言切换后刷新托盘文案与提示。
   void _syncLabels() {
     final strings = AppStrings.of(_settings.language);
-    _icon?.setTooltip(strings.appTitle);
+    final title = appTitleWithVersion(strings.appTitle);
+    _icon?.setTooltip(title);
+    _versionItem?.label = title;
     _showItem?.label = strings.trayShowWindow;
     _quitItem?.label = strings.trayQuit;
   }
