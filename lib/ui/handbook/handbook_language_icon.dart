@@ -22,7 +22,7 @@ class HandbookLanguageIcon extends StatelessWidget {
     'python': 'assets/handbook/python.png',
     'cpp': 'assets/handbook/cpp.png',
     'c': 'assets/handbook/c.png',
-    'c#': 'assets/handbook/cs.png',
+    'cs': 'assets/handbook/cs.png',
     'go': 'assets/handbook/go.png',
     'rust': 'assets/handbook/rust.png',
     'react': 'assets/handbook/react.png',
