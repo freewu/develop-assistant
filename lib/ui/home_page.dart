@@ -4,14 +4,14 @@ import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'commands/commands_tab.dart';
-import 'handbook/handbook_page.dart';
+import 'handbook/handbook_tab.dart';
 import 'settings_page.dart';
 import 'tools/tools_tab.dart';
 
 /// 应用主框架：命令 / 工具 / 手册 / 设置四个页面。
 ///
-/// 宽屏用 [NavigationRail] 侧栏，窄屏用 [NavigationBar] 底部栏；命令与工具 tab
-/// 内部各自维护一个 [Navigator]，所以进到详情后再切换 tab，返回栈不丢。
+/// 宽屏用 [NavigationRail] 侧栏，窄屏用 [NavigationBar] 底部栏；命令 / 工具 /
+/// 手册 tab 内部各自维护一个 [Navigator]，所以进到详情后再切换 tab，返回栈不丢。
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.settings});
 
@@ -36,7 +36,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             CommandsTab(active: _index == 0),
             ToolsTab(active: _index == 1),
-            const HandbookPage(),
+            HandbookTab(active: _index == 2),
             SettingsPage(controller: widget.settings),
           ],
         );

@@ -66,7 +66,7 @@ lib/
   state/                        SettingsController、AppAppearance
   theme/app_theme.dart          深/浅两套 AppPalette，品牌色 kBrandGreen = #0C8918
   ui/commands/                  命令页、手册详情、图标映射、复制动作
-  ui/handbook/                  手册一级页（左侧树形目录 + 搜索，右侧正文）
+  ui/handbook/                  手册页（卡片列表 → 单部手册左树右文阅读页，窄屏目录进抽屉）
   ui/tools/                     内置工具：tools_page（网格 + 搜索）+ tool_catalog（kTools 汇总）
     codec/                      编解码分类（每个工具一个目录：<tool>_page / _lang / defined）
       codec_workbench.dart      输入 / 输出两栏的通用工作台（编码、解码、复制、清空）
