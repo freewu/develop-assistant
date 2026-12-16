@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
 /// 手册标识色：Java 橙、PHP 紫、Python 青、C++ 黄绿、C 绿、C# 紫、Go 青、Rust 橙、React 青、Node.js 绿、Vue 绿、Angular 红，
-/// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿、Swift 橙、MongoDB 绿、PostgreSQL 青、MySQL 橙、SQLite 青。
+/// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿、Swift 橙、MongoDB 绿、PostgreSQL 青、MySQL 橙、SQLite 青、Dart 青。
 Color handbookAccent(String slug) => switch (slug) {
   'java' => AppColors.orange,
   'php' => AppColors.violet,
@@ -28,6 +28,7 @@ Color handbookAccent(String slug) => switch (slug) {
   'postgresql' => AppColors.secondary,
   'mysql' => AppColors.orange,
   'sqlite' => AppColors.secondary,
+  'dart' => AppColors.secondary,
   _ => AppColors.primary,
 };
 
@@ -56,6 +57,7 @@ IconData handbookIcon(String slug) => switch (slug) {
   'postgresql' => Icons.table_chart_rounded,
   'mysql' => Icons.storage_rounded,
   'sqlite' => Icons.data_object_rounded,
+  'dart' => Icons.flutter_dash,
   _ => Icons.menu_book_rounded,
 };
 

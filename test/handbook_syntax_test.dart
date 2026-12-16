@@ -295,6 +295,23 @@ ECHO $name;
     expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
   });
 
+  test('Dart：关键字、内建类型与字符串', () {
+    const code =
+        'final greeting = "Hello";\n'
+        'Future<void> main() async {\n'
+        '  // note\n'
+        '  print(greeting);\n'
+        '}';
+    final tokens = highlightHandbookCode(code, 'dart');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'final'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'async'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'void'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'Future'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"Hello"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '// note'), contains(HandbookTokenKind.comment));
+  });
+
   test('SQL：关键字、类型、字符串与 -- 注释', () {
     const code =
         'SELECT name, age\n'

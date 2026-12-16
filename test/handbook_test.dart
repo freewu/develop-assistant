@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('23 部手册 · 2798 篇文章'), findsOneWidget);
+    expect(find.text('24 部手册 · 2884 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -82,6 +82,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-postgresql')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-mysql')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-sqlite')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-dart')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -112,6 +113,7 @@ void main() {
       'postgresql': 'assets/handbook/postgresql.png',
       'mysql': 'assets/handbook/mysql.png',
       'sqlite': 'assets/handbook/sqlite.png',
+      'dart': 'assets/handbook/dart.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -692,5 +694,34 @@ void main() {
     expect(spans.length, greaterThan(1));
     final colors = {for (final span in spans) span.style?.color}..remove(null);
     expect(colors, isNotEmpty);
+  });
+
+  testWidgets('手册页：Dart 手册可打开并高亮代码', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-dart'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-156')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-page-dart-index')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('handbook-page-dart-index')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'Dart Tutorial',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Dart · Dart Tutorial',
+    );
+    final code = tester.widget<SelectableText>(codeBlockFinder().first);
+    final spans = code.textSpan!.children!.cast<TextSpan>();
+    expect(spans.length, greaterThan(1));
+    final colors = {for (final span in spans) span.style?.color}..remove(null);
+    expect(colors.length, greaterThan(1));
   });
 }

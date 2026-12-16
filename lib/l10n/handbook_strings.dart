@@ -50,6 +50,7 @@ abstract class HandbookStrings {
   String get taglinePostgresql;
   String get taglineMysql;
   String get taglineSqlite;
+  String get taglineDart;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -74,6 +75,7 @@ abstract class HandbookStrings {
     'postgresql' => taglinePostgresql,
     'mysql' => taglineMysql,
     'sqlite' => taglineSqlite,
+    'dart' => taglineDart,
     _ => taglineJava,
   };
 
@@ -161,6 +163,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineMysql => 'MySQL 数据库、SQL 查询、表操作与内置函数参考';
   @override
   String get taglineSqlite => 'SQLite 数据库、SQL 查询、表结构与内置函数参考';
+  @override
+  String get taglineDart => 'Dart 语法、集合、函数、面向对象、异步与 Dart 3 新特性';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -250,6 +254,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineMysql => 'MySQL 資料庫、SQL 查詢、資料表操作與內建函式參考';
   @override
   String get taglineSqlite => 'SQLite 資料庫、SQL 查詢、資料表結構與內建函式參考';
+  @override
+  String get taglineDart => 'Dart 語法、集合、函式、物件導向、非同步與 Dart 3 新特性';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -363,6 +369,9 @@ class _En extends HandbookStrings {
   String get taglineSqlite =>
       'SQLite databases, SQL queries, schema and built-in function reference';
   @override
+  String get taglineDart =>
+      'Dart syntax, collections, functions, OOP, async and Dart 3 features';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -454,6 +463,8 @@ class _Ja extends HandbookStrings {
   String get taglineMysql => 'MySQL のデータベース、SQL クエリ、テーブル操作、組み込み関数リファレンス';
   @override
   String get taglineSqlite => 'SQLite のデータベース、SQL クエリ、テーブル設計、組み込み関数リファレンス';
+  @override
+  String get taglineDart => 'Dart の構文、コレクション、関数、OOP、非同期、Dart 3 の新機能';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -567,6 +578,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineSqlite =>
       'Bases de datos SQLite, consultas SQL, esquemas y referencia de funciones';
+  @override
+  String get taglineDart =>
+      'Sintaxis Dart, colecciones, funciones, POO, asíncrono y novedades de Dart 3';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override
