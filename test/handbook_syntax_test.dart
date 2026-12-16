@@ -28,6 +28,9 @@ void main() {
     expect(normalizeHandbookLanguage('mongodb'), 'javascript');
     expect(normalizeHandbookLanguage('mongosh'), 'javascript');
     expect(normalizeHandbookLanguage('json'), 'javascript');
+    expect(normalizeHandbookLanguage('postgresql'), 'sql');
+    expect(normalizeHandbookLanguage('pgsql'), 'sql');
+    expect(normalizeHandbookLanguage('mysql'), 'sql');
     expect(normalizeHandbookLanguage('c'), 'c');
     expect(normalizeHandbookLanguage('PY'), 'python');
     expect(normalizeHandbookLanguage(''), 'plain');
@@ -285,6 +288,20 @@ ECHO $name;
     expect(kindsOf(tokens, 'if'), contains(HandbookTokenKind.keyword));
     expect(kindsOf(tokens, r'$USER'), contains(HandbookTokenKind.type));
     expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
+  });
+
+  test('SQL：关键字、类型、字符串与 -- 注释', () {
+    const code =
+        'SELECT name, age\n'
+        "FROM users -- note\n"
+        "WHERE city = 'London';";
+    final tokens = highlightHandbookCode(code, 'postgresql');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'SELECT'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'FROM'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'WHERE'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, "'London'"), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '-- note'), contains(HandbookTokenKind.comment));
   });
 
   test('Swift：关键字、内建类型与字符串', () {

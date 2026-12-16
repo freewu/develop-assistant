@@ -32,6 +32,7 @@ String normalizeHandbookLanguage(String lang) {
     'mongodb' ||
     'mongosh' ||
     'json' => 'javascript',
+    'postgresql' || 'pgsql' || 'mysql' || 'sql' => 'sql',
     'ts' || 'typescript' => 'javascript',
     'scss' || 'sass' => 'css',
     'htm' || 'xhtml' || 'xml' || 'vue' => 'html',
@@ -57,6 +58,7 @@ class _LangRules {
     this.types = const <String>{},
     this.hashComments = false,
     this.slashComments = true,
+    this.dashComments = false,
     this.dollarVariables = false,
     this.preprocessor = false,
     this.caseInsensitive = false,
@@ -66,6 +68,7 @@ class _LangRules {
   final Set<String> types;
   final bool hashComments;
   final bool slashComments;
+  final bool dashComments;
   final bool dollarVariables;
   final bool preprocessor;
   final bool caseInsensitive;
@@ -494,6 +497,105 @@ const Set<String> _jsKeywords = <String>{
   'while',
   'with',
   'yield',
+};
+
+const Set<String> _sqlKeywords = <String>{
+  'add',
+  'all',
+  'alter',
+  'and',
+  'any',
+  'as',
+  'asc',
+  'between',
+  'by',
+  'case',
+  'check',
+  'column',
+  'constraint',
+  'create',
+  'cross',
+  'database',
+  'default',
+  'delete',
+  'desc',
+  'distinct',
+  'drop',
+  'else',
+  'end',
+  'exists',
+  'foreign',
+  'from',
+  'full',
+  'group',
+  'having',
+  'ilike',
+  'in',
+  'index',
+  'inner',
+  'insert',
+  'into',
+  'is',
+  'join',
+  'key',
+  'left',
+  'like',
+  'limit',
+  'not',
+  'null',
+  'offset',
+  'on',
+  'or',
+  'order',
+  'outer',
+  'primary',
+  'references',
+  'returning',
+  'right',
+  'select',
+  'set',
+  'table',
+  'then',
+  'top',
+  'truncate',
+  'union',
+  'unique',
+  'update',
+  'values',
+  'view',
+  'when',
+  'where',
+  'with',
+};
+
+const Set<String> _sqlTypes = <String>{
+  'array',
+  'bigint',
+  'bigserial',
+  'bool',
+  'boolean',
+  'bytea',
+  'char',
+  'character',
+  'date',
+  'decimal',
+  'double',
+  'float',
+  'int',
+  'integer',
+  'interval',
+  'json',
+  'jsonb',
+  'money',
+  'numeric',
+  'real',
+  'serial',
+  'smallint',
+  'text',
+  'time',
+  'timestamp',
+  'uuid',
+  'varchar',
 };
 
 const Set<String> _swiftKeywords = <String>{
@@ -1163,6 +1265,12 @@ _LangRules _rulesFor(String language) => switch (language) {
   'css' => const _LangRules(keywords: _cssKeywords, types: _builtinTypes),
   'kotlin' => const _LangRules(keywords: _kotlinKeywords, types: _kotlinTypes),
   'swift' => const _LangRules(keywords: _swiftKeywords, types: _swiftTypes),
+  'sql' => const _LangRules(
+    keywords: _sqlKeywords,
+    types: _sqlTypes,
+    dashComments: true,
+    caseInsensitive: true,
+  ),
   'bash' => const _LangRules(
     keywords: _bashKeywords,
     hashComments: true,
@@ -1213,6 +1321,15 @@ List<HandbookToken> _scan(String code, _LangRules rules, String language) {
         i = end;
         continue;
       }
+    }
+    if (rules.dashComments &&
+        char == '-' &&
+        i + 1 < length &&
+        code[i + 1] == '-') {
+      final end = _lineEnd(code, i);
+      add(code.substring(i, end), HandbookTokenKind.comment);
+      i = end;
+      continue;
     }
     if (rules.hashComments && char == '#') {
       final end = _lineEnd(code, i);

@@ -47,6 +47,7 @@ abstract class HandbookStrings {
   String get taglineBash;
   String get taglineSwift;
   String get taglineMongodb;
+  String get taglinePostgresql;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -68,6 +69,7 @@ abstract class HandbookStrings {
     'bash' => taglineBash,
     'swift' => taglineSwift,
     'mongodb' => taglineMongodb,
+    'postgresql' => taglinePostgresql,
     _ => taglineJava,
   };
 
@@ -149,6 +151,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineSwift => 'Swift 语法、函数、面向对象、并发与 SwiftUI 开发基础';
   @override
   String get taglineMongodb => 'MongoDB 文档数据库、CRUD、聚合、索引与 mongosh 实战';
+  @override
+  String get taglinePostgresql => 'PostgreSQL 数据库、建表、增删改查与 SQL 语法基础';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -232,6 +236,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineSwift => 'Swift 語法、函式、物件導向、並行與 SwiftUI 開發基礎';
   @override
   String get taglineMongodb => 'MongoDB 文件資料庫、CRUD、彙總、索引與 mongosh 實戰';
+  @override
+  String get taglinePostgresql => 'PostgreSQL 資料庫、建表、增刪改查與 SQL 語法基礎';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -336,6 +342,9 @@ class _En extends HandbookStrings {
   String get taglineMongodb =>
       'MongoDB documents, CRUD, aggregation, indexes and mongosh';
   @override
+  String get taglinePostgresql =>
+      'PostgreSQL databases, tables, CRUD and SQL syntax basics';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -421,6 +430,8 @@ class _Ja extends HandbookStrings {
   String get taglineSwift => 'Swift の構文、関数、オブジェクト指向、並行処理、SwiftUI の基礎';
   @override
   String get taglineMongodb => 'MongoDB のドキュメント、CRUD、集計、インデックス、mongosh';
+  @override
+  String get taglinePostgresql => 'PostgreSQL のデータベース、テーブル、CRUD、SQL 構文の基礎';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -525,6 +536,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineMongodb =>
       'Documentos MongoDB, CRUD, agregación, índices y mongosh';
+  @override
+  String get taglinePostgresql =>
+      'Bases de datos PostgreSQL, tablas, CRUD y sintaxis SQL';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

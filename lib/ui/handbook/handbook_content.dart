@@ -327,6 +327,7 @@ class _BlockView extends StatelessWidget {
       'swift' => AppColors.orange,
       'mongodb' || 'mongosh' => AppColors.primary,
       'json' => AppColors.secondary,
+      'sql' || 'postgresql' || 'pgsql' => AppColors.secondary,
       _ => AppColors.primary,
     };
     return Padding(
