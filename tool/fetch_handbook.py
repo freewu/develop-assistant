@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# 教程与参考页，
+"""抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React 教程与参考页，
 生成离线手册数据库。
 
 用法::
@@ -196,6 +196,17 @@ HANDBOOKS = [
             'Rust Errors',
             'Rust Problem Solving',
             'Rust Advanced',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'react',
+        'name': 'React',
+        'home': 'https://www.w3schools.com/react/',
+        'sections': [
+            'React Tutorial',
+            'React Hooks',
         ],
         'ref_section': None,
         'ref_prefix': None,

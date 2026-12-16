@@ -16,6 +16,8 @@ void main() {
     expect(normalizeHandbookLanguage('cs'), 'csharp');
     expect(normalizeHandbookLanguage('golang'), 'go');
     expect(normalizeHandbookLanguage('rs'), 'rust');
+    expect(normalizeHandbookLanguage('jsx'), 'javascript');
+    expect(normalizeHandbookLanguage('react'), 'javascript');
     expect(normalizeHandbookLanguage('c'), 'c');
     expect(normalizeHandbookLanguage('PY'), 'python');
     expect(normalizeHandbookLanguage(''), 'plain');
@@ -165,6 +167,22 @@ ECHO $name;
     expect(kindsOf(tokens, "'a"), contains(HandbookTokenKind.type));
     expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
     expect(kindsOf(tokens, '"{}"'), contains(HandbookTokenKind.string));
+  });
+
+  test('React / JSX：关键字、字符串、数字与注释', () {
+    const code =
+        'import { useState } from "react";\n'
+        '// hook\n'
+        'const [count, setCount] = useState(0);\n'
+        'return <h1>{count}</h1>;\n';
+    final tokens = highlightHandbookCode(code, 'jsx');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'import'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'const'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'return'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, '"react"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '0'), contains(HandbookTokenKind.number));
+    expect(kindsOf(tokens, '// hook'), contains(HandbookTokenKind.comment));
   });
 
   test('HTML：注释、标签名、属性与属性值', () {

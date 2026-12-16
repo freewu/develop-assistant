@@ -38,6 +38,7 @@ abstract class HandbookStrings {
   String get taglineCs;
   String get taglineGo;
   String get taglineRust;
+  String get taglineReact;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -47,6 +48,7 @@ abstract class HandbookStrings {
     'cs' => taglineCs,
     'go' => taglineGo,
     'rust' => taglineRust,
+    'react' => taglineReact,
     _ => taglineJava,
   };
 
@@ -84,7 +86,7 @@ class _ZhHans extends HandbookStrings {
   String get title => '手册';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust 教程与参考，全离线查阅';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React 教程与参考，全离线查阅';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手册 · $pages 篇文章';
   @override
@@ -107,6 +109,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineGo => 'Go 语法、数据类型、函数、结构体与并发基础';
   @override
   String get taglineRust => 'Rust 语法、所有权、借用、数据结构与错误处理';
+  @override
+  String get taglineReact => 'React 组件、JSX、Hooks、表单与常用库';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -146,7 +150,7 @@ class _ZhHant extends HandbookStrings {
   String get title => '手冊';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust 教學與參考，全離線查閱';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React 教學與參考，全離線查閱';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手冊 · $pages 篇文章';
   @override
@@ -169,6 +173,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineGo => 'Go 語法、資料型別、函式、結構體與並發基礎';
   @override
   String get taglineRust => 'Rust 語法、所有權、借用、資料結構與錯誤處理';
+  @override
+  String get taglineReact => 'React 元件、JSX、Hooks、表單與常用函式庫';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -208,7 +214,7 @@ class _En extends HandbookStrings {
   String get title => 'Handbook';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust tutorials and references, fully offline';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React tutorials and references, fully offline';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks handbooks · $pages articles';
@@ -239,6 +245,9 @@ class _En extends HandbookStrings {
   @override
   String get taglineRust =>
       'Rust syntax, ownership, borrowing, data structures and error handling';
+  @override
+  String get taglineReact =>
+      'React components, JSX, hooks, forms and popular libraries';
   @override
   String get searchHint => 'Search all handbooks';
   @override
@@ -280,7 +289,7 @@ class _Ja extends HandbookStrings {
   String get title => 'ハンドブック';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust のチュートリアルとリファレンスをオフラインで';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React のチュートリアルとリファレンスをオフラインで';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks 冊のハンドブック · $pages 記事';
@@ -304,6 +313,8 @@ class _Ja extends HandbookStrings {
   String get taglineGo => 'Go の構文、データ型、関数、構造体、並行処理の基礎';
   @override
   String get taglineRust => 'Rust の構文、所有権、借用、データ構造、エラー処理';
+  @override
+  String get taglineReact => 'React のコンポーネント、JSX、フック、フォーム、人気ライブラリ';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -343,7 +354,7 @@ class _Es extends HandbookStrings {
   String get title => 'Manual';
   @override
   String get subtitle =>
-      'Tutoriales y referencias de Java · PHP · Python · C++ · C · C# · Go · Rust, totalmente sin conexión';
+      'Tutoriales y referencias de Java · PHP · Python · C++ · C · C# · Go · Rust · React, totalmente sin conexión';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks manuales · $pages artículos';
@@ -375,6 +386,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineRust =>
       'Sintaxis, propiedad, préstamos, estructuras y errores de Rust';
+  @override
+  String get taglineReact =>
+      'Componentes, JSX, hooks, formularios y librerías de React';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

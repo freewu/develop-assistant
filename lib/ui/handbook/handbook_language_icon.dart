@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'handbook_style.dart';
 
-/// 手册语言品牌图标：Java / PHP / Python / C++ / C / C# / Go / Rust 各用对应语言的标志，
+/// 手册语言品牌图标：Java / PHP / Python / C++ / C / C# / Go / Rust / React 各用对应语言的标志，
 /// 白色剪影通过 [color] 按当前主题和卡片配色着色。
 class HandbookLanguageIcon extends StatelessWidget {
   const HandbookLanguageIcon({
@@ -25,6 +25,7 @@ class HandbookLanguageIcon extends StatelessWidget {
     'cs': 'assets/handbook/cs.png',
     'go': 'assets/handbook/go.png',
     'rust': 'assets/handbook/rust.png',
+    'react': 'assets/handbook/react.png',
   };
 
   /// 当前语言对应的品牌图标资源路径；未知语言返回 null（走兜底图标）。
