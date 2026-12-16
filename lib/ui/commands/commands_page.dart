@@ -213,7 +213,7 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
   /// 搜索框 + 领域下拉同一行（搜索时下拉让位，搜索框铺满）。
   Widget _filterRow(List<CommandCategory> categories) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+      padding: kFilterBarPadding,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final field = _searchField();
@@ -244,65 +244,15 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
   }
 
   Widget _searchField() {
-    // 固定 40 高：InputDecoration.constraints 只约束外框，内部绘制边框的容器
-    // 仍会按内容高度收缩（曾出现搜索框视觉高度 38、下拉 40 的错位）。
-    return SizedBox(
-      height: kFilterBarHeight,
-      child: TextField(
-        key: const Key('commands-search'),
-        controller: _search,
-        textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 13),
-        onChanged: (value) => setState(() => _query = value),
-        decoration: InputDecoration(
-          isDense: true,
-          filled: true,
-          fillColor: AppColors.surface,
-          hintText: ct.searchHint,
-          hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            size: 17,
-            color: AppColors.textSecondary,
-          ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 38),
-          suffixIcon: _searching
-              ? IconButton(
-                  key: const Key('commands-search-clear'),
-                  tooltip: ct.searchClear,
-                  icon: Icon(
-                    Icons.close_rounded,
-                    size: 16,
-                    color: AppColors.textSecondary,
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 32,
-                    height: 32,
-                  ),
-                  onPressed: _clearSearch,
-                )
-              : null,
-          suffixIconConstraints: const BoxConstraints(minWidth: 38),
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.textSecondary.withValues(alpha: 0.22),
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: AppColors.textSecondary.withValues(alpha: 0.22),
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppColors.primary),
-          ),
-        ),
-      ),
+    return FilterSearchField(
+      fieldKey: const Key('commands-search'),
+      controller: _search,
+      hintText: ct.searchHint,
+      clearTooltip: ct.searchClear,
+      clearKey: const Key('commands-search-clear'),
+      searching: _searching,
+      onChanged: (value) => setState(() => _query = value),
+      onClear: _clearSearch,
     );
   }
 
@@ -509,18 +459,8 @@ class _CategorySelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = BorderSide(
-      color: AppColors.textSecondary.withValues(alpha: 0.22),
-    );
-    return Container(
-      key: const Key('commands-category-box'),
-      height: kFilterBarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: border.color),
-      ),
+    return FilterSelectBox(
+      boxKey: const Key('commands-category-box'),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String?>(
           key: const Key('commands-category'),

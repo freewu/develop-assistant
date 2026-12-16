@@ -182,13 +182,10 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     );
   }
 
-  /// 工具栏：左搜索框 + 分类下拉（与命令页同高、同宽对齐）。
+  /// 工具栏：左搜索框 + 分类下拉（与命令页共用控件，同高、同宽对齐）。
   Widget _buildToolbar() {
-    final border = BorderSide(
-      color: AppColors.textSecondary.withValues(alpha: 0.22),
-    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+      padding: kFilterBarPadding,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final selectWidth = categorySelectWidth(constraints.maxWidth);
@@ -198,59 +195,15 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: TextField(
-                    key: const Key('tools-search'),
+                  child: FilterSearchField(
+                    fieldKey: const Key('tools-search'),
                     controller: _search,
-                    textInputAction: TextInputAction.search,
-                    style: const TextStyle(fontSize: 13),
+                    hintText: t.toolsSearchHint,
+                    clearTooltip: t.toolsSearchClear,
+                    clearKey: const Key('tools-search-clear'),
+                    searching: _searching,
                     onChanged: (value) => setState(() => _query = value),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      fillColor: AppColors.surface,
-                      hintText: t.toolsSearchHint,
-                      hintStyle: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12.5,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        size: 17,
-                        color: AppColors.textSecondary,
-                      ),
-                      prefixIconConstraints: const BoxConstraints(minWidth: 36),
-                      suffixIcon: _searching
-                          ? IconButton(
-                              key: const Key('tools-search-clear'),
-                              tooltip: t.toolsSearchClear,
-                              icon: Icon(
-                                Icons.close_rounded,
-                                size: 16,
-                                color: AppColors.textSecondary,
-                              ),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints.tightFor(
-                                width: 32,
-                                height: 32,
-                              ),
-                              onPressed: _clearSearch,
-                            )
-                          : null,
-                      suffixIconConstraints: const BoxConstraints(minWidth: 36),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: border,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: border,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppColors.primary),
-                      ),
-                    ),
+                    onClear: _clearSearch,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -285,7 +238,7 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     ];
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       itemCount: groups.length,
       itemBuilder: (context, index) {
         final (category, tools) = groups[index];
@@ -398,17 +351,8 @@ class _CategoryDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      key: const Key('tools-category-box'),
-      height: kFilterBarHeight,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.textSecondary.withValues(alpha: 0.22),
-        ),
-      ),
+    return FilterSelectBox(
+      boxKey: const Key('tools-category-box'),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<ToolCategory?>(
           key: const Key('tools-category'),

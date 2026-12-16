@@ -259,16 +259,39 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final commandWidth = tester
-        .getSize(find.byKey(const Key('commands-category-box')))
-        .width;
+    final commandSearch = tester.getRect(
+      find.byKey(const Key('commands-search')),
+    );
+    final commandSelect = tester.getRect(
+      find.byKey(const Key('commands-category-box')),
+    );
+    final commandBorder = _searchBorderRect(
+      tester,
+      const Key('commands-search'),
+    );
+    expect(commandSearch.height, 40);
+    expect(commandSelect.height, commandSearch.height);
+    expect(commandBorder.height, commandSearch.height);
+    expect(commandBorder.top, commandSelect.top);
+    expect(commandBorder.bottom, commandSelect.bottom);
+    final commandWidth = commandSelect.width;
     expect(commandWidth, 220);
 
     await tester.tap(find.text('工具'));
     await tester.pumpAndSettle();
-    final toolsWidth = tester
-        .getSize(find.byKey(const Key('tools-category-box')))
-        .width;
+    final toolsSearch = tester.getRect(find.byKey(const Key('tools-search')));
+    final toolsSelect = tester.getRect(
+      find.byKey(const Key('tools-category-box')),
+    );
+    final toolsBorder = _searchBorderRect(tester, const Key('tools-search'));
+    expect(toolsSearch.height, commandSearch.height);
+    expect(toolsSelect.height, commandSelect.height);
+    expect(toolsBorder.height, commandBorder.height);
+    expect(toolsSearch.top, commandSearch.top);
+    expect(toolsSelect.top, commandSelect.top);
+    expect(toolsBorder.top, commandBorder.top);
+    expect(toolsBorder.bottom, toolsSelect.bottom);
+    final toolsWidth = toolsSelect.width;
     expect(toolsWidth, commandWidth);
 
     // 收起态显示「全部分类」并带图标。
