@@ -10,8 +10,8 @@
 流程：
 
 ```bash
-flutter analyze          # 必须 0 issue
-flutter test             # 必须全绿
+flutter analyze                                      # 必须 0 issue
+flutter test test/<涉及功能>_test.dart               # 只跑本次改动涉及的测试
 git add -A
 git commit -m "<type>: <一句话说明>"
 git push origin main
@@ -19,8 +19,10 @@ git push origin main
 
 要求：
 
-- 提交前 `flutter analyze` 与 `flutter test` 必须通过；改动了原生平台代码时，
-  至少验证 `flutter build windows --debug`（或对应目标平台）能构建。
+- 日常开发提交前 `flutter analyze` 必须 0 issue，并只跑与本次改动相关的测试用例；
+  **不需要每次都跑全量 `flutter test`**。
+- 修改版本号（发版）时再跑全量 `flutter test`，必须全绿。
+- 改动了原生平台代码时，至少验证 `flutter build windows --debug`（或对应目标平台）能构建。
 - 提交信息用中文，遵循 `type: 说明` 形式（`feat` / `fix` / `chore` / `refactor` / `docs` / `test`）。
 - 一个任务一个（或少数几个）逻辑提交，不要把无关改动混在一起。
 - 不要提交构建产物：`build/`、`.dart_tool/`、`.idea/`、`tool/.cache/` 已在 `.gitignore` 中。
