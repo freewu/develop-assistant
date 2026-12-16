@@ -5,6 +5,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的目标 tag（默认取当前 ref），留空即 v<版本号>'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -28,13 +33,16 @@ jobs:
           - platform: android
             os: ubuntu-latest
     env:
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+      REF: ${{ inputs.tag || github.ref }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
 
       - name: Setup Java (Android)
         if: matrix.platform == 'android'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -106,8 +114,12 @@ jobs:
   release:
     name: Publish GitHub Release assets
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -116,10 +128,7 @@ jobs:
           path: dist
 
       - name: Upload assets to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ github.ref_name }}"
           ls -lh dist
           gh release view "$TAG" >/dev/null 2>&1 || \
             gh release create "$TAG" --title "Release $TAG" --generate-notes
