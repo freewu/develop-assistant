@@ -99,7 +99,6 @@ class _HandbookListBodyState extends State<_HandbookListBody>
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final compact = constraints.maxWidth < 560;
           return Row(
             children: [
               Icon(Icons.menu_book_rounded, size: 19, color: AppColors.primary),
@@ -142,20 +141,6 @@ class _HandbookListBodyState extends State<_HandbookListBody>
                   ),
                 ),
               ),
-              if (!compact) ...[
-                const Spacer(),
-                Flexible(
-                  child: Text(
-                    ht.subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                    ),
-                  ),
-                ),
-              ],
             ],
           );
         },
@@ -228,35 +213,25 @@ class _HandbookCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              color.withValues(alpha: 0.9),
-                              color.withValues(alpha: 0.55),
-                            ],
-                          ),
-                        ),
-                        child: HandbookLanguageIcon(
-                          slug: book.slug,
-                          size: 18,
-                          color: AppColors.onPrimary,
-                        ),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withValues(alpha: 0.9),
+                          color.withValues(alpha: 0.55),
+                        ],
                       ),
-                      const Spacer(),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 16,
-                        color: color.withValues(alpha: 0.85),
-                      ),
-                    ],
+                    ),
+                    child: HandbookLanguageIcon(
+                      slug: book.slug,
+                      size: 18,
+                      color: AppColors.onPrimary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(

@@ -189,5 +189,141 @@
       "关联数组可做去重、分组计数与键值映射",
       "内置变量与函数丰富，可与管道和其他命令组合"
     ]
+  },
+  "grep-commands": {
+    "category": "text",
+    "url": "https://wangchujiang.com/linux-command/c/grep.html",
+    "card_summary": "文本与正则匹配、忽略大小写、递归目录、文件过滤、上下文与字节偏移、退出状态判断。",
+    "name": "grep",
+    "tagline": "基础搜索、常用选项、正则表达式、递归筛选与实战组合等 {count} 条命令",
+    "icon": "search-code",
+    "about": "grep（global search regular expression and print out the line）是一种强大的文本搜索工具，它能使用正则表达式搜索文本，并把匹配的行打印出来，用于过滤与搜索特定字符。grep 可以配合多种命令与管道使用，按行匹配、统计、过滤上下文或递归检索目录都非常灵活。",
+    "updated": "2026-12-16",
+    "groups": [
+      {
+        "name": "基础搜索",
+        "emoji": "🔍",
+        "commands": [
+          {"command": "grep \"match_pattern\" file_name", "description": "在文件中搜索包含指定模式的文本行"},
+          {"command": "grep match_pattern file_name", "description": "模式不含空格时可以省略引号"},
+          {"command": "grep \"match_pattern\" file_1 file_2 file_3", "description": "同时在多个文件中查找，结果前会标出文件名"},
+          {"command": "grep -v \"match_pattern\" file_name", "description": "反向查找，输出不包含该模式的所有行"},
+          {"command": "grep -i \"match_pattern\" file_name", "description": "忽略大小写匹配（-y 效果相同）"},
+          {"command": "grep --color=auto \"match_pattern\" file_name", "description": "高亮显示匹配到的文本"},
+          {"command": "grep -q \"test\" filename", "description": "静默模式，不输出内容，通过退出状态判断是否命中"},
+          {"command": "grep -V", "description": "查看 grep 版本信息"},
+          {"command": "grep --help", "description": "查看完整帮助与选项说明"}
+        ]
+      },
+      {
+        "name": "输出控制",
+        "emoji": "📋",
+        "commands": [
+          {"command": "grep -n \"text\" file_name", "description": "显示匹配行并标出行号"},
+          {"command": "grep -o \"text\" file_name", "description": "只输出每行中匹配到的部分"},
+          {"command": "grep -c \"text\" file_name", "description": "统计匹配的行数"},
+          {"command": "grep -l \"text\" file1 file2 file3", "description": "只列出内容匹配的文件名"},
+          {"command": "grep -L \"text\" file1 file2 file3", "description": "只列出内容不匹配的文件名"},
+          {"command": "grep -h \"text\" file_1 file_2", "description": "多文件搜索时不显示文件名"},
+          {"command": "grep -H \"text\" file_name", "description": "始终在结果前显示文件名"},
+          {"command": "grep -m 3 \"text\" file_name", "description": "找到指定行数后停止查找（--max-count）"},
+          {"command": "grep -s \"text\" file_name", "description": "不显示文件不存在或无权限等错误信息"},
+          {"command": "grep -a \"text\" binary_file", "description": "不忽略二进制数据，当作普通文本搜索"},
+          {"command": "grep -b \"text\" file_name", "description": "显示匹配行在输入中的字节偏移"}
+        ]
+      },
+      {
+        "name": "匹配模式与正则",
+        "emoji": "🔤",
+        "commands": [
+          {"command": "grep -E \"[1-9]+\" file_name", "description": "使用扩展正则表达式（等同于 egrep）"},
+          {"command": "egrep \"[1-9]+\" file_name", "description": "egrep 写法，等价于 grep -E"},
+          {"command": "grep -P \"(\\d{3}\\-){2}\\d{4}\" file_name", "description": "使用 Perl 正则表达式，支持 \\d 等语法"},
+          {"command": "grep -F \"a.b\" file_name", "description": "把模式当作固定字符串，不解析正则元字符"},
+          {"command": "grep -G \"pattern\" file_name", "description": "使用基本正则表达式（默认行为）"},
+          {"command": "grep -e \"is\" -e \"line\" file_name", "description": "用多个 -e 指定多个匹配模式"},
+          {"command": "echo \"this is a text line\" | grep -e \"is\" -e \"line\" -o", "description": "多模式匹配并只输出命中的片段"},
+          {"command": "grep -f patfile file_name", "description": "从模式文件逐行读取匹配样式"},
+          {"command": "echo \"aaa bbb ccc ddd eee\" | grep -f patfile -o", "description": "用模式文件匹配并只输出命中的片段"},
+          {"command": "grep -w \"grep\" file_name", "description": "只显示完全匹配整个单词的行"},
+          {"command": "grep -x \"grep\" file_name", "description": "只显示整行完全匹配的行"}
+        ]
+      },
+      {
+        "name": "正则元字符",
+        "emoji": "🧩",
+        "commands": [
+          {"command": "grep '^grep' file_name", "description": "^ 锚定行首，匹配以 grep 开头的行"},
+          {"command": "grep 'grep$' file_name", "description": "$ 锚定行尾，匹配以 grep 结尾的行"},
+          {"command": "grep 'gr.p' file_name", "description": ". 匹配任意非换行字符，如 gr 后接一个字符再接 p"},
+          {"command": "grep '^ *grep' file_name", "description": "匹配以零个或多个空格开头并紧跟 grep 的行"},
+          {"command": "grep '[Gg]rep' file_name", "description": "[] 匹配指定范围内的一个字符，如 G 或 g"},
+          {"command": "grep '[^A-Z]rep' file_name", "description": "[^] 匹配不在指定范围内的字符"},
+          {"command": "grep '\\(love\\)' file_name", "description": "标记子表达式，如 \\(love\\) 中的 love 可被反向引用"},
+          {"command": "grep '\\<grep' file_name", "description": "\\< 锚定单词开头，匹配以 grep 开头的单词"},
+          {"command": "grep 'grep\\>' file_name", "description": "\\> 锚定单词结尾，匹配以 grep 结尾的单词"},
+          {"command": "grep 'o\\{5\\}' file_name", "description": "匹配连续 5 个 o（o\\{m\\} 重复 m 次）"},
+          {"command": "grep 'o\\{5,\\}' file_name", "description": "匹配至少 5 个连续的 o（o\\{m,\\} 至少 m 次）"},
+          {"command": "grep 'o\\{5,10\\}' file_name", "description": "匹配 5 到 10 个连续的 o（o\\{m,n\\} 重复 m~n 次）"},
+          {"command": "grep 'G\\w*p' file_name", "description": "\\w 匹配字母、数字和下划线，相当于 [A-Za-z0-9_]"},
+          {"command": "grep 'G\\W*p' file_name", "description": "\\W 匹配非单词字符，如标点符号"},
+          {"command": "grep '\\bgrep\\b' file_name", "description": "\\b 是单词边界，只匹配完整的 grep"}
+        ]
+      },
+      {
+        "name": "递归与文件筛选",
+        "emoji": "📁",
+        "commands": [
+          {"command": "grep \"text\" . -r -n", "description": "在当前目录递归搜索并显示行号"},
+          {"command": "grep -r \"text\" /var/log", "description": "递归搜索指定目录下的所有文件"},
+          {"command": "grep -R \"text\" /path", "description": "与 -r 相同，但会跟随所有符号链接"},
+          {"command": "grep 'main()' . -r --include='*.php' --include='*.html'", "description": "只在指定通配符文件中递归搜索"},
+          {"command": "grep \"main()\" . -r --exclude=\"README\"", "description": "搜索时排除指定文件名"},
+          {"command": "grep \"main()\" . -r --exclude-dir=\".git\"", "description": "搜索时排除指定目录"},
+          {"command": "grep \"main()\" . -r --exclude-from filelist", "description": "排除清单文件中列出的文件"},
+          {"command": "grep -r -l \"text\" .", "description": "递归搜索并只输出包含匹配内容的文件名"},
+          {"command": "grep -d recurse \"text\" .", "description": "指定目录时递归查找，效果同 -r"},
+          {"command": "grep -d skip \"text\" .", "description": "指定目录时跳过，不进入子目录"}
+        ]
+      },
+      {
+        "name": "上下文与实战",
+        "emoji": "🧪",
+        "commands": [
+          {"command": "seq 10 | grep \"5\" -A 3", "description": "显示匹配行及其后 3 行"},
+          {"command": "seq 10 | grep \"5\" -B 3", "description": "显示匹配行及其前 3 行"},
+          {"command": "seq 10 | grep \"5\" -C 3", "description": "显示匹配行前后各 3 行"},
+          {"command": "echo -e \"a\\nb\\nc\\na\\nb\\nc\" | grep a -A 1", "description": "多组匹配结果之间会用 -- 作为分隔符"},
+          {"command": "echo \"gun is not unix\" | grep -b -o \"not\"", "description": "-b 与 -o 连用输出匹配内容的字节偏移和内容"},
+          {"command": "printf 'abc\\ngun is not unix\\n' | grep -b -o \"not\"", "description": "字节偏移从整个输入开头计算，起始值为 0"},
+          {"command": "history | grep git", "description": "搜索命令行历史里输入过的 git 记录"},
+          {"command": "cat file_name | grep \"text\" -n", "description": "从管道读取内容并显示匹配行号"},
+          {"command": "echo this is a test line. | grep -o -E \"[a-z]+\\.\"", "description": "结合 -o 与 -E 提取匹配的部分"},
+          {"command": "grep \"aaa\" file* -lZ | xargs -0 rm", "description": "以 NUL 分隔匹配文件名并通过 xargs 安全处理"},
+          {"command": "ps aux | grep nginx", "description": "在进程列表中快速筛选包含关键字的进程"},
+          {"command": "grep -r \"TODO\" src/ --exclude-dir=.git", "description": "递归搜索代码里的 TODO 标记并排除 .git"}
+        ]
+      }
+    ],
+    "recipes": [
+      {"name": "搜索日志中的错误", "command": "grep -n \"ERROR\" app.log"},
+      {"name": "忽略大小写递归搜索", "command": "grep -r -i \"todo\" src/"},
+      {"name": "统计匹配行数", "command": "grep -c \"404\" access.log"},
+      {"name": "查看匹配前后文", "command": "grep -C 3 \"timeout\" app.log"}
+    ],
+    "faqs": [
+      {"question": "grep -E、grep -P 和 egrep 有什么区别？", "answer": "默认 grep 使用基本正则（BRE）；-E 使用扩展正则（ERE），支持 +、?、| 等，等价于 egrep；-P 使用 Perl 正则，支持 \\d、断言等更丰富的语法。"},
+      {"question": "为什么 grep 搜索目录时要加 -r？", "answer": "默认 grep 只处理文件；遇到目录会直接报错。加 -r 会递归遍历目录，-R 则还会跟随所有符号链接。"},
+      {"question": "怎么让 grep 只列出包含匹配内容的文件名？", "answer": "使用 -l（--files-with-matches）只输出文件名；想知道哪些文件不匹配则用 -L（--files-without-match）。"},
+      {"question": "grep -q 通常用在哪里？", "answer": "-q 是静默模式，不输出任何内容；命令命中时退出状态为 0，未命中为非 0，常配合 if 语句或脚本条件判断使用。"},
+      {"question": "搜索二进制文件或遇到权限错误怎么办？", "answer": "二进制文件加 -a（--text）当作文本处理；不想看到权限不足或文件不存在的提示可以加 -s（--no-messages）。"}
+    ],
+    "highlights": [
+      "支持基本正则、扩展正则（-E）与 Perl 正则（-P）",
+      "可按行号、匹配片段、计数或文件名等形式输出结果",
+      "支持递归目录搜索与 --include / --exclude 文件过滤",
+      "可用 -A / -B / -C 展示匹配上下文，-b 查看字节偏移",
+      "静默模式 -q 通过退出状态判断是否命中，便于脚本使用"
+    ]
   }
 }

@@ -17,9 +17,6 @@ abstract class HandbookStrings {
   /// 工具卡片与页面标题。
   String get title;
 
-  /// 标题右侧的一句话说明。
-  String get subtitle;
-
   /// 列出总览：`{0}` 部手册，`{1}` 篇文章。
   String overview(int handbooks, int pages);
 
@@ -91,9 +88,6 @@ class _ZhHans extends HandbookStrings {
   @override
   String get title => '手册';
   @override
-  String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular 教程与参考，全离线查阅';
-  @override
   String overview(int handbooks, int pages) => '$handbooks 部手册 · $pages 篇文章';
   @override
   String pageCount(int count) => '$count 篇';
@@ -161,9 +155,6 @@ class _ZhHant extends HandbookStrings {
   @override
   String get title => '手冊';
   @override
-  String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular 教學與參考，全離線查閱';
-  @override
   String overview(int handbooks, int pages) => '$handbooks 部手冊 · $pages 篇文章';
   @override
   String pageCount(int count) => '$count 篇';
@@ -230,9 +221,6 @@ class _En extends HandbookStrings {
 
   @override
   String get title => 'Handbook';
-  @override
-  String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular tutorials and references, fully offline';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks handbooks · $pages articles';
@@ -315,9 +303,6 @@ class _Ja extends HandbookStrings {
   @override
   String get title => 'ハンドブック';
   @override
-  String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular のチュートリアルとリファレンスをオフラインで';
-  @override
   String overview(int handbooks, int pages) =>
       '$handbooks 冊のハンドブック · $pages 記事';
   @override
@@ -385,9 +370,6 @@ class _Es extends HandbookStrings {
 
   @override
   String get title => 'Manual';
-  @override
-  String get subtitle =>
-      'Tutoriales y referencias de Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular, totalmente sin conexión';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks manuales · $pages artículos';

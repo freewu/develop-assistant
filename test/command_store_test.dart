@@ -121,6 +121,31 @@ void main() {
     );
   });
 
+  test('自定义整理的 grep 速查已并入「文本处理与查找」', () {
+    final sheet = store.cheatSheetBySlug('grep-commands');
+    expect(sheet, isNotNull);
+    expect(sheet!.name, 'grep');
+    expect(sheet.categoryKey, 'text');
+    expect(sheet.url, 'https://wangchujiang.com/linux-command/c/grep.html');
+    expect(sheet.commandCount, 68);
+    expect(sheet.groupCount, 6);
+
+    final detail = store.detail(sheet.id)!;
+    expect(detail.about, contains('global search regular expression'));
+    expect(
+      detail.groups.any(
+        (group) => group.commands.any(
+          (c) => c.command == 'grep "match_pattern" file_name',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      store.search('grep -b -o "not"').where((hit) => hit.sheetId == sheet.id),
+      isNotEmpty,
+    );
+  });
+
   test('按名称搜索命令集', () {
     final sheets = store.searchSheets('git');
     expect(sheets, isNotEmpty);
