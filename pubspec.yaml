@@ -1,5 +1,5 @@
 name: develop_assistant
-description: "开发者助手：命令行速查、开发者工具与设置"
+description: "开发助手：命令行速查、开发者工具与设置"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

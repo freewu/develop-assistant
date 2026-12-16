@@ -1,4 +1,4 @@
-# develop-assistant —— 开发者助手（命令速查 + 工具 + 设置）
+# develop-assistant —— 开发助手（命令速查 + 工具 + 设置）
 #
 #   常用：just check · just test · just windows · just build-windows
 #   列表：直接执行 just（不带参数）

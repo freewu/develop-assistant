@@ -28,7 +28,7 @@ git push origin main
 
 ## 项目概况
 
-Flutter 应用「开发者助手」，四个 tab：**命令（速查）/ 工具 / 手册 / 设置**，全离线可用。
+Flutter 应用「开发助手」，四个 tab：**命令（速查）/ 工具 / 手册 / 设置**，全离线可用。
 
 支持平台：`android` · `ios` · `windows` · `macos` · `linux`（**不含 web**）。
 

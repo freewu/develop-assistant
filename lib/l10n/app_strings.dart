@@ -253,7 +253,7 @@ class _EnStrings extends AppStrings {
   const _EnStrings();
 
   @override
-  String get appTitle => 'Developer Assistant';
+  String get appTitle => 'Develop Assistant';
   @override
   String get navCommands => 'Commands';
   @override

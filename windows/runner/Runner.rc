@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "cab.geek" "\0"
-            VALUE "FileDescription", "Developer Assistant" "\0"
+            VALUE "FileDescription", "开发助手" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "develop_assistant" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 cab.geek. All rights reserved." "\0"
             VALUE "OriginalFilename", "develop_assistant.exe" "\0"
-            VALUE "ProductName", "Developer Assistant" "\0"
+            VALUE "ProductName", "开发助手" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
