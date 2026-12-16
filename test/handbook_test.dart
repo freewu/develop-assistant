@@ -1,20 +1,28 @@
 import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
+import 'package:develop_assistant/theme/app_theme.dart';
 import 'package:develop_assistant/ui/handbook/handbook_language_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 「手册」独立一级入口：卡片列表 → 单部手册的左右两栏阅读页。
 void main() {
-  Future<void> pumpHandbook(WidgetTester tester, {Size? size}) async {
+  Future<void> pumpHandbook(
+    WidgetTester tester, {
+    Size? size,
+    AppThemeMode themeMode = AppThemeMode.system,
+  }) async {
     tester.view.physicalSize = size ?? const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
       DevelopAssistantApp(
-        settings: SettingsController(language: AppLanguage.zhHans),
+        settings: SettingsController(
+          language: AppLanguage.zhHans,
+          themeMode: themeMode,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -30,6 +38,20 @@ void main() {
         w.key is ValueKey<String> &&
         (w.key! as ValueKey<String>).value.startsWith('handbook-code-'),
   );
+
+  testWidgets('深色模式下手册卡片图标保持白色前景', (tester) async {
+    await pumpHandbook(tester, themeMode: AppThemeMode.dark);
+
+    expect(AppColors.active.isDark, isTrue);
+    final icon = tester.widget<Image>(
+      find.descendant(
+        of: find.byKey(const Key('handbook-card-java')),
+        matching: find.byType(Image),
+      ),
+    );
+    expect(icon.color, AppColors.onSwatchLight);
+    expect(icon.color, isNot(AppColors.onPrimary));
+  });
 
   testWidgets('手册页：列表卡片进入 PHP 阅读页，目录与搜索可切换文章', (tester) async {
     await pumpHandbook(tester);

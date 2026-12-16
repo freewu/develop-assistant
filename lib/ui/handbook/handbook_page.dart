@@ -230,7 +230,7 @@ class _HandbookCard extends StatelessWidget {
                     child: HandbookLanguageIcon(
                       slug: book.slug,
                       size: 18,
-                      color: AppColors.onPrimary,
+                      color: AppColors.onSwatchLight,
                     ),
                   ),
                   const SizedBox(height: 8),

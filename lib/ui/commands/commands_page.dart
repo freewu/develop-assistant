@@ -607,7 +607,7 @@ class _SheetCard extends StatelessWidget {
                   child: Icon(
                     commandIcon(sheet.icon),
                     size: 18,
-                    color: AppColors.onPrimary,
+                    color: AppColors.onSwatchLight,
                   ),
                 ),
                 const SizedBox(height: 8),

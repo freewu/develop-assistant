@@ -559,7 +559,7 @@ class _ToolTileState extends State<_ToolTile> {
                       child: Icon(
                         tool.icon,
                         size: 18,
-                        color: AppColors.onPrimary,
+                        color: AppColors.onSwatchLight,
                       ),
                     ),
                     const SizedBox(height: 8),
