@@ -49,6 +49,11 @@ void main() {
     expect(find.byKey(const Key('handbook-card-nodejs')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-vue')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-angular')), findsOneWidget);
+    // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
+    expect(
+      tester.getSize(find.byKey(const Key('handbook-card-java'))),
+      const Size(168, 118),
+    );
     // 每张语言卡片都使用对应语言的品牌图标。
     for (final entry in const {
       'java': 'assets/handbook/java.png',

@@ -173,25 +173,23 @@ class _HandbookListBodyState extends State<_HandbookListBody>
         ),
       );
     }
-    return GridView.builder(
+    return SingleChildScrollView(
       key: const Key('handbook-grid'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 420,
-        mainAxisExtent: 164,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final book in data.books)
+            _HandbookCard(book: book, onTap: () => _open(data.store, book)),
+        ],
       ),
-      itemCount: data.books.length,
-      itemBuilder: (context, index) {
-        final book = data.books[index];
-        return _HandbookCard(book: book, onTap: () => _open(data.store, book));
-      },
     );
   }
 }
 
-/// 手册卡片：沿用「命令」页速查卡片的渐变风格，多一行简介与统计。
+/// 手册卡片：尺寸与「工具」页的小卡片一致（168 × 118），
+/// 沿用渐变风格，保留品牌图标、名称、简介与统计。
 class _HandbookCard extends StatelessWidget {
   const _HandbookCard({required this.book, required this.onTap});
 
@@ -201,109 +199,114 @@ class _HandbookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = handbookAccent(book.slug);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.16),
-            AppColors.surface,
-            AppColors.surface,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          key: Key('handbook-card-${book.slug}'),
+    return SizedBox(
+      width: 168,
+      height: 118,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color.withValues(alpha: 0.16),
+              AppColors.surface,
+              AppColors.surface,
+            ],
+          ),
           borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(11),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            color.withValues(alpha: 0.9),
-                            color.withValues(alpha: 0.55),
-                          ],
+          border: Border.all(color: color.withValues(alpha: 0.3)),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            key: Key('handbook-card-${book.slug}'),
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              color.withValues(alpha: 0.9),
+                              color.withValues(alpha: 0.55),
+                            ],
+                          ),
+                        ),
+                        child: HandbookLanguageIcon(
+                          slug: book.slug,
+                          size: 18,
+                          color: AppColors.onPrimary,
                         ),
                       ),
-                      child: HandbookLanguageIcon(
-                        slug: book.slug,
-                        size: 20,
-                        color: AppColors.onPrimary,
+                      const Spacer(),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 16,
+                        color: color.withValues(alpha: 0.85),
                       ),
-                    ),
-                    const Spacer(),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 16,
-                      color: color.withValues(alpha: 0.85),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  book.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: Text(
-                    ht.tagline(book.slug),
-                    maxLines: 2,
+                  const SizedBox(height: 8),
+                  Text(
+                    book.name,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11.5,
-                      height: 1.4,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.article_outlined,
-                      size: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        '${ht.pageCount(book.pageCount)} · '
-                        '${ht.sectionCount(book.sectionCount)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 10.5,
-                        ),
+                  const SizedBox(height: 4),
+                  Expanded(
+                    child: Text(
+                      ht.tagline(book.slug),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10.5,
+                        height: 1.4,
                       ),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.article_outlined,
+                        size: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '${ht.pageCount(book.pageCount)} · '
+                          '${ht.sectionCount(book.sectionCount)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
