@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('22 部手册 · 2615 篇文章'), findsOneWidget);
+    expect(find.text('23 部手册 · 2798 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -81,6 +81,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-mongodb')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-postgresql')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-mysql')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-sqlite')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -110,6 +111,7 @@ void main() {
       'mongodb': 'assets/handbook/mongodb.png',
       'postgresql': 'assets/handbook/postgresql.png',
       'mysql': 'assets/handbook/mysql.png',
+      'sqlite': 'assets/handbook/sqlite.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -652,6 +654,38 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
       'MySQL · MySQL Tutorial',
+    );
+    final code = tester.widget<SelectableText>(codeBlockFinder().first);
+    final spans = code.textSpan!.children!.cast<TextSpan>();
+    expect(spans.length, greaterThan(1));
+    final colors = {for (final span in spans) span.style?.color}..remove(null);
+    expect(colors, isNotEmpty);
+  });
+
+  testWidgets('手册页：SQLite 手册可打开并高亮 SQL 代码', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-sqlite'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-150')), findsOneWidget);
+    expect(
+      find.byKey(const Key('handbook-page-sqlite-default')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('handbook-page-sqlite-default')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'SQLite Tutorial',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'SQLite · SQLite Tutorial',
     );
     final code = tester.widget<SelectableText>(codeBlockFinder().first);
     final spans = code.textSpan!.children!.cast<TextSpan>();

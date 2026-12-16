@@ -329,6 +329,7 @@ class _BlockView extends StatelessWidget {
       'json' => AppColors.secondary,
       'sql' || 'postgresql' || 'pgsql' => AppColors.secondary,
       'mysql' => AppColors.orange,
+      'sqlite' => AppColors.secondary,
       _ => AppColors.primary,
     };
     return Padding(

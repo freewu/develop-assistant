@@ -32,7 +32,7 @@ String normalizeHandbookLanguage(String lang) {
     'mongodb' ||
     'mongosh' ||
     'json' => 'javascript',
-    'postgresql' || 'pgsql' || 'mysql' || 'sql' => 'sql',
+    'postgresql' || 'pgsql' || 'mysql' || 'sqlite' || 'sql' => 'sql',
     'ts' || 'typescript' => 'javascript',
     'scss' || 'sass' => 'css',
     'htm' || 'xhtml' || 'xml' || 'vue' => 'html',

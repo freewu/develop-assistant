@@ -31,6 +31,7 @@ void main() {
     expect(normalizeHandbookLanguage('postgresql'), 'sql');
     expect(normalizeHandbookLanguage('pgsql'), 'sql');
     expect(normalizeHandbookLanguage('mysql'), 'sql');
+    expect(normalizeHandbookLanguage('sqlite'), 'sql');
     expect(
       kindsOf(highlightHandbookCode('SELECT 1 FROM t;', 'mysql'), 'SELECT'),
       contains(HandbookTokenKind.keyword),

@@ -49,6 +49,7 @@ abstract class HandbookStrings {
   String get taglineMongodb;
   String get taglinePostgresql;
   String get taglineMysql;
+  String get taglineSqlite;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -72,6 +73,7 @@ abstract class HandbookStrings {
     'mongodb' => taglineMongodb,
     'postgresql' => taglinePostgresql,
     'mysql' => taglineMysql,
+    'sqlite' => taglineSqlite,
     _ => taglineJava,
   };
 
@@ -157,6 +159,8 @@ class _ZhHans extends HandbookStrings {
   String get taglinePostgresql => 'PostgreSQL 数据库、建表、增删改查与 SQL 语法基础';
   @override
   String get taglineMysql => 'MySQL 数据库、SQL 查询、表操作与内置函数参考';
+  @override
+  String get taglineSqlite => 'SQLite 数据库、SQL 查询、表结构与内置函数参考';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -244,6 +248,8 @@ class _ZhHant extends HandbookStrings {
   String get taglinePostgresql => 'PostgreSQL 資料庫、建表、增刪改查與 SQL 語法基礎';
   @override
   String get taglineMysql => 'MySQL 資料庫、SQL 查詢、資料表操作與內建函式參考';
+  @override
+  String get taglineSqlite => 'SQLite 資料庫、SQL 查詢、資料表結構與內建函式參考';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -354,6 +360,9 @@ class _En extends HandbookStrings {
   String get taglineMysql =>
       'MySQL databases, SQL queries, tables and built-in function reference';
   @override
+  String get taglineSqlite =>
+      'SQLite databases, SQL queries, schema and built-in function reference';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -443,6 +452,8 @@ class _Ja extends HandbookStrings {
   String get taglinePostgresql => 'PostgreSQL のデータベース、テーブル、CRUD、SQL 構文の基礎';
   @override
   String get taglineMysql => 'MySQL のデータベース、SQL クエリ、テーブル操作、組み込み関数リファレンス';
+  @override
+  String get taglineSqlite => 'SQLite のデータベース、SQL クエリ、テーブル設計、組み込み関数リファレンス';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -553,6 +564,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineMysql =>
       'Bases de datos MySQL, consultas SQL, tablas y referencia de funciones';
+  @override
+  String get taglineSqlite =>
+      'Bases de datos SQLite, consultas SQL, esquemas y referencia de funciones';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override
