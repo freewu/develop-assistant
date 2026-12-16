@@ -14,6 +14,7 @@ class ToolField extends StatelessWidget {
     this.inputFormatters,
     this.monospace = true,
     this.maxLines = 1,
+    this.fieldKey,
   });
 
   final TextEditingController controller;
@@ -24,9 +25,13 @@ class ToolField extends StatelessWidget {
   final bool monospace;
   final int maxLines;
 
+  /// 输入框本身的 Key（外层 [ToolField] 的 key 传不到 TextField）。
+  final Key? fieldKey;
+
   @override
   Widget build(BuildContext context) {
     return TextField(
+      key: fieldKey,
       controller: controller,
       onChanged: onChanged,
       keyboardType: keyboardType,

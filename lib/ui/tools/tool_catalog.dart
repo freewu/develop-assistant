@@ -44,8 +44,12 @@ import 'formatter/svg_formatter/defined.dart';
 import 'generator/cron_rules/defined.dart';
 import 'generator/gitignore_generator/defined.dart';
 import 'generator/htpasswd_generator/defined.dart';
+import 'generator/iptables_rules/defined.dart';
+import 'generator/nginx_config/defined.dart';
 import 'generator/mock_data/defined.dart';
 import 'generator/password_generator/defined.dart';
+import 'generator/robots_txt_generator/defined.dart';
+import 'generator/tc_rules/defined.dart';
 import 'other/config_convert/defined.dart';
 import 'other/jsonl_convert/defined.dart';
 import 'hash/hash_value/defined.dart';
@@ -128,6 +132,10 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   gitignoreGeneratorTool,
   htpasswdGeneratorTool,
   passwordGeneratorTool,
+  robotsTxtGeneratorTool,
+  iptablesRulesTool,
+  tcRulesTool,
+  nginxConfigTool,
   // 哈希
   hashValueTool,
   sha3HashTool,
