@@ -21,7 +21,10 @@ git push origin main
 
 - 日常开发提交前 `flutter analyze` 必须 0 issue，并只跑与本次改动相关的测试用例；
   **不需要每次都跑全量 `flutter test`**。
-- 修改版本号（发版）时再跑全量 `flutter test`，必须全绿。
+- 修改版本号（发版）时再跑全量 `flutter test`，必须全绿；并同步修改 `pubspec.yaml` 的 `version` 与 `lib/core/app_version.dart` 的 `kAppVersion`。
+- 每次修改版本号发版时，必须：
+  1. 汇总本版本的更新内容，写成中文 GitHub Release 说明（按新增 / 修复 / 优化等分类，重点写用户可见变化）。
+  2. 打并推送版本 tag（`v<版本号>`），触发 GitHub Actions 编译 **Windows / Linux / macOS / Android / iOS** 五个平台的产物并发布到对应 GitHub Release。
 - 改动了原生平台代码时，至少验证 `flutter build windows --debug`（或对应目标平台）能构建。
 - 提交信息用中文，遵循 `type: 说明` 形式（`feat` / `fix` / `chore` / `refactor` / `docs` / `test`）。
 - 一个任务一个（或少数几个）逻辑提交，不要把无关改动混在一起。
