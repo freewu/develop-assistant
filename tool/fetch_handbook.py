@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""抓取 w3schools 的 Java / PHP / Python / C++ 教程与参考页，生成离线手册数据库。
+"""抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# 教程与参考页，
+生成离线手册数据库。
 
 用法::
 
@@ -134,6 +135,70 @@ HANDBOOKS = [
         ],
         'ref_section': 'C++ Reference',
         'ref_prefix': 'cpp_ref_',
+    },
+    {
+        'slug': 'c',
+        'name': 'C',
+        'home': 'https://www.w3schools.com/c/',
+        'sections': [
+            'C Tutorial',
+            'C Functions',
+            'C Files',
+            'C Structures',
+            'C Enums',
+            'C Memory',
+            'C Errors',
+            'C Problem Solving',
+            'C Projects',
+            'C More',
+            'C DSA',
+            'C Examples',
+            'C Reference',
+        ],
+        'ref_section': 'C Reference',
+        'ref_prefix': 'c_ref_',
+    },
+    {
+        'slug': 'cs',
+        'name': 'C#',
+        'home': 'https://www.w3schools.com/cs/index.php',
+        'sections': [
+            'C# Tutorial',
+            'C# Methods',
+            'C# Classes',
+            'C# Errors',
+            'C# Problem Solving',
+            'C# Data Structures',
+            'C# Advanced',
+            'C# How To',
+            'C# Examples',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'go',
+        'name': 'Go',
+        'home': 'https://www.w3schools.com/go/',
+        'sections': [
+            'Go Tutorial',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'rust',
+        'name': 'Rust',
+        'home': 'https://www.w3schools.com/rust/',
+        'sections': [
+            'Rust Tutorial',
+            'Rust Data Structures',
+            'Rust Errors',
+            'Rust Problem Solving',
+            'Rust Advanced',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
     },
 ]
 

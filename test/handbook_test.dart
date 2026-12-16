@@ -34,18 +34,27 @@ void main() {
   testWidgets('手册页：列表卡片进入 PHP 阅读页，目录与搜索可切换文章', (tester) async {
     await pumpHandbook(tester);
 
-    // 一级页是 Java / PHP / Python / C++ 四张卡片，而不是直接展开目录树。
+    // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
+    expect(find.text('8 部手册 · 1107 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-cpp')), findsOneWidget);
-    // 每张语言卡片都使用对应语言的品牌图标（Java / PHP / Python / C++）。
+    expect(find.byKey(const Key('handbook-card-c')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-cs')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-go')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-rust')), findsOneWidget);
+    // 每张语言卡片都使用对应语言的品牌图标。
     for (final entry in const {
       'java': 'assets/handbook/java.png',
       'php': 'assets/handbook/php.png',
       'python': 'assets/handbook/python.png',
       'cpp': 'assets/handbook/cpp.png',
+      'c': 'assets/handbook/c.png',
+      'cs': 'assets/handbook/cs.png',
+      'go': 'assets/handbook/go.png',
+      'rust': 'assets/handbook/rust.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -178,5 +187,59 @@ void main() {
     final code = tester.widget<SelectableText>(codeBlockFinder().first);
     final spans = code.textSpan!.children!.cast<TextSpan>();
     expect(spans.length, greaterThan(1));
+  });
+
+  testWidgets('手册页：C / C# / Go / Rust 手册可打开并高亮代码', (tester) async {
+    await pumpHandbook(tester);
+
+    const additions = [
+      (slug: 'c', sectionId: 45, first: 'c-index', firstTitle: 'C Tutorial'),
+      (slug: 'cs', sectionId: 58, first: 'cs-index', firstTitle: 'C# Tutorial'),
+      (slug: 'go', sectionId: 67, first: 'go-index', firstTitle: 'Go Tutorial'),
+      (
+        slug: 'rust',
+        sectionId: 68,
+        first: 'rust-index',
+        firstTitle: 'Rust Tutorial',
+      ),
+    ];
+
+    for (final item in additions) {
+      await tester.tap(find.byKey(Key('handbook-card-${item.slug}')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+      expect(
+        find.byKey(Key('handbook-section-${item.sectionId}')),
+        findsOneWidget,
+      );
+      expect(find.byKey(Key('handbook-page-${item.first}')), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('handbook-article-title')))
+            .data,
+        item.firstTitle,
+      );
+
+      await tester.tap(find.byKey(Key('handbook-page-${item.slug}-syntax')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('handbook-article-title')))
+            .data,
+        endsWith('Syntax'),
+      );
+
+      final code = tester.widget<SelectableText>(codeBlockFinder().first);
+      final spans = code.textSpan!.children!.cast<TextSpan>();
+      expect(spans.length, greaterThan(1));
+      final colors = {for (final span in spans) span.style?.color}
+        ..remove(null);
+      expect(colors.length, greaterThan(1));
+
+      await tester.tap(find.byKey(const Key('handbook-back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('handbook-card-${item.slug}')), findsOneWidget);
+    }
   });
 }

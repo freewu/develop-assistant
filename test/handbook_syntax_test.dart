@@ -13,6 +13,10 @@ void main() {
   test('语言别名归一化', () {
     expect(normalizeHandbookLanguage('C++'), 'cpp');
     expect(normalizeHandbookLanguage('c#'), 'csharp');
+    expect(normalizeHandbookLanguage('cs'), 'csharp');
+    expect(normalizeHandbookLanguage('golang'), 'go');
+    expect(normalizeHandbookLanguage('rs'), 'rust');
+    expect(normalizeHandbookLanguage('c'), 'c');
     expect(normalizeHandbookLanguage('PY'), 'python');
     expect(normalizeHandbookLanguage(''), 'plain');
   });
@@ -87,6 +91,80 @@ ECHO $name;
     expect(kindsOf(tokens, 'int'), contains(HandbookTokenKind.keyword));
     expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
     expect(kindsOf(tokens, '0'), contains(HandbookTokenKind.number));
+  });
+
+  test('C：预处理指令、关键字与字符串', () {
+    const code =
+        '#include <stdio.h>\n'
+        'int main() {\n'
+        '  printf("Hello");\n'
+        '  return 0;\n'
+        '}\n';
+    final tokens = highlightHandbookCode(code, 'c');
+    expect(rebuild(tokens), code);
+    expect(
+      kindsOf(tokens, '#include <stdio.h>'),
+      contains(HandbookTokenKind.keyword),
+    );
+    expect(kindsOf(tokens, 'int'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'return'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, '"Hello"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '0'), contains(HandbookTokenKind.number));
+  });
+
+  test('C#：关键字、类型与字符串', () {
+    const code =
+        'using System;\n'
+        'class Program {\n'
+        '  static void Main() {\n'
+        '    int x = 1;\n'
+        '    Console.WriteLine("hi");\n'
+        '  }\n'
+        '}\n';
+    final tokens = highlightHandbookCode(code, 'cs');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'using'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'class'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'static'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'int'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'Program'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '1'), contains(HandbookTokenKind.number));
+    expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
+  });
+
+  test('Go：关键字、内建类型与字符串', () {
+    const code =
+        'package main\n'
+        'import "fmt"\n'
+        'func main() {\n'
+        '  var name string = "Go"\n'
+        '  fmt.Println(name)\n'
+        '}\n';
+    final tokens = highlightHandbookCode(code, 'go');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'package'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'import'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'func'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'var'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'string'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"fmt"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '"Go"'), contains(HandbookTokenKind.string));
+  });
+
+  test('Rust：关键字、生命周期与字符串', () {
+    const code =
+        "fn main() {\n"
+        "  let s: &'a str = \"hi\";\n"
+        "  println!(\"{}\", s);\n"
+        "}\n";
+    final tokens = highlightHandbookCode(code, 'rust');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'fn'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'let'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'str'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, "'a"), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '"{}"'), contains(HandbookTokenKind.string));
   });
 
   test('HTML：注释、标签名、属性与属性值', () {

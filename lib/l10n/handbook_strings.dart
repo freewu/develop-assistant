@@ -34,11 +34,19 @@ abstract class HandbookStrings {
   String get taglinePhp;
   String get taglinePython;
   String get taglineCpp;
+  String get taglineC;
+  String get taglineCs;
+  String get taglineGo;
+  String get taglineRust;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
     'python' => taglinePython,
     'cpp' => taglineCpp,
+    'c' => taglineC,
+    'cs' => taglineCs,
+    'go' => taglineGo,
+    'rust' => taglineRust,
     _ => taglineJava,
   };
 
@@ -75,7 +83,8 @@ class _ZhHans extends HandbookStrings {
   @override
   String get title => '手册';
   @override
-  String get subtitle => 'Java · PHP · Python · C++ 教程与参考，全离线查阅';
+  String get subtitle =>
+      'Java · PHP · Python · C++ · C · C# · Go · Rust 教程与参考，全离线查阅';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手册 · $pages 篇文章';
   @override
@@ -90,6 +99,14 @@ class _ZhHans extends HandbookStrings {
   String get taglinePython => 'Python 基础、类、模块、数据处理与内置参考';
   @override
   String get taglineCpp => 'C++ 基础语法、函数、类、STL 与标准库参考';
+  @override
+  String get taglineC => 'C 基础语法、指针、结构体、内存管理与标准库参考';
+  @override
+  String get taglineCs => 'C# 语法、面向对象、集合、LINQ 与 .NET 基础';
+  @override
+  String get taglineGo => 'Go 语法、数据类型、函数、结构体与并发基础';
+  @override
+  String get taglineRust => 'Rust 语法、所有权、借用、数据结构与错误处理';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -128,7 +145,8 @@ class _ZhHant extends HandbookStrings {
   @override
   String get title => '手冊';
   @override
-  String get subtitle => 'Java · PHP · Python · C++ 教學與參考，全離線查閱';
+  String get subtitle =>
+      'Java · PHP · Python · C++ · C · C# · Go · Rust 教學與參考，全離線查閱';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手冊 · $pages 篇文章';
   @override
@@ -143,6 +161,14 @@ class _ZhHant extends HandbookStrings {
   String get taglinePython => 'Python 基礎、類別、模組、資料處理與內建參考';
   @override
   String get taglineCpp => 'C++ 基礎語法、函式、類別、STL 與標準函式庫參考';
+  @override
+  String get taglineC => 'C 基礎語法、指標、結構體、記憶體管理與標準函式庫參考';
+  @override
+  String get taglineCs => 'C# 語法、物件導向、集合、LINQ 與 .NET 基礎';
+  @override
+  String get taglineGo => 'Go 語法、資料型別、函式、結構體與並發基礎';
+  @override
+  String get taglineRust => 'Rust 語法、所有權、借用、資料結構與錯誤處理';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -182,7 +208,7 @@ class _En extends HandbookStrings {
   String get title => 'Handbook';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ tutorials and references, fully offline';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust tutorials and references, fully offline';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks handbooks · $pages articles';
@@ -202,6 +228,17 @@ class _En extends HandbookStrings {
   @override
   String get taglineCpp =>
       'C++ basics, functions, classes, STL and standard library reference';
+  @override
+  String get taglineC =>
+      'C basics, pointers, structs, memory management and standard library';
+  @override
+  String get taglineCs => 'C# syntax, OOP, collections, LINQ and .NET basics';
+  @override
+  String get taglineGo =>
+      'Go syntax, types, functions, structs and concurrency basics';
+  @override
+  String get taglineRust =>
+      'Rust syntax, ownership, borrowing, data structures and error handling';
   @override
   String get searchHint => 'Search all handbooks';
   @override
@@ -242,7 +279,8 @@ class _Ja extends HandbookStrings {
   @override
   String get title => 'ハンドブック';
   @override
-  String get subtitle => 'Java · PHP · Python · C++ のチュートリアルとリファレンスをオフラインで';
+  String get subtitle =>
+      'Java · PHP · Python · C++ · C · C# · Go · Rust のチュートリアルとリファレンスをオフラインで';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks 冊のハンドブック · $pages 記事';
@@ -258,6 +296,14 @@ class _Ja extends HandbookStrings {
   String get taglinePython => 'Python の基礎、クラス、モジュール、データ処理、組み込みリファレンス';
   @override
   String get taglineCpp => 'C++ の基本構文、関数、クラス、STL、標準ライブラリリファレンス';
+  @override
+  String get taglineC => 'C の基本構文、ポインタ、構造体、メモリ管理、標準ライブラリ';
+  @override
+  String get taglineCs => 'C# の構文、OOP、コレクション、LINQ、.NET の基礎';
+  @override
+  String get taglineGo => 'Go の構文、データ型、関数、構造体、並行処理の基礎';
+  @override
+  String get taglineRust => 'Rust の構文、所有権、借用、データ構造、エラー処理';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -297,7 +343,7 @@ class _Es extends HandbookStrings {
   String get title => 'Manual';
   @override
   String get subtitle =>
-      'Tutoriales y referencias de Java · PHP · Python · C++, totalmente sin conexión';
+      'Tutoriales y referencias de Java · PHP · Python · C++ · C · C# · Go · Rust, totalmente sin conexión';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks manuales · $pages artículos';
@@ -317,6 +363,18 @@ class _Es extends HandbookStrings {
   @override
   String get taglineCpp =>
       'Sintaxis básica, funciones, clases, STL y referencia de C++';
+  @override
+  String get taglineC =>
+      'Sintaxis, punteros, estructuras, memoria y biblioteca estándar de C';
+  @override
+  String get taglineCs =>
+      'Sintaxis, POO, colecciones, LINQ y fundamentos de .NET en C#';
+  @override
+  String get taglineGo =>
+      'Sintaxis, tipos, funciones, estructuras y concurrencia de Go';
+  @override
+  String get taglineRust =>
+      'Sintaxis, propiedad, préstamos, estructuras y errores de Rust';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

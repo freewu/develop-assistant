@@ -18,8 +18,8 @@ class _HandbookListData {
   final List<Handbook> books;
 }
 
-/// 「手册」一级页面：用与「命令」页一致的卡片网格展示 Java / PHP / Python / C++
-/// 手册；点击卡片进入该手册的左右双栏阅读页（目录树 + 正文）。
+/// 「手册」一级页面：用与「命令」页一致的卡片网格展示各语言手册；
+/// 点击卡片进入该手册的左右双栏阅读页（目录树 + 正文）。
 class HandbookPage extends StatelessWidget {
   const HandbookPage({super.key});
 

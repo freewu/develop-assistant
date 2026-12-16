@@ -312,6 +312,10 @@ class _BlockView extends StatelessWidget {
       'php' => AppColors.violet,
       'python' => AppColors.secondary,
       'cpp' => AppColors.tertiary,
+      'c' => AppColors.primary,
+      'cs' || 'csharp' => AppColors.violet,
+      'go' => AppColors.secondary,
+      'rust' => AppColors.orange,
       _ => AppColors.primary,
     };
     return Padding(
