@@ -66,7 +66,7 @@
   | XML / HTML 格式化 | 缩进美化与压缩，保留注释、CDATA / DOCTYPE / PI 与 script / style / pre 原文 |
   | SVG 格式化 | 美化与压缩，清理注释、折叠多余分组、精简数值与路径，显示体积变化 |
 
-- **手册**：内置 w3schools 的 **Java / PHP / Python / C++ / C / C# / Go / Rust / React** 教程与参考（共 9 部 · 1161 篇），
+- **手册**：内置 w3schools 的 **Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular** 教程与参考（共 12 部 · 1379 篇），
   卡片列表进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮，完全离线。
 
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
@@ -123,7 +123,7 @@ lib/
 assets/
   db/commands.db           命令速查数据库（构建期生成，勿手改）
   db/handbook.db           手册数据库（构建期生成，勿手改）
-  handbook/                手册语言品牌图标（Java / PHP / Python / C++ / C / C# / Go / Rust / React）
+  handbook/                手册语言品牌图标（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular）
   tray/tray_icon.png       托盘图标（桌面端）
   logo.jpg                 应用图标源文件
 third_party/sqlite/        SQLite amalgamation 源码（构建期编译，离线可构建）

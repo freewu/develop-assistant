@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React 教程与参考页，
+"""抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular 教程与参考页，
 生成离线手册数据库。
 
 用法::
@@ -211,6 +211,58 @@ HANDBOOKS = [
         'ref_section': None,
         'ref_prefix': None,
     },
+    {
+        'slug': 'nodejs',
+        'name': 'Node.js',
+        'home': 'https://www.w3schools.com/nodejs/',
+        'sections': [
+            'Node.js Tutorial',
+            'Asynchronous',
+            'Module Basics',
+            'Core Modules',
+            'JS & TS Features',
+            'Building Applications',
+            'Database Integration',
+            'Advanced Communication',
+            'Testing & Debugging',
+            'Node.js Deployment',
+            'Performance & Scaling',
+            'Node.js Advanced',
+            'Hardware & IoT',
+            'Node.js Reference',
+        ],
+        'ref_section': 'Node.js Reference',
+        'ref_prefix': 'ref_',
+        'section_aliases': {'Perfomance & Scaling': 'Performance & Scaling'},
+        'allow_hrefs': ('nodejs_raspberrypi_webserver_websocket.asp',),
+    },
+    {
+        'slug': 'vue',
+        'name': 'Vue',
+        'home': 'https://www.w3schools.com/vue/',
+        'sections': [
+            'Vue Tutorial',
+            'Scaling Up',
+            'Vue Reference',
+            'Vue Examples',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+        'ref_sections': {
+            'Vue Reference': ('vue_ref_', None),
+        },
+    },
+    {
+        'slug': 'angular',
+        'name': 'Angular',
+        'home': 'https://www.w3schools.com/angular/',
+        'sections': [
+            'Angular Tutorial',
+            'Advanced Angular',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
 ]
 
 # 非教学页 / 广告页的链接。
@@ -298,6 +350,7 @@ def parse_sidebar(html_text: str, config: dict) -> list[tuple[str, list[tuple[st
     if nav is None:
         raise SystemExit(f'{config["slug"]} 首页没有 #sidenav，页面结构可能变了')
     wanted = set(config['sections'])
+    aliases = config.get('section_aliases', {})
     ref_sections = config.get('ref_sections', {})
     if config.get('ref_section'):
         ref_sections = {
@@ -309,7 +362,8 @@ def parse_sidebar(html_text: str, config: dict) -> list[tuple[str, list[tuple[st
     seen: set[tuple[str, str]] = set()
     for el in nav.find_all(['h2', 'a']):
         if el.name == 'h2':
-            current = _clean(el.get_text())
+            raw = _clean(el.get_text())
+            current = aliases.get(raw, raw)
             continue
         if current not in wanted:
             continue
@@ -323,9 +377,11 @@ def parse_sidebar(html_text: str, config: dict) -> list[tuple[str, list[tuple[st
             # 只保留锚点链接（同一页内跳转不是独立页面）。
             if (el.get('href') or '').startswith('#'):
                 continue
-        if _SKIP_HREF.search(href):
+        is_ref = current in ref_sections
+        allow = set(config.get('allow_hrefs', ()))
+        if not is_ref and href not in allow and _SKIP_HREF.search(href):
             continue
-        if current in ref_sections:
+        if is_ref:
             rule, _ = ref_sections[current]
             if '|' in rule:
                 # module_ 规则同时允许顶级总览页。

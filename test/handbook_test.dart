@@ -36,7 +36,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('9 部手册 · 1161 篇文章'), findsOneWidget);
+    expect(find.text('12 部手册 · 1379 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -46,6 +46,9 @@ void main() {
     expect(find.byKey(const Key('handbook-card-go')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-rust')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-react')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-nodejs')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-vue')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-angular')), findsOneWidget);
     // 每张语言卡片都使用对应语言的品牌图标。
     for (final entry in const {
       'java': 'assets/handbook/java.png',
@@ -57,6 +60,9 @@ void main() {
       'go': 'assets/handbook/go.png',
       'rust': 'assets/handbook/rust.png',
       'react': 'assets/handbook/react.png',
+      'nodejs': 'assets/handbook/nodejs.png',
+      'vue': 'assets/handbook/vue.png',
+      'angular': 'assets/handbook/angular.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -279,5 +285,75 @@ void main() {
     expect(spans.length, greaterThan(1));
     final colors = {for (final span in spans) span.style?.color}..remove(null);
     expect(colors.length, greaterThan(1));
+  });
+
+  testWidgets('手册页：Node.js / Vue / Angular 手册可打开并高亮代码', (tester) async {
+    await pumpHandbook(tester);
+
+    const additions = [
+      (
+        slug: 'nodejs',
+        sectionId: 75,
+        first: 'nodejs-default',
+        firstTitle: 'Node.js Tutorial',
+        breadcrumb: 'Node.js · Node.js Tutorial',
+      ),
+      (
+        slug: 'vue',
+        sectionId: 89,
+        first: 'vue-index',
+        firstTitle: 'Vue Tutorial',
+        breadcrumb: 'Vue · Vue Tutorial',
+      ),
+      (
+        slug: 'angular',
+        sectionId: 93,
+        first: 'angular-default',
+        firstTitle: 'Angular Tutorial',
+        breadcrumb: 'Angular · Angular Tutorial',
+      ),
+    ];
+
+    for (final item in additions) {
+      final card = find.byKey(Key('handbook-card-${item.slug}'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+      expect(
+        find.byKey(Key('handbook-section-${item.sectionId}')),
+        findsOneWidget,
+      );
+      expect(find.byKey(Key('handbook-page-${item.first}')), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('handbook-article-title')))
+            .data,
+        item.firstTitle,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+        item.breadcrumb,
+      );
+
+      final codeBlocks = tester.widgetList<SelectableText>(codeBlockFinder());
+      expect(codeBlocks, isNotEmpty);
+      var highlighted = false;
+      for (final code in codeBlocks) {
+        final spans = code.textSpan!.children!.cast<TextSpan>();
+        final colors = {for (final span in spans) span.style?.color}
+          ..remove(null);
+        if (spans.length > 1 && colors.length > 1) {
+          highlighted = true;
+          break;
+        }
+      }
+      expect(highlighted, isTrue);
+
+      await tester.tap(find.byKey(const Key('handbook-back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('handbook-card-${item.slug}')), findsOneWidget);
+    }
   });
 }

@@ -317,6 +317,8 @@ class _BlockView extends StatelessWidget {
       'go' => AppColors.secondary,
       'rust' => AppColors.orange,
       'jsx' || 'react' => AppColors.secondary,
+      'nodejs' || 'vue' => AppColors.primary,
+      'ts' || 'typescript' || 'angular' => AppColors.error,
       _ => AppColors.primary,
     };
     return Padding(

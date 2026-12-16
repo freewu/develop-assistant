@@ -23,9 +23,15 @@ String normalizeHandbookLanguage(String lang) {
     'golang' => 'go',
     'rs' => 'rust',
     'py' => 'python',
-    'js' || 'javascript' || 'jsx' || 'react' => 'javascript',
+    'js' ||
+    'javascript' ||
+    'jsx' ||
+    'react' ||
+    'node' ||
+    'nodejs' => 'javascript',
+    'ts' || 'typescript' => 'javascript',
     'scss' || 'sass' => 'css',
-    'htm' || 'xhtml' || 'xml' => 'html',
+    'htm' || 'xhtml' || 'xml' || 'vue' => 'html',
     '' => 'plain',
     _ => value,
   };

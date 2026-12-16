@@ -18,6 +18,9 @@ void main() {
     expect(normalizeHandbookLanguage('rs'), 'rust');
     expect(normalizeHandbookLanguage('jsx'), 'javascript');
     expect(normalizeHandbookLanguage('react'), 'javascript');
+    expect(normalizeHandbookLanguage('nodejs'), 'javascript');
+    expect(normalizeHandbookLanguage('ts'), 'javascript');
+    expect(normalizeHandbookLanguage('vue'), 'html');
     expect(normalizeHandbookLanguage('c'), 'c');
     expect(normalizeHandbookLanguage('PY'), 'python');
     expect(normalizeHandbookLanguage(''), 'plain');
@@ -183,6 +186,44 @@ ECHO $name;
     expect(kindsOf(tokens, '"react"'), contains(HandbookTokenKind.string));
     expect(kindsOf(tokens, '0'), contains(HandbookTokenKind.number));
     expect(kindsOf(tokens, '// hook'), contains(HandbookTokenKind.comment));
+  });
+
+  test('Node.js：关键字、字符串、数字与注释', () {
+    const code =
+        'const http = require("http");\n'
+        '// server\n'
+        'http.createServer((req, res) => res.end("ok")).listen(3000);\n';
+    final tokens = highlightHandbookCode(code, 'nodejs');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'const'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, '"http"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '3000'), contains(HandbookTokenKind.number));
+    expect(kindsOf(tokens, '// server'), contains(HandbookTokenKind.comment));
+  });
+
+  test('Angular TypeScript：导入、装饰器与类关键字', () {
+    const code =
+        "import { Component } from '@angular/core';\n"
+        '@Component({ selector: "app-root" })\n'
+        'export class AppComponent {}\n';
+    final tokens = highlightHandbookCode(code, 'ts');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'import'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'export'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'class'), contains(HandbookTokenKind.keyword));
+    expect(
+      kindsOf(tokens, "'@angular/core'"),
+      contains(HandbookTokenKind.string),
+    );
+  });
+
+  test('Vue：模板标签与属性高亮', () {
+    const code = '<div v-bind:class="active">{{ message }}</div>';
+    final tokens = highlightHandbookCode(code, 'vue');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, '<div'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, '"active"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '</div>'), contains(HandbookTokenKind.keyword));
   });
 
   test('HTML：注释、标签名、属性与属性值', () {

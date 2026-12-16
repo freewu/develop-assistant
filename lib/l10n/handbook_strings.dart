@@ -39,6 +39,9 @@ abstract class HandbookStrings {
   String get taglineGo;
   String get taglineRust;
   String get taglineReact;
+  String get taglineNodejs;
+  String get taglineVue;
+  String get taglineAngular;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -49,6 +52,9 @@ abstract class HandbookStrings {
     'go' => taglineGo,
     'rust' => taglineRust,
     'react' => taglineReact,
+    'nodejs' => taglineNodejs,
+    'vue' => taglineVue,
+    'angular' => taglineAngular,
     _ => taglineJava,
   };
 
@@ -86,7 +92,7 @@ class _ZhHans extends HandbookStrings {
   String get title => '手册';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React 教程与参考，全离线查阅';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular 教程与参考，全离线查阅';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手册 · $pages 篇文章';
   @override
@@ -111,6 +117,12 @@ class _ZhHans extends HandbookStrings {
   String get taglineRust => 'Rust 语法、所有权、借用、数据结构与错误处理';
   @override
   String get taglineReact => 'React 组件、JSX、Hooks、表单与常用库';
+  @override
+  String get taglineNodejs => 'Node.js 模块、异步、核心模块、Express 与数据库';
+  @override
+  String get taglineVue => 'Vue 指令、组件、表单、路由与 Composition API';
+  @override
+  String get taglineAngular => 'Angular 模板、组件、依赖注入、路由与 Signals';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -150,7 +162,7 @@ class _ZhHant extends HandbookStrings {
   String get title => '手冊';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React 教學與參考，全離線查閱';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular 教學與參考，全離線查閱';
   @override
   String overview(int handbooks, int pages) => '$handbooks 部手冊 · $pages 篇文章';
   @override
@@ -175,6 +187,12 @@ class _ZhHant extends HandbookStrings {
   String get taglineRust => 'Rust 語法、所有權、借用、資料結構與錯誤處理';
   @override
   String get taglineReact => 'React 元件、JSX、Hooks、表單與常用函式庫';
+  @override
+  String get taglineNodejs => 'Node.js 模組、非同步、核心模組、Express 與資料庫';
+  @override
+  String get taglineVue => 'Vue 指令、元件、表單、路由與 Composition API';
+  @override
+  String get taglineAngular => 'Angular 範本、元件、依賴注入、路由與 Signals';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -214,7 +232,7 @@ class _En extends HandbookStrings {
   String get title => 'Handbook';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React tutorials and references, fully offline';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular tutorials and references, fully offline';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks handbooks · $pages articles';
@@ -248,6 +266,15 @@ class _En extends HandbookStrings {
   @override
   String get taglineReact =>
       'React components, JSX, hooks, forms and popular libraries';
+  @override
+  String get taglineNodejs =>
+      'Node.js modules, async, core modules, Express and databases';
+  @override
+  String get taglineVue =>
+      'Vue directives, components, forms, routing and Composition API';
+  @override
+  String get taglineAngular =>
+      'Angular templates, components, dependency injection, routing and signals';
   @override
   String get searchHint => 'Search all handbooks';
   @override
@@ -289,7 +316,7 @@ class _Ja extends HandbookStrings {
   String get title => 'ハンドブック';
   @override
   String get subtitle =>
-      'Java · PHP · Python · C++ · C · C# · Go · Rust · React のチュートリアルとリファレンスをオフラインで';
+      'Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular のチュートリアルとリファレンスをオフラインで';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks 冊のハンドブック · $pages 記事';
@@ -315,6 +342,12 @@ class _Ja extends HandbookStrings {
   String get taglineRust => 'Rust の構文、所有権、借用、データ構造、エラー処理';
   @override
   String get taglineReact => 'React のコンポーネント、JSX、フック、フォーム、人気ライブラリ';
+  @override
+  String get taglineNodejs => 'Node.js のモジュール、非同期、コアモジュール、Express、データベース';
+  @override
+  String get taglineVue => 'Vue のディレクティブ、コンポーネント、フォーム、ルーティング、Composition API';
+  @override
+  String get taglineAngular => 'Angular のテンプレート、コンポーネント、DI、ルーティング、Signals';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -354,7 +387,7 @@ class _Es extends HandbookStrings {
   String get title => 'Manual';
   @override
   String get subtitle =>
-      'Tutoriales y referencias de Java · PHP · Python · C++ · C · C# · Go · Rust · React, totalmente sin conexión';
+      'Tutoriales y referencias de Java · PHP · Python · C++ · C · C# · Go · Rust · React · Node.js · Vue · Angular, totalmente sin conexión';
   @override
   String overview(int handbooks, int pages) =>
       '$handbooks manuales · $pages artículos';
@@ -389,6 +422,15 @@ class _Es extends HandbookStrings {
   @override
   String get taglineReact =>
       'Componentes, JSX, hooks, formularios y librerías de React';
+  @override
+  String get taglineNodejs =>
+      'Módulos, asincronía, módulos core, Express y bases de datos de Node.js';
+  @override
+  String get taglineVue =>
+      'Directivas, componentes, formularios, rutas y Composition API de Vue';
+  @override
+  String get taglineAngular =>
+      'Plantillas, componentes, inyección de dependencias, rutas y signals de Angular';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

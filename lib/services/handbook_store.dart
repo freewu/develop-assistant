@@ -25,7 +25,7 @@ class HandbookStore {
   static const String assetPath = 'assets/db/handbook.db';
 
   /// 缓存文件名带版本：数据换版本时旧缓存自动失效。
-  static const String _cacheName = 'handbook-v4.db';
+  static const String _cacheName = 'handbook-v5.db';
 
   static Future<HandbookStore> instance() {
     final opened = _instance;
@@ -77,7 +77,7 @@ class HandbookStore {
   int get totalPages =>
       (_db.select('SELECT COUNT(*) AS c FROM page').first['c'] as int);
 
-  /// 全部手册（Java / PHP / Python / C++ / C / C# / Go / Rust / React），按展示顺序。
+  /// 全部手册（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular），按展示顺序。
   List<Handbook> handbooks() {
     final rows = _db.select('''
       SELECT h.id, h.slug, h.name, h.home_url,
