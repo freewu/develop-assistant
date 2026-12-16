@@ -46,6 +46,9 @@ dependencies:
   # 桌面端系统托盘 + 关窗收进托盘（依赖 nativeapi，仅 Windows/macOS/Linux 有实现）。
   tray_manager: ^0.8.3
   window_manager: ^0.6.0
+  # 配置转换（YAML 解析 / XML 解析）。
+  yaml: ^3.1.3
+  xml: ^6.6.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

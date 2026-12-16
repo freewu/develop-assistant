@@ -22,7 +22,13 @@ enum ToolCategory {
   value,
 
   /// 格式化（JSON、JS、SQL、XML、HTML、SVG……）。
-  formatter;
+  formatter,
+
+  /// 生成器（数据生成、Cron 规则、.gitignore、htpasswd、密码……）。
+  generator,
+
+  /// 其他（配置转换……）。
+  other;
 
   /// 当前语言下的分类名。
   String get label => switch (this) {
@@ -31,6 +37,8 @@ enum ToolCategory {
     ToolCategory.hash => t.toolsCategoryHash,
     ToolCategory.value => t.toolsCategoryValue,
     ToolCategory.formatter => t.toolsCategoryFormatter,
+    ToolCategory.generator => t.toolsCategoryGenerator,
+    ToolCategory.other => t.toolsCategoryOther,
   };
 }
 

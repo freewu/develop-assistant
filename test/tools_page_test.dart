@@ -205,7 +205,7 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     final list = find.byType(ListView).first;
-    for (final label in ['( 4 )', '( 11 )', '( 7 )']) {
+    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 5 )', '( 1 )']) {
       await tester.dragUntilVisible(
         find.text(label),
         list,
@@ -217,7 +217,7 @@ void main() {
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '58 个应用',
+      '64 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -235,6 +235,8 @@ void main() {
     expect(find.text('哈希'), findsWidgets);
     expect(find.text('值计算'), findsWidgets);
     expect(find.text('格式化'), findsWidgets);
+    expect(find.text('生成器'), findsWidgets);
+    expect(find.text('其他'), findsWidgets);
     await tester.tap(find.text('编解码').last);
     await tester.pumpAndSettle();
     expect(find.text('Base64 编解码'), findsOneWidget);
@@ -287,6 +289,8 @@ void main() {
       'hash': Icons.fingerprint_rounded,
       'value': Icons.calculate_rounded,
       'formatter': Icons.auto_fix_high_rounded,
+      'generator': Icons.auto_awesome_rounded,
+      'other': Icons.widgets_rounded,
     };
     for (final entry in expected.entries) {
       final item = find.byKey(Key('tools-category-item-${entry.key}'));

@@ -41,6 +41,12 @@ import 'formatter/sql_formatter/defined.dart';
 import 'formatter/xml_formatter/defined.dart';
 import 'formatter/html_formatter/defined.dart';
 import 'formatter/svg_formatter/defined.dart';
+import 'generator/cron_rules/defined.dart';
+import 'generator/gitignore_generator/defined.dart';
+import 'generator/htpasswd_generator/defined.dart';
+import 'generator/mock_data/defined.dart';
+import 'generator/password_generator/defined.dart';
+import 'other/config_convert/defined.dart';
 import 'hash/hash_value/defined.dart';
 import 'hash/hmac_hash/defined.dart';
 import 'hash/keccak_hash/defined.dart';
@@ -115,6 +121,12 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   xmlFormatterTool,
   htmlFormatterTool,
   svgFormatterTool,
+  // 生成器
+  mockDataTool,
+  cronRulesTool,
+  gitignoreGeneratorTool,
+  htpasswdGeneratorTool,
+  passwordGeneratorTool,
   // 哈希
   hashValueTool,
   sha3HashTool,
@@ -132,6 +144,8 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   bcryptCalcTool,
   cmacCalcTool,
   kmacCalcTool,
+  // 其他
+  configConvertTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。
