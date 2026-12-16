@@ -50,8 +50,16 @@ import 'generator/mock_data/defined.dart';
 import 'generator/password_generator/defined.dart';
 import 'generator/robots_txt_generator/defined.dart';
 import 'generator/tc_rules/defined.dart';
+import 'other/bdp_calc/defined.dart';
+import 'other/chmod/defined.dart';
+import 'other/cidr_calc/defined.dart';
 import 'other/config_convert/defined.dart';
+import 'other/css_colors/defined.dart';
 import 'other/jsonl_convert/defined.dart';
+import 'other/nvr_calc/defined.dart';
+import 'other/raid_calc/defined.dart';
+import 'other/regex_tester/defined.dart';
+import 'other/websocket_debug/defined.dart';
 import 'hash/hash_value/defined.dart';
 import 'hash/hmac_hash/defined.dart';
 import 'hash/keccak_hash/defined.dart';
@@ -156,6 +164,14 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   // 其他
   configConvertTool,
   jsonlConvertTool,
+  cidrCalcTool,
+  chmodTool,
+  bdpCalcTool,
+  nvrCalcTool,
+  raidCalcTool,
+  regexTesterTool,
+  wsDebugTool,
+  cssColorsTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。

@@ -1,0 +1,249 @@
+import 'package:develop_assistant/app.dart';
+import 'package:develop_assistant/l10n/app_language.dart';
+import 'package:develop_assistant/state/settings_controller.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Future<void> pumpTools(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      DevelopAssistantApp(
+        settings: SettingsController(language: AppLanguage.zhHans),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('工具'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openTool(WidgetTester tester, String query, String name) async {
+    await tester.enterText(find.byKey(const Key('tools-search')), query);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(name).last);
+    await tester.pumpAndSettle();
+  }
+
+  String selectable(WidgetTester tester, String key) =>
+      tester.widget<SelectableText>(find.byKey(Key(key))).data!;
+
+  String fieldText(WidgetTester tester, String key) =>
+      tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+
+  testWidgets('CIDR 计算器：预设与非法输入', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'CIDR', 'CIDR 计算器');
+
+    expect(selectable(tester, 'cidr-network'), '192.168.1.0');
+    expect(selectable(tester, 'cidr-usable'), '254');
+
+    await tester.tap(find.byKey(const Key('cidr-preset-0')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'cidr-network'), '10.0.0.0');
+    expect(selectable(tester, 'cidr-total'), '16777216');
+
+    await tester.enterText(find.byKey(const Key('cidr-input')), 'bad');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cidr-error')), findsOneWidget);
+  });
+
+  testWidgets('Chmod 权限：解析、勾选与命令生成', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'chmod', 'Chmod 权限');
+
+    expect(selectable(tester, 'chmod-numeric'), '755');
+    expect(selectable(tester, 'chmod-ls'), 'rwxr-xr-x');
+    expect(selectable(tester, 'chmod-command'), 'chmod 755 file');
+
+    await tester.enterText(find.byKey(const Key('chmod-filename')), 'run.sh');
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'chmod-command'), 'chmod 755 run.sh');
+
+    await tester.tap(find.byKey(const Key('chmod-user-x')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'chmod-numeric'), '655');
+
+    await tester.enterText(find.byKey(const Key('chmod-parse-input')), '4755');
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'chmod-numeric'), '4755');
+    expect(selectable(tester, 'chmod-ls'), 'rwsr-xr-x');
+    expect(find.byKey(const Key('chmod-notice')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('chmod-parse-input')), 'xyz');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('chmod-notice')), findsOneWidget);
+  });
+
+  testWidgets('BDP 计算页：默认结果、预设与错误提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, '带宽时延积', '带宽时延积 (BDP)');
+
+    expect(selectable(tester, 'bdp-bits'), '4.00 Mbit');
+    expect(selectable(tester, 'bdp-bytes'), '488.28 KiB');
+    expect(selectable(tester, 'bdp-inflight'), '343');
+    expect(selectable(tester, 'bdp-scale-needed'), '需要');
+    expect(selectable(tester, 'bdp-scale-factor'), '3');
+
+    await tester.tap(find.byKey(const Key('bdp-preset-1')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'bdp-bits'), '1.00 Mbit');
+    expect(selectable(tester, 'bdp-scale-factor'), '1');
+
+    await tester.enterText(find.byKey(const Key('bdp-rtt')), 'abc');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('bdp-error')), findsOneWidget);
+  });
+
+  testWidgets('NVR 存储页：默认容量、预设与错误提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'NVR', 'NVR 存储计算');
+
+    expect(selectable(tester, 'nvr-hour'), '1.8 GB');
+    expect(selectable(tester, 'nvr-day'), '43.2 GB');
+    expect(selectable(tester, 'nvr-raw'), '5.18 TB');
+    expect(selectable(tester, 'nvr-total'), '5.7 TB');
+    expect(selectable(tester, 'nvr-disks'), '2 × 4 TB');
+    expect(selectable(tester, 'nvr-spare'), '2.3 TB');
+
+    await tester.tap(find.byKey(const Key('nvr-preset-3')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'nvr-cameras'), '4');
+    expect(fieldText(tester, 'nvr-bitrate'), '12');
+    expect(selectable(tester, 'nvr-disks'), '1 × 4 TB');
+
+    await tester.enterText(find.byKey(const Key('nvr-cameras')), '0');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nvr-error')), findsOneWidget);
+  });
+
+  testWidgets('RAID 容量页：默认 RAID5、预设与错误提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'RAID', 'RAID 容量计算');
+
+    expect(selectable(tester, 'raid-usable'), '12 TB');
+    expect(selectable(tester, 'raid-raw'), '16 TB');
+    expect(selectable(tester, 'raid-tib'), '10.91 TiB');
+    expect(selectable(tester, 'raid-util'), '75%');
+    expect(selectable(tester, 'raid-data'), '3');
+    expect(selectable(tester, 'raid-parity'), '1');
+    expect(selectable(tester, 'raid-tolerance'), '可坏 1 块盘');
+
+    await tester.enterText(find.byKey(const Key('raid-spare')), '5');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('raid-error')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('raid-preset-1')));
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'raid-usable'), '48 TB');
+    expect(selectable(tester, 'raid-tolerance'), '可坏 2 块盘');
+  });
+
+  testWidgets('正则表达式页：预设填充、匹配与非法正则', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, '正则', '正则表达式');
+
+    expect(find.byKey(const Key('regex-preset')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('regex-fill-sample')));
+    await tester.pumpAndSettle();
+    expect(
+      fieldText(tester, 'regex-content'),
+      contains('zhangsan@example.com'),
+    );
+
+    await tester.enterText(find.byKey(const Key('regex-pattern')), r'^\d+$');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('regex-summary')), findsWidgets);
+    expect(find.textContaining('12345'), findsWidgets);
+
+    await tester.enterText(find.byKey(const Key('regex-pattern')), '[');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('regex-error')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('regex-clear-content')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'regex-content'), isEmpty);
+  });
+
+  testWidgets('WebSocket 调试页：地址校验与未连接发送提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'WebSocket', 'WebSocket 调试');
+
+    expect(find.byKey(const Key('ws-status')), findsOneWidget);
+    expect(find.byKey(const Key('ws-log')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('ws-url')),
+      'ftp://example.com',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('ws-connect')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('ws-url-error')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('ws-send')));
+    await tester.pump();
+    expect(find.text('请先连接'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('CSS 配色页：色板搜索、格式切换与点击复制', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpTools(tester);
+    await openTool(tester, '配色', 'CSS 配色');
+
+    expect(find.byKey(const Key('color-grid')), findsOneWidget);
+    expect(find.byKey(const Key('color-count')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('color-search')), 'zzzz');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('color-empty')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('color-search')), '妃色');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('color-grid')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('color-type-rgba')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Slider>(find.byKey(const Key('color-opacity'))).onChanged,
+      isNotNull,
+    );
+    await tester.tap(find.byKey(const Key('color-type-hex1')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Slider>(find.byKey(const Key('color-opacity'))).onChanged,
+      isNull,
+    );
+
+    final firstCard = find
+        .descendant(
+          of: find.byKey(const Key('color-grid')),
+          matching: find.byType(InkWell),
+        )
+        .first;
+    await tester.tap(firstCard);
+    await tester.pumpAndSettle();
+    expect(copied, isNotEmpty);
+    expect(copied.last, startsWith('#'));
+    expect(find.text('复制到粘贴板成功'), findsOneWidget);
+  });
+}
