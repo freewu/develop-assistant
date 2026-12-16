@@ -25,6 +25,9 @@ void main() {
     expect(normalizeHandbookLanguage('shell'), 'bash');
     expect(normalizeHandbookLanguage('sh'), 'bash');
     expect(normalizeHandbookLanguage('kt'), 'kotlin');
+    expect(normalizeHandbookLanguage('mongodb'), 'javascript');
+    expect(normalizeHandbookLanguage('mongosh'), 'javascript');
+    expect(normalizeHandbookLanguage('json'), 'javascript');
     expect(normalizeHandbookLanguage('c'), 'c');
     expect(normalizeHandbookLanguage('PY'), 'python');
     expect(normalizeHandbookLanguage(''), 'plain');

@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('19 部手册 · 2342 篇文章'), findsOneWidget);
+    expect(find.text('20 部手册 · 2369 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -78,6 +78,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-kotlin')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-bash')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-swift')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-mongodb')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -104,6 +105,7 @@ void main() {
       'kotlin': 'assets/handbook/kotlin.png',
       'bash': 'assets/handbook/bash.png',
       'swift': 'assets/handbook/swift.png',
+      'mongodb': 'assets/handbook/mongodb.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -548,6 +550,40 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
       'Swift · Swift Basics',
+    );
+    final code = tester.widget<SelectableText>(codeBlockFinder().first);
+    final spans = code.textSpan!.children!.cast<TextSpan>();
+    expect(spans.length, greaterThan(1));
+    final colors = {for (final span in spans) span.style?.color}..remove(null);
+    expect(colors.length, greaterThan(1));
+  });
+
+  testWidgets('手册页：MongoDB 手册可打开并高亮代码', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-mongodb'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-142')), findsOneWidget);
+    expect(
+      find.byKey(const Key('handbook-page-mongodb-index')),
+      findsOneWidget,
+    );
+    final page = find.byKey(const Key('handbook-page-mongodb-mongosh-insert'));
+    await tester.ensureVisible(page);
+    await tester.tap(page);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'MongoDB mongosh Insert',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'MongoDB · MongoDB Tutorial',
     );
     final code = tester.widget<SelectableText>(codeBlockFinder().first);
     final spans = code.textSpan!.children!.cast<TextSpan>();

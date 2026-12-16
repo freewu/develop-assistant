@@ -325,6 +325,8 @@ class _BlockView extends StatelessWidget {
       'kotlin' => AppColors.violet,
       'bash' || 'shell' => AppColors.primary,
       'swift' => AppColors.orange,
+      'mongodb' || 'mongosh' => AppColors.primary,
+      'json' => AppColors.secondary,
       _ => AppColors.primary,
     };
     return Padding(

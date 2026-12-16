@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
-HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift 教程与参考页，生成离线手册数据库。
+HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB 教程与参考页，生成离线手册数据库。
 
 用法::
 
@@ -369,6 +369,16 @@ HANDBOOKS = [
             'iOS Capabilities',
             'iOS Quality & Compliance',
             'iOS Release & Distribution',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
+    {
+        'slug': 'mongodb',
+        'name': 'MongoDB',
+        'home': 'https://www.w3schools.com/mongodb/',
+        'sections': [
+            'MongoDB Tutorial',
         ],
         'ref_section': None,
         'ref_prefix': None,

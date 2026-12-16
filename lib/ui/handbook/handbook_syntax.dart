@@ -28,7 +28,10 @@ String normalizeHandbookLanguage(String lang) {
     'jsx' ||
     'react' ||
     'node' ||
-    'nodejs' => 'javascript',
+    'nodejs' ||
+    'mongodb' ||
+    'mongosh' ||
+    'json' => 'javascript',
     'ts' || 'typescript' => 'javascript',
     'scss' || 'sass' => 'css',
     'htm' || 'xhtml' || 'xml' || 'vue' => 'html',
