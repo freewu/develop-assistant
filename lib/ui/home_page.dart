@@ -4,13 +4,14 @@ import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'commands/commands_tab.dart';
+import 'handbook/handbook_page.dart';
 import 'settings_page.dart';
 import 'tools/tools_tab.dart';
 
-/// 应用主框架：命令 / 工具 / 设置三个页面。
+/// 应用主框架：命令 / 工具 / 手册 / 设置四个页面。
 ///
-/// 宽屏用 [NavigationRail] 侧栏，窄屏用 [NavigationBar] 底部栏；两个 tab 内部
-/// 各自维护一个 [Navigator]，所以进到手册或工具后再切换 tab，返回栈不丢。
+/// 宽屏用 [NavigationRail] 侧栏，窄屏用 [NavigationBar] 底部栏；命令与工具 tab
+/// 内部各自维护一个 [Navigator]，所以进到详情后再切换 tab，返回栈不丢。
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.settings});
 
@@ -22,7 +23,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  /// 当前选中的 tab：0 命令，1 工具，2 设置。
+  /// 当前选中的 tab：0 命令，1 工具，2 手册，3 设置。
   int _index = 0;
 
   @override
@@ -35,6 +36,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             CommandsTab(active: _index == 0),
             ToolsTab(active: _index == 1),
+            const HandbookPage(),
             SettingsPage(controller: widget.settings),
           ],
         );
@@ -80,6 +82,11 @@ class _HomePageState extends State<HomePage> {
                         label: Text(t.navTools),
                       ),
                       NavigationRailDestination(
+                        icon: const Icon(Icons.menu_book_outlined),
+                        selectedIcon: const Icon(Icons.menu_book_rounded),
+                        label: Text(t.navHandbook),
+                      ),
+                      NavigationRailDestination(
                         icon: const Icon(Icons.settings_outlined),
                         selectedIcon: const Icon(Icons.settings),
                         label: Text(t.navSettings),
@@ -110,6 +117,11 @@ class _HomePageState extends State<HomePage> {
                 icon: const Icon(Icons.apps_outlined),
                 selectedIcon: const Icon(Icons.apps),
                 label: t.navTools,
+              ),
+              NavigationDestination(
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book_rounded),
+                label: t.navHandbook,
               ),
               NavigationDestination(
                 icon: const Icon(Icons.settings_outlined),

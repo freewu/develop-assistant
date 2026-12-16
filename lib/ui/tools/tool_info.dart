@@ -19,10 +19,7 @@ enum ToolCategory {
   hash,
 
   /// 值计算（校验和、编码补码、PPI、KDF……）。
-  value,
-
-  /// 离线编程手册（Java / PHP / Python）。
-  handbook;
+  value;
 
   /// 当前语言下的分类名。
   String get label => switch (this) {
@@ -30,7 +27,6 @@ enum ToolCategory {
     ToolCategory.crypto => t.toolsCategoryCrypto,
     ToolCategory.hash => t.toolsCategoryHash,
     ToolCategory.value => t.toolsCategoryValue,
-    ToolCategory.handbook => t.toolsCategoryHandbook,
   };
 }
 

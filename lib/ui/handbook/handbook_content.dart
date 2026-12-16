@@ -1,142 +1,134 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../l10n/app_i18n.dart';
-import '../../../models/handbook_models.dart';
-import '../../../services/handbook_store.dart';
-import '../../../state/app_appearance.dart';
-import '../../../state/settings_controller.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/tool_scaffold.dart';
+import '../../l10n/app_i18n.dart';
+import '../../models/handbook_models.dart';
+import '../../services/handbook_store.dart';
+import '../../theme/app_theme.dart';
 import 'handbook_style.dart';
 
-/// 一篇手册文章：按内容块渲染标题 / 段落 / 代码 / 提示 / 列表 / 表格，
-/// 底部带同手册的上一篇 / 下一篇导航。
-class HandbookArticlePage extends StatelessWidget {
-  const HandbookArticlePage({super.key, required this.pageId});
+/// 手册右侧的正文区：顶部面包屑 + 标题 / 简介 + 内容块 + 上下篇导航。
+///
+/// 与旧的全屏文章页不同，它不自己开 [Scaffold]，上下篇切换通过
+/// [onSelectPage] 把选中的页面交回外层双栏页，由外层同步左侧树与右侧内容。
+class HandbookContent extends StatelessWidget {
+  const HandbookContent({
+    super.key,
+    required this.store,
+    required this.detail,
+    required this.scrollController,
+    required this.onSelectPage,
+  });
 
-  final int pageId;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: currentSettings ?? appAppearanceRevision,
-      builder: (context, _) => _HandbookArticleBody(pageId: pageId),
-    );
-  }
-}
-
-class _HandbookArticleBody extends StatefulWidget {
-  const _HandbookArticleBody({required this.pageId});
-
-  final int pageId;
-
-  @override
-  State<_HandbookArticleBody> createState() => _HandbookArticleBodyState();
-}
-
-class _HandbookArticleBodyState extends State<_HandbookArticleBody>
-    with AppAppearanceAware {
-  late Future<HandbookStore> _store = HandbookStore.instance();
+  final HandbookStore store;
+  final HandbookPageDetail detail;
+  final ScrollController scrollController;
+  final ValueChanged<HandbookPageSummary> onSelectPage;
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<HandbookStore>(
-      future: _store,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return ToolScaffold(
-            title: ht.title,
-            child: HandbookEmptyState(
-              icon: Icons.error_outline_rounded,
-              title: ht.loadFailed,
-              hint: '',
-              actionLabel: ht.retry,
-              onAction: () => setState(() => _store = HandbookStore.instance()),
-            ),
-          );
-        }
-        final store = snapshot.data;
-        if (store == null) {
-          return ToolScaffold(
-            title: ht.title,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 60),
-              child: Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            ),
-          );
-        }
-        final detail = store.pageById(widget.pageId);
-        if (detail == null) {
-          return ToolScaffold(
-            title: ht.title,
-            child: HandbookEmptyState(
-              icon: Icons.error_outline_rounded,
-              title: ht.loadFailed,
-              hint: '',
-            ),
-          );
-        }
-        return _article(store, detail);
-      },
-    );
-  }
-
-  Widget _article(HandbookStore store, HandbookPageDetail detail) {
     final summary = detail.summary;
     final neighbors = store.neighbors(summary.id);
     final accent = handbookAccent(summary.handbookSlug);
     final blocks = detail.blocks;
-    return ToolScaffold(
-      title: summary.title,
-      subtitle: '${summary.handbookName} · ${summary.sectionTitle}',
-      maxWidth: 860,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (detail.description.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [accent.withValues(alpha: 0.12), AppColors.surface],
+
+    return Column(
+      key: const Key('handbook-content-pane'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 11, 20, 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border(bottom: BorderSide(color: AppColors.outline)),
+          ),
+          child: Row(
+            children: [
+              Icon(handbookIcon(summary.handbookSlug), size: 15, color: accent),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  '${summary.handbookName} · ${summary.sectionTitle}',
+                  key: const Key('handbook-breadcrumb'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: accent.withValues(alpha: 0.26)),
               ),
-              child: Text(
-                detail.description,
-                key: const Key('handbook-article-description'),
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                  height: 1.55,
+            ],
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      summary.title,
+                      key: const Key('handbook-article-title'),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (detail.description.isNotEmpty) ...[
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              accent.withValues(alpha: 0.12),
+                              AppColors.surface,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.26),
+                          ),
+                        ),
+                        child: Text(
+                          detail.description,
+                          key: const Key('handbook-article-description'),
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                            height: 1.55,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    for (var i = 0; i < blocks.length; i++)
+                      _BlockView(block: blocks[i], index: i),
+                    if (blocks.isEmpty)
+                      HandbookEmptyState(
+                        icon: Icons.article_outlined,
+                        title: summary.title,
+                        hint: ht.tocEmptyHint,
+                      ),
+                    const SizedBox(height: 20),
+                    _neighbors(neighbors.previous, neighbors.next),
+                    const SizedBox(height: 12),
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-          ],
-          for (var i = 0; i < blocks.length; i++)
-            _BlockView(block: blocks[i], index: i),
-          if (blocks.isEmpty)
-            HandbookEmptyState(
-              icon: Icons.article_outlined,
-              title: summary.title,
-              hint: ht.tocEmptyHint,
-            ),
-          const SizedBox(height: 20),
-          _neighbors(neighbors.previous, neighbors.next),
-          const SizedBox(height: 12),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -150,6 +142,7 @@ class _HandbookArticleBodyState extends State<_HandbookArticleBody>
             label: ht.previous,
             page: previous,
             alignEnd: false,
+            onTap: onSelectPage,
           ),
         ),
         const SizedBox(width: 10),
@@ -159,6 +152,7 @@ class _HandbookArticleBodyState extends State<_HandbookArticleBody>
             label: ht.next,
             page: next,
             alignEnd: true,
+            onTap: onSelectPage,
           ),
         ),
       ],
@@ -172,11 +166,13 @@ class _NeighborButton extends StatelessWidget {
     required this.label,
     required this.page,
     required this.alignEnd,
+    required this.onTap,
   });
 
   final String label;
   final HandbookPageSummary? page;
   final bool alignEnd;
+  final ValueChanged<HandbookPageSummary> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -193,11 +189,7 @@ class _NeighborButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => Navigator.of(context).pushReplacement(
-            MaterialPageRoute<void>(
-              builder: (_) => HandbookArticlePage(pageId: target.id),
-            ),
-          ),
+          onTap: () => onTap(target),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             child: Column(

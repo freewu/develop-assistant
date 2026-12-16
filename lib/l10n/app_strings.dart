@@ -18,6 +18,7 @@ abstract class AppStrings {
   String get appTitle;
   String get navCommands;
   String get navTools;
+  String get navHandbook;
   String get navSettings;
 
   String get toolsTitle;
@@ -38,7 +39,6 @@ abstract class AppStrings {
   String get toolsCategoryCrypto;
   String get toolsCategoryHash;
   String get toolsCategoryValue;
-  String get toolsCategoryHandbook;
 
   /// 工具页搜索框的提示语。
   String get toolsSearchHint;
@@ -89,6 +89,8 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get navTools => '工具';
   @override
+  String get navHandbook => '手册';
+  @override
   String get navSettings => '设置';
   @override
   String get toolsTitle => '工具';
@@ -110,9 +112,6 @@ class _ZhHansStrings extends AppStrings {
   String get toolsCategoryHash => '哈希';
   @override
   String get toolsCategoryValue => '值计算';
-  @override
-  String get toolsCategoryHandbook => '手册';
-
   @override
   String get toolsSearchHint => '搜索工具名称 / 分类名';
   @override
@@ -175,6 +174,8 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get navTools => '工具';
   @override
+  String get navHandbook => '手冊';
+  @override
   String get navSettings => '設定';
   @override
   String get toolsTitle => '工具';
@@ -196,9 +197,6 @@ class _ZhHantStrings extends AppStrings {
   String get toolsCategoryHash => '雜湊';
   @override
   String get toolsCategoryValue => '值計算';
-  @override
-  String get toolsCategoryHandbook => '手冊';
-
   @override
   String get toolsSearchHint => '搜尋工具名稱 / 分類名';
   @override
@@ -261,6 +259,8 @@ class _EnStrings extends AppStrings {
   @override
   String get navTools => 'Tools';
   @override
+  String get navHandbook => 'Handbook';
+  @override
   String get navSettings => 'Settings';
   @override
   String get toolsTitle => 'Tools';
@@ -282,9 +282,6 @@ class _EnStrings extends AppStrings {
   String get toolsCategoryHash => 'Hash';
   @override
   String get toolsCategoryValue => 'Value Calc';
-  @override
-  String get toolsCategoryHandbook => 'Handbook';
-
   @override
   String get toolsSearchHint => 'Search tool or category name';
   @override
@@ -351,6 +348,8 @@ class _JaStrings extends AppStrings {
   @override
   String get navTools => 'ツール';
   @override
+  String get navHandbook => 'ハンドブック';
+  @override
   String get navSettings => '設定';
   @override
   String get toolsTitle => 'ツール';
@@ -372,9 +371,6 @@ class _JaStrings extends AppStrings {
   String get toolsCategoryHash => 'ハッシュ';
   @override
   String get toolsCategoryValue => '値計算';
-  @override
-  String get toolsCategoryHandbook => 'ハンドブック';
-
   @override
   String get toolsSearchHint => 'ツール名 / 分類名で検索';
   @override
@@ -437,6 +433,8 @@ class _EsStrings extends AppStrings {
   @override
   String get navTools => 'Herramientas';
   @override
+  String get navHandbook => 'Manual';
+  @override
   String get navSettings => 'Ajustes';
   @override
   String get toolsTitle => 'Herramientas';
@@ -461,7 +459,6 @@ class _EsStrings extends AppStrings {
   @override
   String get toolsCategoryValue => 'Cálculo';
   @override
-  String get toolsCategoryHandbook => 'Manual';
   @override
   String get toolsSearchHint => 'Buscar herramienta o categoría';
   @override

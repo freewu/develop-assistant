@@ -171,18 +171,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(label), findsOneWidget);
     }
-    await tester.dragUntilVisible(
-      find.byKey(const Key('tool-handbook')),
-      list,
-      const Offset(0, -200),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('( 1 )'), findsOneWidget);
-    expect(find.text('手册'), findsWidgets);
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '52 个应用',
+      '51 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -199,7 +191,6 @@ void main() {
     expect(find.text('加解密'), findsWidgets);
     expect(find.text('哈希'), findsWidgets);
     expect(find.text('值计算'), findsWidgets);
-    expect(find.text('手册'), findsWidgets);
     await tester.tap(find.text('编解码').last);
     await tester.pumpAndSettle();
     expect(find.text('Base64 编解码'), findsOneWidget);

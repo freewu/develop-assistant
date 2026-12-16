@@ -28,7 +28,7 @@ git push origin main
 
 ## 项目概况
 
-Flutter 应用「开发者助手」，三个 tab：**命令（速查）/ 工具 / 设置**，全离线可用。
+Flutter 应用「开发者助手」，四个 tab：**命令（速查）/ 工具 / 手册 / 设置**，全离线可用。
 
 支持平台：`android` · `ios` · `windows` · `macos` · `linux`（**不含 web**）。
 
@@ -56,14 +56,17 @@ python tool/fetch_commands.py --refresh  # 重新抓取命令数据（需要网�
 ```
 lib/
   main.dart / app.dart          入口与外壳（主题、语言注入）
-  l10n/                         app_strings（通用）+ command_strings（命令页），5 种语言
+  l10n/                         app_strings（通用）+ command_strings（命令页）+ handbook_strings（手册页），5 种语言
   models/command_models.dart    命令速查数据模型
+  models/handbook_models.dart   手册 / 分区 / 页面 / 内容块数据模型
   services/command_store.dart   只读 SQLite 数据源（打包的 commands.db）
+  services/handbook_store.dart  只读 SQLite 数据源（打包的 handbook.db）
   services/settings_store*.dart 设置持久化（IO / Web 两个实现，用条件导入）
   services/tray_service.dart    桌面端系统托盘 + 关窗收进托盘
   state/                        SettingsController、AppAppearance
   theme/app_theme.dart          深/浅两套 AppPalette，品牌色 kBrandGreen = #0C8918
   ui/commands/                  命令页、手册详情、图标映射、复制动作
+  ui/handbook/                  手册一级页（左侧树形目录 + 搜索，右侧正文）
   ui/tools/                     内置工具：tools_page（网格 + 搜索）+ tool_catalog（kTools 汇总）
     codec/                      编解码分类（每个工具一个目录：<tool>_page / _lang / defined）
       codec_workbench.dart      输入 / 输出两栏的通用工作台（编码、解码、复制、清空）

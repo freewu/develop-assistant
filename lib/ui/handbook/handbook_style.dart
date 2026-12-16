@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../theme/app_theme.dart';
 
 /// 手册标识色：Java 橙、PHP 紫、Python 蓝。
 Color handbookAccent(String slug) => switch (slug) {
