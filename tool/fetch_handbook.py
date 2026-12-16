@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
-HTML / CSS / JavaScript / TypeScript / Kotlin / Bash 教程与参考页，生成离线手册数据库。
+HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift 教程与参考页，生成离线手册数据库。
 
 用法::
 
@@ -354,6 +354,25 @@ HANDBOOKS = [
         'ref_section': None,
         'ref_prefix': None,
     },
+    {
+        'slug': 'swift',
+        'name': 'Swift',
+        'home': 'https://www.w3schools.com/swift/',
+        'sections': [
+            'Swift Basics',
+            'Swift Types & Functions',
+            'Swift Object Model',
+            'Swift Robustness & Async',
+            'Swift Tooling',
+            'SwiftUI Basics',
+            'SwiftUI Data & Architecture',
+            'iOS Capabilities',
+            'iOS Quality & Compliance',
+            'iOS Release & Distribution',
+        ],
+        'ref_section': None,
+        'ref_prefix': None,
+    },
 ]
 
 # 非教学页 / 广告页的链接。
@@ -521,7 +540,11 @@ def _code_lang(el: Tag, default: str) -> str:
         for cls in node.get('class') or []:
             m = re.match(r'language-([A-Za-z0-9+#]+)', cls)
             if m:
-                return m.group(1).lower()
+                lang = m.group(1).lower()
+                # w3schools 用 clike 作为 Swift 代码块的标记。
+                if lang == 'clike' and default == 'swift':
+                    return 'swift'
+                return lang
     return default
 
 

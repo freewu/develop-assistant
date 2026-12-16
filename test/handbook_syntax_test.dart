@@ -284,6 +284,23 @@ ECHO $name;
     expect(kindsOf(tokens, '"hi"'), contains(HandbookTokenKind.string));
   });
 
+  test('Swift：关键字、内建类型与字符串', () {
+    const code =
+        'let name: String = "Swift"\n'
+        'func greet() -> String {\n'
+        '  // note\n'
+        '  return name\n'
+        '}';
+    final tokens = highlightHandbookCode(code, 'swift');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'let'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'func'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'return'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'String'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"Swift"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '// note'), contains(HandbookTokenKind.comment));
+  });
+
   test('空文本与未知语言不报错', () {
     expect(highlightHandbookCode('', 'java'), isEmpty);
     const code = 'x = 1;';

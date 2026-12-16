@@ -45,6 +45,7 @@ abstract class HandbookStrings {
   String get taglineTypescript;
   String get taglineKotlin;
   String get taglineBash;
+  String get taglineSwift;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -64,6 +65,7 @@ abstract class HandbookStrings {
     'typescript' => taglineTypescript,
     'kotlin' => taglineKotlin,
     'bash' => taglineBash,
+    'swift' => taglineSwift,
     _ => taglineJava,
   };
 
@@ -141,6 +143,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineKotlin => 'Kotlin 语法、集合、类与对象、异常与实战示例';
   @override
   String get taglineBash => 'Bash 脚本、基本命令、管道重定向、文本处理与系统管理';
+  @override
+  String get taglineSwift => 'Swift 语法、函数、面向对象、并发与 SwiftUI 开发基础';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -220,6 +224,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineKotlin => 'Kotlin 語法、集合、類別與物件、例外與實戰範例';
   @override
   String get taglineBash => 'Bash 腳本、基本指令、管線重新導向、文字處理與系統管理';
+  @override
+  String get taglineSwift => 'Swift 語法、函式、物件導向、並行與 SwiftUI 開發基礎';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -318,6 +324,9 @@ class _En extends HandbookStrings {
   String get taglineBash =>
       'Bash scripting, commands, pipes, redirection, text processing and system tools';
   @override
+  String get taglineSwift =>
+      'Swift syntax, functions, OOP, concurrency and SwiftUI basics';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -399,6 +408,8 @@ class _Ja extends HandbookStrings {
   String get taglineKotlin => 'Kotlin の構文、コレクション、クラス、例外、実践例';
   @override
   String get taglineBash => 'Bash のスクリプト、基本コマンド、パイプ、リダイレクト、テキスト処理';
+  @override
+  String get taglineSwift => 'Swift の構文、関数、オブジェクト指向、並行処理、SwiftUI の基礎';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -497,6 +508,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineBash =>
       'Scripts de Bash, comandos, tuberías, redirección, texto y sistema';
+  @override
+  String get taglineSwift =>
+      'Sintaxis Swift, funciones, POO, concurrencia y fundamentos de SwiftUI';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

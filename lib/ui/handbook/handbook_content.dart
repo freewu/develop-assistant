@@ -324,6 +324,7 @@ class _BlockView extends StatelessWidget {
       'ts' || 'typescript' || 'angular' => AppColors.error,
       'kotlin' => AppColors.violet,
       'bash' || 'shell' => AppColors.primary,
+      'swift' => AppColors.orange,
       _ => AppColors.primary,
     };
     return Padding(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
 /// 手册标识色：Java 橙、PHP 紫、Python 青、C++ 黄绿、C 绿、C# 紫、Go 青、Rust 橙、React 青、Node.js 绿、Vue 绿、Angular 红，
-/// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿。
+/// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿、Swift 橙。
 Color handbookAccent(String slug) => switch (slug) {
   'java' => AppColors.orange,
   'php' => AppColors.violet,
@@ -23,6 +23,7 @@ Color handbookAccent(String slug) => switch (slug) {
   'typescript' => AppColors.error,
   'kotlin' => AppColors.violet,
   'bash' => AppColors.primary,
+  'swift' => AppColors.orange,
   _ => AppColors.primary,
 };
 
@@ -46,6 +47,7 @@ IconData handbookIcon(String slug) => switch (slug) {
   'typescript' => Icons.code_rounded,
   'kotlin' => Icons.memory_rounded,
   'bash' => Icons.terminal_rounded,
+  'swift' => Icons.rocket_launch_rounded,
   _ => Icons.menu_book_rounded,
 };
 
