@@ -201,7 +201,7 @@ class _TimestampConvertPageState extends State<TimestampConvertPage> {
                         horizontal: 12,
                         vertical: 9,
                       ),
-                      textStyle: const TextStyle(fontSize: 12.5),
+                      textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
                     ),
                   ),
                 ),

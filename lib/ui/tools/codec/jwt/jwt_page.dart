@@ -142,9 +142,10 @@ class _JwtPageState extends State<JwtPage> {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
-                  textStyle: const TextStyle(
+                  textStyle: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
+                    fontFamily: appTextFontFamily(context),
                   ),
                 ),
               ),
@@ -155,7 +156,7 @@ class _JwtPageState extends State<JwtPage> {
                 label: Text(cs.clear),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.textSecondary,
-                  textStyle: const TextStyle(fontSize: 12.5),
+                  textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
                 ),
               ),
             ],

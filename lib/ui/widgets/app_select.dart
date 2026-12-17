@@ -59,6 +59,7 @@ class AppSelect<T> extends StatelessWidget {
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
+            fontFamily: appTextFontFamily(context),
           ),
           items: [
             for (final item in items)

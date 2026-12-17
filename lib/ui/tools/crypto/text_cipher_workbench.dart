@@ -187,7 +187,7 @@ class _TextCipherBodyState extends State<_TextCipherBody> {
               label: Text(cryptoT.clear),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
-                textStyle: const TextStyle(fontSize: 12.5),
+                textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
               ),
             ),
           ],

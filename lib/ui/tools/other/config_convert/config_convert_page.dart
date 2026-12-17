@@ -179,7 +179,7 @@ class _ConfigConvertPageState extends State<ConfigConvertPage> {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textSecondary,
                         side: BorderSide(color: AppColors.outline),
-                        textStyle: const TextStyle(fontSize: 12.5),
+                        textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,

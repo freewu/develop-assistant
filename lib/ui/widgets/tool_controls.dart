@@ -134,7 +134,11 @@ class ToolDropdown<T> extends StatelessWidget {
           ),
           dropdownColor: AppColors.surface,
           borderRadius: BorderRadius.circular(10),
-          style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+          style: TextStyle(
+            fontSize: 12.5,
+            color: AppColors.textPrimary,
+            fontFamily: appTextFontFamily(context),
+          ),
           items: <DropdownMenuItem<T>>[
             for (final (label, itemValue) in options)
               DropdownMenuItem<T>(

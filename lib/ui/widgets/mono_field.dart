@@ -133,7 +133,11 @@ class ActionButton extends StatelessWidget {
         backgroundColor: color,
         foregroundColor: AppColors.onPrimary,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+        textStyle: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          fontFamily: appTextFontFamily(context),
+        ),
       ),
     );
   }

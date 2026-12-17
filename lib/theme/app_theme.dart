@@ -291,3 +291,10 @@ abstract final class AppTheme {
   /// 浅色主题。
   static ThemeData light() => of(kLightPalette);
 }
+
+/// 当前主题的界面字体族（真实运行时通常是 null，即交给平台默认字体）。
+///
+/// 按钮、下拉框、侧栏导航等组件直接接收 `TextStyle` 时会整体替换主题文字样式，
+/// 显式补上这个字体族，避免在测试 / 截图环境里退回测试字体（方框）。
+String? appTextFontFamily(BuildContext context) =>
+    Theme.of(context).textTheme.bodyMedium?.fontFamily;

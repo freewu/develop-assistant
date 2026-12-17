@@ -42,6 +42,7 @@ class _HomePageState extends State<HomePage> {
         );
 
         if (wide) {
+          final labelFontFamily = appTextFontFamily(context);
           return Scaffold(
             body: SafeArea(
               child: Row(
@@ -60,10 +61,12 @@ class _HomePageState extends State<HomePage> {
                       color: AppColors.primary,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
+                      fontFamily: labelFontFamily,
                     ),
                     unselectedLabelTextStyle: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
+                      fontFamily: labelFontFamily,
                     ),
                     indicatorColor: AppColors.primary.withValues(alpha: 0.15),
                     leading: const Padding(

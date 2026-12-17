@@ -228,7 +228,7 @@ class _NginxConfigPageState extends State<NginxConfigPage> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.textPrimary,
                             side: BorderSide(color: AppColors.outline),
-                            textStyle: const TextStyle(fontSize: 12),
+                            textStyle: TextStyle(fontSize: 12, fontFamily: appTextFontFamily(context)),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 8,

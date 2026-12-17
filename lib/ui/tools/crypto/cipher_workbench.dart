@@ -347,9 +347,10 @@ class _CipherBodyState extends State<_CipherBody> {
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.onPrimary,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            textStyle: const TextStyle(
+            textStyle: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
+              fontFamily: appTextFontFamily(context),
             ),
           ),
         ),
@@ -362,9 +363,10 @@ class _CipherBodyState extends State<_CipherBody> {
             backgroundColor: AppColors.secondary,
             foregroundColor: AppColors.onPrimary,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            textStyle: const TextStyle(
+            textStyle: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
+              fontFamily: appTextFontFamily(context),
             ),
           ),
         ),
@@ -384,7 +386,7 @@ class _CipherBodyState extends State<_CipherBody> {
           label: Text(cryptoT.clear),
           style: TextButton.styleFrom(
             foregroundColor: AppColors.textSecondary,
-            textStyle: const TextStyle(fontSize: 12.5),
+            textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
           ),
         ),
       ],

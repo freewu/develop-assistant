@@ -366,7 +366,11 @@ class _CategoryDropdown extends StatelessWidget {
           ),
           dropdownColor: AppColors.surface,
           borderRadius: BorderRadius.circular(12),
-          style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+          style: TextStyle(
+            fontSize: 12.5,
+            color: AppColors.textPrimary,
+            fontFamily: appTextFontFamily(context),
+          ),
           selectedItemBuilder: (context) => <Widget>[
             _label(null, t.toolsCategoryAll, strong: true),
             for (final category in categories)

@@ -18,7 +18,10 @@ class HashClearButton extends StatelessWidget {
       label: Text(hashT.clear),
       style: TextButton.styleFrom(
         foregroundColor: AppColors.textSecondary,
-        textStyle: const TextStyle(fontSize: 12.5),
+        textStyle: TextStyle(
+          fontSize: 12.5,
+          fontFamily: appTextFontFamily(context),
+        ),
       ),
     );
   }

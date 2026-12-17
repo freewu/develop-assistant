@@ -149,7 +149,10 @@ class SettingsPage extends StatelessWidget {
                               horizontal: 10,
                               vertical: 8,
                             ),
-                            textStyle: const TextStyle(fontSize: 12),
+                            textStyle: TextStyle(
+                              fontSize: 12,
+                              fontFamily: appTextFontFamily(context),
+                            ),
                           ),
                         ),
                       ),

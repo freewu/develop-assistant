@@ -203,7 +203,7 @@ class _Sm2BodyState extends State<_Sm2Body> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
                 side: BorderSide(color: AppColors.outline),
-                textStyle: const TextStyle(fontSize: 12.5),
+                textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
               ),
             ),
             TextButton.icon(
@@ -213,7 +213,7 @@ class _Sm2BodyState extends State<_Sm2Body> {
               label: Text(cryptoT.sm2GenerateLabel),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
-                textStyle: const TextStyle(fontSize: 12.5),
+                textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
               ),
             ),
             TextButton.icon(
@@ -223,7 +223,7 @@ class _Sm2BodyState extends State<_Sm2Body> {
               label: Text(cryptoT.clear),
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
-                textStyle: const TextStyle(fontSize: 12.5),
+                textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
               ),
             ),
           ],

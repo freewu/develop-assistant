@@ -475,7 +475,11 @@ class _CategorySelect extends StatelessWidget {
             size: 17,
             color: AppColors.textSecondary,
           ),
-          style: TextStyle(fontSize: 12.5, color: AppColors.textPrimary),
+          style: TextStyle(
+            fontSize: 12.5,
+            color: AppColors.textPrimary,
+            fontFamily: appTextFontFamily(context),
+          ),
           selectedItemBuilder: (context) => [
             _categoryLabel(null, ct.allCategories, Icons.apps_rounded),
             for (final category in categories)

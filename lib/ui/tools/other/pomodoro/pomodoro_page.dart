@@ -228,7 +228,7 @@ class _PomodoroPageState extends State<PomodoroPage> {
               : AppColors.outline,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        textStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, fontFamily: appTextFontFamily(context)),
       ),
     );
     return ToolCard(
@@ -521,9 +521,10 @@ class _Playfield extends StatelessWidget {
               style: TextButton.styleFrom(
                 foregroundColor: fg,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                textStyle: const TextStyle(
+                textStyle: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
+                  fontFamily: appTextFontFamily(context),
                 ),
               ),
             ),

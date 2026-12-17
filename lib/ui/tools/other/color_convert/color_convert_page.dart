@@ -513,7 +513,7 @@ class _ColorConvertPageState extends State<ColorConvertPage> {
                           horizontal: 12,
                           vertical: 9,
                         ),
-                        textStyle: const TextStyle(fontSize: 12.5),
+                        textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
                       ),
                     ),
                     OutlinedButton.icon(
@@ -530,7 +530,7 @@ class _ColorConvertPageState extends State<ColorConvertPage> {
                           horizontal: 12,
                           vertical: 9,
                         ),
-                        textStyle: const TextStyle(fontSize: 12.5),
+                        textStyle: TextStyle(fontSize: 12.5, fontFamily: appTextFontFamily(context)),
                       ),
                     ),
                   ],

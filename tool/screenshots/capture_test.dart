@@ -43,6 +43,37 @@ Future<ByteData> _readFont(String path) async {
   return ByteData.view(Uint8List.fromList(bytes).buffer);
 }
 
+/// 找 Flutter SDK 自带的 MaterialIcons 字体：测试环境没注册图标字体，
+/// 不加载的话所有 [Icon] 都会渲染成空心方框。
+String? _findMaterialIconsFont() {
+  final roots = <String>[];
+  final env = Platform.environment['FLUTTER_ROOT'];
+  if (env != null && env.isNotEmpty) roots.add(env);
+  // flutter test 的 resolvedExecutable 是 flutter_tester，往上能回到 SDK 根。
+  var dir = File(Platform.resolvedExecutable).parent;
+  while (true) {
+    roots.add(dir.path);
+    final parent = dir.parent;
+    if (parent.path == dir.path) break;
+    dir = parent;
+  }
+  const rels = <String>[
+    'bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+    'bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    'artifacts/material_fonts/materialicons-regular.otf',
+    'artifacts/material_fonts/MaterialIcons-Regular.otf',
+  ];
+  for (final root in roots) {
+    for (final rel in rels) {
+      final file = File(
+        '$root${Platform.pathSeparator}${rel.replaceAll('/', Platform.pathSeparator)}',
+      );
+      if (file.existsSync()) return file.path;
+    }
+  }
+  return null;
+}
+
 Future<void> _loadFonts() async {
   final uiRegular = _findFont([
     'Noto Sans SC.ttf',
@@ -66,6 +97,14 @@ Future<void> _loadFonts() async {
     final loader = FontLoader(_monoFont)..addFont(_readFont(mono));
     if (monoBold != null) loader.addFont(_readFont(monoBold));
     await loader.load();
+  }
+  final materialIcons = _findMaterialIconsFont();
+  if (materialIcons != null) {
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(_readFont(materialIcons));
+    await loader.load();
+  } else {
+    stderr.writeln('[screenshots] 没找到 Flutter SDK 的 MaterialIcons 字体，图标会显示成方框');
   }
 }
 
@@ -94,12 +133,21 @@ class _ShotAppState extends State<_ShotApp> {
     AppColors.apply(palette);
     applyAppLanguage(settings.language);
     final base = AppTheme.of(palette);
+    final navLabels = base.navigationBarTheme.labelTextStyle;
     return MaterialApp(
       title: t.appTitle,
       debugShowCheckedModeBanner: false,
       locale: settings.language.locale,
       theme: base.copyWith(
         textTheme: base.textTheme.apply(fontFamily: _uiFont),
+        navigationBarTheme: navLabels == null
+            ? null
+            : base.navigationBarTheme.copyWith(
+                labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                  final style = navLabels.resolve(states) ?? const TextStyle();
+                  return style.copyWith(fontFamily: _uiFont);
+                }),
+              ),
       ),
       home: HomePage(settings: settings),
     );
