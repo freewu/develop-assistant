@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "title": "开发助手 · 离线命令速查 / 开发者工具 / 编程手册",
+    "description": "开发助手：内置 13658 条命令速查、81 个离线开发者工具与 25 部编程手册的跨平台应用，支持 Windows、macOS、Linux、Android、iOS，完全离线可用。"
+  },
+  "nav": {
+    "features": "功能",
+    "screenshots": "截图",
+    "languages": "多语言",
+    "download": "下载",
+    "language": "切换语言",
+    "theme": "切换主题"
+  },
+  "hero": {
+    "badge": "v{version} · 五平台 · 完全离线",
+    "title": "开发助手",
+    "tagline": "命令速查 · 开发者工具 · 编程手册，一个应用全部离线",
+    "desc": "内置 13658 条命令速查、81 个开发者工具与 25 部编程手册，五平台可用、无需联网、启动即用。",
+    "download": "下载安装",
+    "source": "查看源码",
+    "note": "Windows · macOS · Linux · Android · iOS"
+  },
+  "stats": {
+    "commands": "条命令速查",
+    "sheets": "部速查手册",
+    "tools": "个离线工具",
+    "pages": "篇教程与文档",
+    "languages": "种界面语言"
+  },
+  "features": {
+    "title": "四个板块，覆盖日常开发所需",
+    "sub": "命令、工具、手册、设置，全部数据打包在应用内，断网也能用。",
+    "commands": {
+      "title": "命令速查",
+      "desc": "93 部速查手册、13658 条命令，覆盖 13 个领域，随时搜索、一键复制。",
+      "b1": "全局搜索命令与说明，结果带出手册与分组",
+      "b2": "13 个领域筛选：系统与 Shell、文本处理、网络诊断、容器、数据库、CI/CD 等",
+      "b3": "手册内分组折叠、页内搜索、常用组合与实战要点",
+      "b4": "点击整行或右侧按钮即可复制命令"
+    },
+    "tools": {
+      "title": "开发者工具",
+      "desc": "81 个离线小工具，七大分类：编解码、加解密、哈希、值计算、格式化、生成器与其它的应用墙。",
+      "b1": "编解码 13 个：Base64 / Base58 / 任意进制 / URL / JWT / 摩斯电码 / Punycode / Gzip",
+      "b2": "加解密 23 个：AES / DES / 3DES / ChaCha20 / SM4 / RSA / SM2 / SM9 / ZUC / 古典密码",
+      "b3": "哈希 4 个：MD5 / SHA-1 / SHA-2 / SHA-3 / Keccak / SM3 与 HMAC，边输入边出结果",
+      "b4": "值计算、格式化、生成器与其他：55 种 CRC、补码、PPI、PBKDF2、SQL / XML 格式化等"
+    },
+    "handbook": {
+      "title": "离线手册",
+      "desc": "25 部 · 3111 篇教程与 API 参考，从 Java 到 Dart，完全离线阅读。",
+      "b1": "Java（含 Oracle Java SE 27 API）、PHP、Python、C++、C、C#、Go、Rust",
+      "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
+      "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart",
+      "b4": "左树右文浏览、全手册搜索、代码块语法高亮"
+    },
+    "experience": {
+      "title": "体验与外观",
+      "desc": "深色 / 浅色两套主题、五种界面语言、桌面端系统托盘，细节都在。",
+      "b1": "深色 / 浅色 / 跟随系统主题",
+      "b2": "简体中文 / 繁體中文 / English / 日本語 / Español",
+      "b3": "桌面端系统托盘：关窗收进托盘，悬停显示版本",
+      "b4": "宽屏侧栏、窄屏底部导航，鼠标与触屏都顺手"
+    }
+  },
+  "shots": {
+    "commands": "命令速查：93 部速查手册一目了然",
+    "commandsDetail": "速查详情：分组折叠、一键复制",
+    "commandsSearch": "全局搜索：跨手册检索命令",
+    "tools": "工具页：七大分类应用墙",
+    "base64": "Base64 编解码",
+    "hash": "Hash 值计算",
+    "handbook": "离线手册：25 部教程",
+    "handbookReading": "手册阅读：左树右文 + 语法高亮",
+    "settings": "设置：主题、语言与系统托盘",
+    "light": "浅色主题"
+  },
+  "screenshots": {
+    "title": "应用截图",
+    "sub": "以下均为应用实际界面的截图。"
+  },
+  "languages": {
+    "title": "五种界面语言",
+    "sub": "简体中文、繁體中文、English、日本語、Español，切换立即生效。"
+  },
+  "download": {
+    "title": "下载",
+    "sub": "当前版本 v{version}，全部产物随 GitHub Release 发布。",
+    "windows": {
+      "label": "Windows",
+      "note": "x64 压缩包，解压即用"
+    },
+    "macos": {
+      "label": "macOS",
+      "note": "未签名，首次打开需在系统设置中允许"
+    },
+    "linux": {
+      "label": "Linux",
+      "note": "x64 tar.gz，解压后运行 bundle/develop_assistant"
+    },
+    "android": {
+      "label": "Android",
+      "note": "APK 安装包，直接安装"
+    },
+    "ios": {
+      "label": "iOS",
+      "note": "未签名 Runner.app，需自行签名安装"
+    },
+    "download": "下载",
+    "all": "全部版本与更新日志",
+    "versionNote": "桌面端与 iOS 产物未做商业代码签名；macOS 首次打开如被拦截，请在「系统设置 → 隐私与安全性」中允许。"
+  },
+  "footer": {
+    "source": "源码仓库",
+    "license": "MIT License",
+    "copyright": "© 2026 bluefrog",
+    "madeWith": "使用 Flutter 构建 · 数据全部离线打包"
+  }
+}

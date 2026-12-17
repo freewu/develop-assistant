@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "title": "開発アシスタント · オフラインコマンド早見表 / 開発者ツール / プログラミングマニュアル",
+    "description": "開発アシスタント：13658 件のコマンド早見表、81 個のオフライン開発者ツール、25 冊のプログラミングマニュアルを内蔵したクロスプラットフォームアプリ。Windows・macOS・Linux・Android・iOS に対応し、完全オフラインで動作します。"
+  },
+  "nav": {
+    "features": "機能",
+    "screenshots": "スクリーンショット",
+    "languages": "多言語",
+    "download": "ダウンロード",
+    "language": "言語を切り替え",
+    "theme": "テーマを切り替え"
+  },
+  "hero": {
+    "badge": "v{version} · 5 プラットフォーム · 完全オフライン",
+    "title": "開発アシスタント",
+    "tagline": "コマンド早見表・開発者ツール・プログラミングマニュアルを 1 つのアプリで、すべてオフライン",
+    "desc": "13658 件のコマンド早見表、81 個の開発者ツール、25 冊のプログラミングマニュアルを内蔵。5 つのプラットフォームで使え、ネットワーク不要ですぐ起動します。",
+    "download": "ダウンロード",
+    "source": "ソースコード",
+    "note": "Windows · macOS · Linux · Android · iOS"
+  },
+  "stats": {
+    "commands": "件のコマンド",
+    "sheets": "冊の早見表",
+    "tools": "個のオフラインツール",
+    "pages": "ページの解説とリファレンス",
+    "languages": "言語の UI"
+  },
+  "features": {
+    "title": "日常の開発をカバーする 4 つのセクション",
+    "sub": "コマンド、ツール、マニュアル、設定。データはすべてアプリ内に同梱されているので、オフラインでも使えます。",
+    "commands": {
+      "title": "コマンド早見表",
+      "desc": "93 冊・13658 件のコマンドを 13 分野で収録。いつでも検索し、ワンクリックでコピーできます。",
+      "b1": "コマンドと説明を横断検索、結果にはマニュアル名とグループを表示",
+      "b2": "13 分野の絞り込み：システムと Shell、テキスト処理、ネットワーク診断、コンテナ、データベース、CI/CD など",
+      "b3": "グループの折りたたみ、ページ内検索、よく使う組み合わせと実践ポイント",
+      "b4": "行全体または右側のボタンをクリックするだけでコピー"
+    },
+    "tools": {
+      "title": "開発者ツール",
+      "desc": "81 個のオフラインツールを 7 分類で：エンコード・デコード、暗号化、ハッシュ、値計算、フォーマット、ジェネレーター、その他。",
+      "b1": "エンコード 13 個：Base64 / Base58 / 任意進数 / URL / JWT / モールス信号 / Punycode / Gzip",
+      "b2": "暗号化 23 個：AES / DES / 3DES / ChaCha20 / SM4 / RSA / SM2 / SM9 / ZUC / 古典暗号",
+      "b3": "ハッシュ 4 個：MD5 / SHA-1 / SHA-2 / SHA-3 / Keccak / SM3 と HMAC、入力と同時に計算",
+      "b4": "値計算・フォーマット・ジェネレーターなど：55 種の CRC、補数、PPI、PBKDF2、SQL / XML フォーマット"
+    },
+    "handbook": {
+      "title": "オフラインマニュアル",
+      "desc": "25 冊・3111 ページのチュートリアルと API リファレンスを Java から Dart まで完全オフラインで閲覧。",
+      "b1": "Java（Oracle Java SE 27 API を含む）、PHP、Python、C++、C、C#、Go、Rust",
+      "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
+      "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart",
+      "b4": "左にツリー・右に本文、全文検索、コードのシンタックスハイライト"
+    },
+    "experience": {
+      "title": "使い心地と外観",
+      "desc": "ダーク / ライトの 2 テーマ、5 言語の UI、デスクトップのシステムトレイ。",
+      "b1": "ダーク / ライト / システムに従う",
+      "b2": "简体中文 / 繁體中文 / English / 日本語 / Español",
+      "b3": "デスクトップのトレイ：ウィンドウを閉じてもトレイに常駐、ホバーでバージョン表示",
+      "b4": "ワイド画面はサイドバー、狭い画面はボトムナビ。マウスでもタッチでも快適"
+    }
+  },
+  "shots": {
+    "commands": "コマンド早見表：93 冊を一覧",
+    "commandsDetail": "早見表の詳細：折りたたみとワンクリックコピー",
+    "commandsSearch": "横断検索：全マニュアルからコマンドを検索",
+    "tools": "ツール：7 分類の一覧",
+    "base64": "Base64 エンコード / デコード",
+    "hash": "ハッシュ計算",
+    "handbook": "オフラインマニュアル：25 冊",
+    "handbookReading": "閲覧画面：ツリー + シンタックスハイライト",
+    "settings": "設定：テーマ・言語・トレイ",
+    "light": "ライトテーマ"
+  },
+  "screenshots": {
+    "title": "スクリーンショット",
+    "sub": "いずれも実際のアプリ画面です。"
+  },
+  "languages": {
+    "title": "5 言語の UI",
+    "sub": "简体中文・繁體中文・English・日本語・Español を切り替えるとすぐに反映されます。"
+  },
+  "download": {
+    "title": "ダウンロード",
+    "sub": "現在のバージョンは v{version}。すべてのビルドは GitHub Releases で公開しています。",
+    "windows": {
+      "label": "Windows",
+      "note": "x64 の ZIP。解凍してそのまま実行"
+    },
+    "macos": {
+      "label": "macOS",
+      "note": "未署名。初回起動時はシステム設定で許可してください"
+    },
+    "linux": {
+      "label": "Linux",
+      "note": "x64 の tar.gz。解凍して bundle/develop_assistant を実行"
+    },
+    "android": {
+      "label": "Android",
+      "note": "APK。そのままインストール"
+    },
+    "ios": {
+      "label": "iOS",
+      "note": "未署名の Runner.app。ご自身で署名が必要です"
+    },
+    "download": "ダウンロード",
+    "all": "すべてのリリースと変更履歴",
+    "versionNote": "デスクトップ版と iOS 版は商用のコード署名を行っていません。macOS で起動が止められた場合は「システム設定 → プライバシーとセキュリティ」で許可してください。"
+  },
+  "footer": {
+    "source": "ソースリポジトリ",
+    "license": "MIT License",
+    "copyright": "© 2026 bluefrog",
+    "madeWith": "Flutter で構築 · データはすべてオフライン同梱"
+  }
+}

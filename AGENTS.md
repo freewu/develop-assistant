@@ -21,10 +21,11 @@ git push origin main
 
 - 日常开发提交前 `flutter analyze` 必须 0 issue，并只跑与本次改动相关的测试用例；
   **不需要每次都跑全量 `flutter test`**。
-- 修改版本号（发版）时再跑全量 `flutter test`，必须全绿；并同步修改 `pubspec.yaml` 的 `version` 与 `lib/core/app_version.dart` 的 `kAppVersion`。
+- 修改版本号（发版）时再跑全量 `flutter test`，必须全绿；并同步修改 `pubspec.yaml` 的 `version`、`lib/core/app_version.dart` 的 `kAppVersion` 与 `docs/assets/app.js` 顶部的 `APP_VERSION`。
 - 每次修改版本号发版时，必须：
   1. 汇总本版本的更新内容，写成中文 GitHub Release 说明（按新增 / 修复 / 优化等分类，重点写用户可见变化）。
   2. 打并推送版本 tag（`v<版本号>`），触发 GitHub Actions 编译 **Windows / Linux / macOS / Android / iOS** 五个平台的产物并发布到对应 GitHub Release。
+  3. 界面或数据规模有变化时重跑 `flutter test tool/screenshots/capture_test.dart` 更新官网截图，同步 `docs/index.html` 里的统计数字。
 - 改动了原生平台代码时，至少验证 `flutter build windows --debug`（或对应目标平台）能构建。
 - 提交信息用中文，遵循 `type: 说明` 形式（`feat` / `fix` / `chore` / `refactor` / `docs` / `test`）。
 - 一个任务一个（或少数几个）逻辑提交，不要把无关改动混在一起。
@@ -120,6 +121,8 @@ third_party/sqlite/             SQLite amalgamation（构建期编译，离线�
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
 tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools + Oracle Java 27 API）
 tool/pick_target.py             从 flutter --machine 输出里挑设备 / AVD（Justfile 用）
+tool/screenshots/capture_test.dart  官网截图生成器（flutter test 跑，写入 docs/assets/screenshots/）
+docs/                          项目官网（GitHub Pages，纯静态；五语言文案在 docs/assets/i18n/，见 docs/README.md）
 Justfile                        常用命令封装（just check / just ship …）
 ```
 
@@ -129,6 +132,9 @@ Justfile                        常用命令封装（just check / just ship …�
   品牌绿 `#0C8918`，深色主题用其加亮版本 `#3ECF5B`。
 - **文案**：所有用户可见文案走 `l10n`（`strings` / `ct`），新增文案要同时补齐 5 种语言；
   工具卡片的名字与卖点放在各自的 `<tool>_lang.dart`，编解码通用骨架文字在 `codec_strings.dart`。
+- **官网**：`docs/` 是 GitHub Pages 站点（`https://freewu.github.io/develop-assistant/`），
+  改文案要同时补齐 `docs/assets/i18n/` 下 zh-CN / zh-TW / en / ja / es 五份语言包；
+  截图用 `flutter test tool/screenshots/capture_test.dart` 重新生成，不要手改 PNG。
 - **新增工具**：新建 `lib/ui/tools/<分类>/<tool>/`（`<tool>_page.dart`、`<tool>_lang.dart`、
   `defined.dart` 三件套），再在 `tool_catalog.dart` 的 `kTools` 里追加一行；纯算法单独放
   一个文件，不依赖 Flutter，方便在 `test/codec_test.dart` 里直接单测。

@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "title": "Desarrollador Asistente · Chuletas de comandos, herramientas de desarrollo y manuales sin conexión",
+    "description": "Desarrollador Asistente: una aplicación multiplataforma con 13 658 comandos, 81 herramientas de desarrollo y 25 manuales de programación. Funciona en Windows, macOS, Linux, Android e iOS, totalmente sin conexión."
+  },
+  "nav": {
+    "features": "Funciones",
+    "screenshots": "Capturas",
+    "languages": "Idiomas",
+    "download": "Descargar",
+    "language": "Cambiar idioma",
+    "theme": "Cambiar tema"
+  },
+  "hero": {
+    "badge": "v{version} · 5 plataformas · totalmente sin conexión",
+    "title": "Desarrollador Asistente",
+    "tagline": "Chuletas de comandos · herramientas de desarrollo · manuales de programación, todo sin conexión en una app",
+    "desc": "Incluye 13 658 comandos, 81 herramientas de desarrollo y 25 manuales de programación. Disponible en cinco plataformas, sin necesidad de red y listo al abrirlo.",
+    "download": "Descargar",
+    "source": "Ver código",
+    "note": "Windows · macOS · Linux · Android · iOS"
+  },
+  "stats": {
+    "commands": "comandos",
+    "sheets": "chuletas",
+    "tools": "herramientas sin conexión",
+    "pages": "páginas de tutoriales y referencias",
+    "languages": "idiomas de interfaz"
+  },
+  "features": {
+    "title": "Cuatro secciones para el día a día del desarrollo",
+    "sub": "Comandos, herramientas, manuales y ajustes: todos los datos van dentro de la app, así que funciona sin red.",
+    "commands": {
+      "title": "Chuletas de comandos",
+      "desc": "93 chuletas con 13 658 comandos en 13 áreas. Búsqueda instantánea y copia con un clic.",
+      "b1": "Búsqueda global de comandos y descripciones, con el manual y el grupo en el resultado",
+      "b2": "13 filtros de área: sistema y shell, procesamiento de texto, diagnóstico de red, contenedores, bases de datos, CI/CD y más",
+      "b3": "Grupos plegables, búsqueda dentro de la chuleta, recetas habituales y notas prácticas",
+      "b4": "Toca toda la fila o el botón de la derecha para copiar un comando"
+    },
+    "tools": {
+      "title": "Herramientas de desarrollo",
+      "desc": "81 utilidades sin conexión en siete categorías: codificación, cifrado, hash, cálculo de valores, formato, generadores y más.",
+      "b1": "13 de codificación: Base64 / Base58 / Base-N / URL / JWT / Morse / Punycode / Gzip",
+      "b2": "23 de cifrado: AES / DES / 3DES / ChaCha20 / SM4 / RSA / SM2 / SM9 / ZUC / cifrados clásicos",
+      "b3": "4 de hash: MD5 / SHA-1 / SHA-2 / SHA-3 / Keccak / SM3 y HMAC, calculados mientras escribes",
+      "b4": "Cálculo de valores, formato, generadores y más: 55 variantes de CRC, complementos, PPI, PBKDF2, formato de SQL / XML…"
+    },
+    "handbook": {
+      "title": "Manuales sin conexión",
+      "desc": "25 libros · 3111 tutoriales y referencias de API, de Java a Dart, legibles totalmente sin conexión.",
+      "b1": "Java (incluida la API de Oracle Java SE 27), PHP, Python, C++, C, C#, Go, Rust",
+      "b2": "React, Node.js, Vue, Angular, HTML, CSS, JavaScript, TypeScript",
+      "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart",
+      "b4": "Árbol a la izquierda y artículo a la derecha, búsqueda completa y resaltado de sintaxis"
+    },
+    "experience": {
+      "title": "Aspecto y experiencia",
+      "desc": "Temas oscuro y claro, cinco idiomas de interfaz y bandeja del sistema en escritorio.",
+      "b1": "Tema oscuro / claro / seguir al sistema",
+      "b2": "简体中文 / 繁體中文 / English / 日本語 / Español",
+      "b3": "Bandeja del sistema en escritorio: al cerrar la ventana sigue en ejecución y el tooltip muestra la versión",
+      "b4": "Barra lateral en pantallas anchas y navegación inferior en estrechas, cómodo con ratón o táctil"
+    }
+  },
+  "shots": {
+    "commands": "Chuletas de comandos: 93 manuales de un vistazo",
+    "commandsDetail": "Detalle de la chuleta: grupos plegables y copia con un clic",
+    "commandsSearch": "Búsqueda global en todas las chuletas",
+    "tools": "Herramientas: siete categorías",
+    "base64": "Codificador / decodificador Base64",
+    "hash": "Calculadora de hash",
+    "handbook": "Manuales sin conexión: 25 libros",
+    "handbookReading": "Lectura: árbol + resaltado de sintaxis",
+    "settings": "Ajustes: tema, idioma y bandeja",
+    "light": "Tema claro"
+  },
+  "screenshots": {
+    "title": "Capturas de pantalla",
+    "sub": "Todas las capturas muestran la aplicación real."
+  },
+  "languages": {
+    "title": "Cinco idiomas de interfaz",
+    "sub": "Chino simplificado, chino tradicional, inglés, japonés y español: el cambio se aplica al instante."
+  },
+  "download": {
+    "title": "Descargar",
+    "sub": "Versión actual v{version}; todas las compilaciones se publican en GitHub Releases.",
+    "windows": {
+      "label": "Windows",
+      "note": "Archivo zip x64, descomprimir y ejecutar"
+    },
+    "macos": {
+      "label": "macOS",
+      "note": "Sin firma; permite su apertura en Ajustes del Sistema la primera vez"
+    },
+    "linux": {
+      "label": "Linux",
+      "note": "tar.gz x64; descomprimir y ejecutar bundle/develop_assistant"
+    },
+    "android": {
+      "label": "Android",
+      "note": "Paquete APK, instalar directamente"
+    },
+    "ios": {
+      "label": "iOS",
+      "note": "Runner.app sin firma; hay que firmarlo por tu cuenta"
+    },
+    "download": "Descargar",
+    "all": "Todas las versiones y cambios",
+    "versionNote": "Las compilaciones de escritorio e iOS no están firmadas comercialmente; si macOS bloquea la primera apertura, permítela en Ajustes del Sistema → Privacidad y seguridad."
+  },
+  "footer": {
+    "source": "Repositorio de código",
+    "license": "MIT License",
+    "copyright": "© 2026 bluefrog",
+    "madeWith": "Hecho con Flutter · todos los datos incluidos sin conexión"
+  }
+}

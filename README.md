@@ -2,6 +2,8 @@
 
 使用 Flutter 开发的应用「开发助手」：**命令速查** + 内置工具 + 手册（编程教程）+ 设置，四个 tab，全部离线可用。
 
+官网（简体中文 / 繁體中文 / English / 日本語 / Español）：<https://freewu.github.io/develop-assistant/>
+
 ## 功能
 
 - **命令**（首页）：把 [tool.geek.cab 命令速查](https://tool.geek.cab/category/cheatsheet) 的内容离线内置，共
