@@ -6,7 +6,7 @@ import '../../../widgets/mono_field.dart';
 import '../../../widgets/result_row.dart';
 import '../../../widgets/tool_controls.dart';
 import '../../../widgets/tool_scaffold.dart';
-import '../other_common.dart';
+import '../../other/other_common.dart';
 import 'cidr_calc.dart';
 import 'cidr_calc_lang.dart';
 import 'cidr_calc_strings.dart';

@@ -91,11 +91,11 @@ lib/
       hmac_digest.dart          8 种 HMAC 摘要
       hash_widgets.dart         哈希类结果行 / 大写开关 / 弱口令快捷填充
       hash_value/ sha3_hash/ keccak_hash/ hmac_hash/  各工具三件套
-    network/                    网络工具分类（30 个工具）
+    network/                    网络工具分类（32 个工具）
       netaddr.dart              IPv4 / IPv6 / CIDR 解析、子网计算、范围合并与汇总等公共逻辑
       net_strings.dart          网络工具通用文案（5 种语言）
       net_widgets.dart          网络工具公共组件（表格 / 统计 / 按钮 / 提示）
-      <tool>/                   34 个网络工具目录（每个：defined / <tool>_lang / <tool>_page / <tool>_strings / <tool>_core）
+      <tool>/                   32 个网络工具目录（每个：defined / <tool>_lang / <tool>_page / <tool>_strings / <tool>_core）
     value/                      值计算分类
       byte_utils.dart           HEX / UTF-8 字节解析与单字节格式化
       check_core.dart           BCC / LRC 算法

@@ -206,7 +206,7 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     final list = find.byType(ListView).first;
-    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 9 )', '( 30 )', '( 14 )']) {
+    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 9 )', '( 32 )', '( 12 )']) {
       await tester.dragUntilVisible(
         find.text(label),
         list,

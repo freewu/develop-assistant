@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const CidrCalcPage();
 
 ToolInfo get cidrCalcTool => ToolInfo(
   id: 'cidr_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.network,
   lang: kCidrCalcLang,
   icon: Icons.lan_rounded,
   color: AppColors.secondary,

@@ -421,14 +421,14 @@ void main() {
   });
 
   group('网络工具页面', () {
-    testWidgets('30 个网络工具页面可打开且默认样例无异常', (tester) async {
+    testWidgets('32 个网络工具页面可打开且默认样例无异常', (tester) async {
       tester.view.physicalSize = const Size(1280, 1200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final networkTools = kTools
           .where((t) => t.category == ToolCategory.network)
           .toList();
-      expect(networkTools.length, 30);
+      expect(networkTools.length, 32);
       for (final tool in networkTools) {
         await tester.pumpWidget(
           MaterialApp(

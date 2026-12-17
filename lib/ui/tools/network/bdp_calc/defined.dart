@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const BdpCalcPage();
 
 ToolInfo get bdpCalcTool => ToolInfo(
   id: 'bdp_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.network,
   lang: kBdpCalcLang,
   icon: Icons.straighten_rounded,
   color: AppColors.secondary,

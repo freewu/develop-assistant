@@ -52,6 +52,8 @@ import 'generator/robots_txt_generator/defined.dart';
 import 'generator/tc_rules/defined.dart';
 import 'network/acl_tool/defined.dart';
 import 'network/as_check/defined.dart';
+import 'network/bdp_calc/defined.dart';
+import 'network/cidr_calc/defined.dart';
 import 'network/cidr_overlap/defined.dart';
 import 'network/cidr_visualizer/defined.dart';
 import 'network/dhcp_pool/defined.dart';
@@ -80,9 +82,7 @@ import 'network/vlan_planner/defined.dart';
 import 'network/vlan_visualizer/defined.dart';
 import 'network/vlsm_calc/defined.dart';
 import 'network/wildcard_mask/defined.dart';
-import 'other/bdp_calc/defined.dart';
 import 'other/chmod/defined.dart';
-import 'other/cidr_calc/defined.dart';
 import 'other/config_convert/defined.dart';
 import 'other/color_convert/defined.dart';
 import 'other/css_colors/defined.dart';
@@ -198,9 +198,7 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   // 其他
   configConvertTool,
   jsonlConvertTool,
-  cidrCalcTool,
   chmodTool,
-  bdpCalcTool,
   nvrCalcTool,
   raidCalcTool,
   regexTesterTool,
@@ -213,6 +211,8 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   // 网络
   aclTool,
   asCheckTool,
+  bdpCalcTool,
+  cidrCalcTool,
   cidrOverlapTool,
   cidrVisualizerTool,
   dhcpPoolTool,

@@ -1,7 +1,7 @@
-import 'package:develop_assistant/ui/tools/other/bdp_calc/bdp_core.dart';
+import 'package:develop_assistant/ui/tools/network/bdp_calc/bdp_core.dart';
 import 'package:develop_assistant/ui/tools/other/color_convert/color_convert_core.dart';
 import 'package:develop_assistant/ui/tools/other/chmod/chmod_core.dart';
-import 'package:develop_assistant/ui/tools/other/cidr_calc/cidr_calc.dart';
+import 'package:develop_assistant/ui/tools/network/cidr_calc/cidr_calc.dart';
 import 'package:develop_assistant/ui/tools/other/css_colors/color_core.dart';
 import 'package:develop_assistant/ui/tools/other/css_colors/color_data.dart';
 import 'package:develop_assistant/ui/tools/other/number_convert/number_convert_core.dart';
