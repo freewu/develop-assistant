@@ -73,6 +73,9 @@ abstract class AppStrings {
   /// 系统托盘菜单里的两个动作。
   String get trayShowWindow;
   String get trayQuit;
+
+  /// 系统托盘菜单里的「显示主题」子菜单标题；语言子菜单标题复用 [settingsLanguage]。
+  String get trayTheme;
   String get settingsAbout;
   String get aboutDescription;
   String get aboutVersion;
@@ -157,6 +160,8 @@ class _ZhHansStrings extends AppStrings {
   String get trayShowWindow => '显示主界面';
   @override
   String get trayQuit => '退出';
+  @override
+  String get trayTheme => '显示主题';
   @override
   String get settingsAbout => '关于';
   @override
@@ -248,6 +253,8 @@ class _ZhHantStrings extends AppStrings {
   String get trayShowWindow => '顯示主畫面';
   @override
   String get trayQuit => '結束';
+  @override
+  String get trayTheme => '顯示主題';
   @override
   String get settingsAbout => '關於';
   @override
@@ -344,6 +351,8 @@ class _EnStrings extends AppStrings {
   @override
   String get trayQuit => 'Quit';
   @override
+  String get trayTheme => 'Theme';
+  @override
   String get settingsAbout => 'About';
   @override
   String get aboutDescription => 'Commands and built-in tools, all offline.';
@@ -434,6 +443,8 @@ class _JaStrings extends AppStrings {
   String get trayShowWindow => 'ウインドウを表示';
   @override
   String get trayQuit => '終了';
+  @override
+  String get trayTheme => '表示テーマ';
   @override
   String get settingsAbout => 'このアプリについて';
   @override
@@ -532,6 +543,8 @@ class _EsStrings extends AppStrings {
   String get trayShowWindow => 'Mostrar ventana';
   @override
   String get trayQuit => 'Salir';
+  @override
+  String get trayTheme => 'Tema';
   @override
   String get settingsAbout => 'Acerca de';
   @override

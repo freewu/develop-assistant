@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,7 @@ import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../core/app_version.dart';
+import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../state/settings_controller.dart';
 
@@ -36,13 +38,21 @@ class TrayService {
 
   TrayIcon? _icon;
 
-  /// 菜单以及它的两个菜单项都必须由 Dart 侧持有：
+  /// 菜单以及它的菜单项（含子菜单）都必须由 Dart 侧持有：
   /// 一旦被 GC，nativeapi 的 finalizer 会把原生菜单释放掉。
   // ignore: unused_field
   Menu? _menu;
   MenuItem? _versionItem;
   MenuItem? _showItem;
   MenuItem? _quitItem;
+  MenuItem? _themeItem;
+  MenuItem? _languageItem;
+  // ignore: unused_field
+  Menu? _themeMenu;
+  // ignore: unused_field
+  Menu? _languageMenu;
+  final Map<AppThemeMode, MenuItem> _themeOptions = {};
+  final Map<AppLanguage, MenuItem> _languageOptions = {};
   Window? _window;
 
   /// 从托盘菜单退出时置位，避免关窗被当成「收进托盘」再拦一次。
@@ -107,6 +117,9 @@ class TrayService {
       ..addSeparator()
       ..addItem(show)
       ..addSeparator()
+      ..addItem(_buildThemeSubmenu(strings))
+      ..addItem(_buildLanguageSubmenu(strings))
+      ..addSeparator()
       ..addItem(quit);
     tray
       ..setContextMenu(menu)
@@ -158,6 +171,76 @@ class TrayService {
     exit(0);
   }
 
+  /// 主题子菜单：跟随系统 / 浅色 / 深色，单选。
+  MenuItem _buildThemeSubmenu(AppStrings strings) {
+    final menu = Menu.create();
+    if (menu == null) throw StateError('创建托盘主题菜单失败');
+    _themeMenu = menu;
+    for (final mode in AppThemeMode.values) {
+      final item = MenuItem.createWithLabelAndType(
+        _themeLabel(strings, mode),
+        MenuItemType.radio,
+      );
+      if (item == null) throw StateError('创建托盘主题菜单项失败');
+      item
+        ..radioGroup = 1
+        ..state = mode == _settings.themeMode
+            ? MenuItemState.checked
+            : MenuItemState.unchecked;
+      item.addListener((event) {
+        if (event is! MenuItemClickedEvent) return;
+        unawaited(_settings.setThemeMode(mode));
+        // 已选中时 setThemeMode 会直接返回，这里仍重置一次单选状态。
+        _syncLabels();
+      });
+      menu.addItem(item);
+      _themeOptions[mode] = item;
+    }
+    final parent = MenuItem.createWithLabelAndType(
+      strings.trayTheme,
+      MenuItemType.submenu,
+    );
+    if (parent == null) throw StateError('创建托盘主题子菜单失败');
+    parent.submenu = menu;
+    _themeItem = parent;
+    return parent;
+  }
+
+  /// 语言子菜单：五种界面语言，单选。
+  MenuItem _buildLanguageSubmenu(AppStrings strings) {
+    final menu = Menu.create();
+    if (menu == null) throw StateError('创建托盘语言菜单失败');
+    _languageMenu = menu;
+    for (final language in AppLanguage.values) {
+      final item = MenuItem.createWithLabelAndType(
+        language.nativeLabel,
+        MenuItemType.radio,
+      );
+      if (item == null) throw StateError('创建托盘语言菜单项失败');
+      item
+        ..radioGroup = 2
+        ..state = language == _settings.language
+            ? MenuItemState.checked
+            : MenuItemState.unchecked;
+      item.addListener((event) {
+        if (event is! MenuItemClickedEvent) return;
+        unawaited(_settings.setLanguage(language));
+        // 已选中时 setLanguage 会直接返回，这里仍重置一次单选状态。
+        _syncLabels();
+      });
+      menu.addItem(item);
+      _languageOptions[language] = item;
+    }
+    final parent = MenuItem.createWithLabelAndType(
+      strings.settingsLanguage,
+      MenuItemType.submenu,
+    );
+    if (parent == null) throw StateError('创建托盘语言子菜单失败');
+    parent.submenu = menu;
+    _languageItem = parent;
+    return parent;
+  }
+
   /// 语言切换后刷新托盘文案与提示。
   void _syncLabels() {
     final strings = AppStrings.of(_settings.language);
@@ -166,5 +249,28 @@ class TrayService {
     _versionItem?.label = title;
     _showItem?.label = strings.trayShowWindow;
     _quitItem?.label = strings.trayQuit;
+    _themeItem?.label = strings.trayTheme;
+    _languageItem?.label = strings.settingsLanguage;
+    for (final entry in _themeOptions.entries) {
+      entry.value
+        ..label = _themeLabel(strings, entry.key)
+        ..state = entry.key == _settings.themeMode
+            ? MenuItemState.checked
+            : MenuItemState.unchecked;
+    }
+    for (final entry in _languageOptions.entries) {
+      entry.value
+        ..label = entry.key.nativeLabel
+        ..state = entry.key == _settings.language
+            ? MenuItemState.checked
+            : MenuItemState.unchecked;
+    }
   }
+
+  static String _themeLabel(AppStrings strings, AppThemeMode mode) =>
+      switch (mode) {
+        AppThemeMode.system => strings.themeSystem,
+        AppThemeMode.light => strings.themeLight,
+        AppThemeMode.dark => strings.themeDark,
+      };
 }

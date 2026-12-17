@@ -59,7 +59,7 @@
       "desc": "Temas oscuro y claro, cinco idiomas de interfaz y bandeja del sistema en escritorio.",
       "b1": "Tema oscuro / claro / seguir al sistema",
       "b2": "简体中文 / 繁體中文 / English / 日本語 / Español",
-      "b3": "Bandeja del sistema en escritorio: al cerrar la ventana sigue en ejecución y el tooltip muestra la versión",
+      "b3": "Bandeja del sistema en escritorio: al cerrar sigue en ejecución; cambia idioma y tema desde su menú",
       "b4": "Barra lateral en pantallas anchas y navegación inferior en estrechas, cómodo con ratón o táctil"
     }
   },

@@ -59,7 +59,7 @@
       "desc": "Dark and light themes, five UI languages and a desktop system tray.",
       "b1": "Dark / light / follow system theme",
       "b2": "简体中文 / 繁體中文 / English / 日本語 / Español",
-      "b3": "Desktop tray: closing the window keeps it running in the tray, tooltip shows the version",
+      "b3": "Desktop tray: closing the window keeps it running; switch language and theme from the tray menu",
       "b4": "Side rail on wide screens, bottom bar on narrow ones — comfortable with mouse or touch"
     }
   },
