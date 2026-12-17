@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "開發助手 · 離線指令速查 / 開發者工具 / 程式設計手冊",
-    "description": "開發助手：內建 13709 條指令速查、81 個離線開發者工具與 25 部程式設計手冊的跨平台應用，支援 Windows、macOS、Linux、Android、iOS，完全離線可用。"
+    "description": "開發助手：內建 13709 條指令速查、111 個離線開發者工具與 25 部程式設計手冊的跨平台應用，支援 Windows、macOS、Linux、Android、iOS，完全離線可用。"
   },
   "nav": {
     "features": "功能",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 五平台 · 完全離線",
     "title": "開發助手",
     "tagline": "指令速查 · 開發者工具 · 程式設計手冊，一個應用全部離線",
-    "desc": "內建 13709 條指令速查、81 個開發者工具與 25 部程式設計手冊，五平台可用、無需連網、啟動即用。",
+    "desc": "內建 13709 條指令速查、111 個開發者工具與 25 部程式設計手冊，五平台可用、無需連網、啟動即用。",
     "download": "下載安裝",
     "source": "查看原始碼",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -40,7 +40,7 @@
     },
     "tools": {
       "title": "開發者工具",
-      "desc": "81 個離線小工具，七大分類：編解碼、加解密、雜湊、數值計算、格式化、產生器與其他的應用牆。",
+      "desc": "111 個離線小工具，八大分類：編解碼、加解密、雜湊、數值計算、格式化、產生器、網路與其他的應用牆。",
       "b1": "編解碼 13 個：Base64 / Base58 / 任意進位 / URL / JWT / 摩斯電碼 / Punycode / Gzip",
       "b2": "加解密 23 個：AES / DES / 3DES / ChaCha20 / SM4 / RSA / SM2 / SM9 / ZUC / 古典密碼",
       "b3": "雜湊 4 個：MD5 / SHA-1 / SHA-2 / SHA-3 / Keccak / SM3 與 HMAC，邊輸入邊出結果",
@@ -67,7 +67,7 @@
     "commands": "指令速查：94 部速查手冊一目了然",
     "commandsDetail": "速查詳情：分組折疊、一鍵複製",
     "commandsSearch": "全域搜尋：跨手冊檢索指令",
-    "tools": "工具頁：七大分類應用牆",
+    "tools": "工具頁：八大分類應用牆",
     "base64": "Base64 編解碼",
     "hash": "Hash 值計算",
     "handbook": "離線手冊：25 部教學",

@@ -50,6 +50,36 @@ import 'generator/mock_data/defined.dart';
 import 'generator/password_generator/defined.dart';
 import 'generator/robots_txt_generator/defined.dart';
 import 'generator/tc_rules/defined.dart';
+import 'network/acl_tool/defined.dart';
+import 'network/as_check/defined.dart';
+import 'network/cidr_overlap/defined.dart';
+import 'network/cidr_visualizer/defined.dart';
+import 'network/dhcp_pool/defined.dart';
+import 'network/dns_record_check/defined.dart';
+import 'network/ip_check/defined.dart';
+import 'network/ip_protocol/defined.dart';
+import 'network/ip_sort/defined.dart';
+import 'network/ip_subnet_calc/defined.dart';
+import 'network/ipam/defined.dart';
+import 'network/ipv6_subnet/defined.dart';
+import 'network/mac_tool/defined.dart';
+import 'network/mask_batch/defined.dart';
+import 'network/mask_binary/defined.dart';
+import 'network/mask_numberline/defined.dart';
+import 'network/mtu_fragment/defined.dart';
+import 'network/packet_header/defined.dart';
+import 'network/port_duplex/defined.dart';
+import 'network/route_draw/defined.dart';
+import 'network/route_priority/defined.dart';
+import 'network/route_sum/defined.dart';
+import 'network/subnet_bits/defined.dart';
+import 'network/subnet_cheat_sheet/defined.dart';
+import 'network/subnet_tool/defined.dart';
+import 'network/vlan_check/defined.dart';
+import 'network/vlan_planner/defined.dart';
+import 'network/vlan_visualizer/defined.dart';
+import 'network/vlsm_calc/defined.dart';
+import 'network/wildcard_mask/defined.dart';
 import 'other/bdp_calc/defined.dart';
 import 'other/chmod/defined.dart';
 import 'other/cidr_calc/defined.dart';
@@ -180,6 +210,37 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   timestampConvertTool,
   colorConvertTool,
   numberConvertTool,
+  // 网络
+  aclTool,
+  asCheckTool,
+  cidrOverlapTool,
+  cidrVisualizerTool,
+  dhcpPoolTool,
+  dnsRecordCheckTool,
+  ipCheckTool,
+  ipProtocolTool,
+  ipSortTool,
+  ipSubnetCalcTool,
+  ipamTool,
+  ipv6SubnetTool,
+  macTool,
+  maskBatchTool,
+  maskBinaryTool,
+  maskNumberlineTool,
+  mtuFragmentTool,
+  packetHeaderTool,
+  portDuplexTool,
+  routeDrawTool,
+  routePriorityTool,
+  routeSumTool,
+  subnetBitsTool,
+  subnetCheatSheetTool,
+  subnetTool,
+  vlanCheckTool,
+  vlanPlannerTool,
+  vlanVisualizerTool,
+  vlsmCalcTool,
+  wildcardMaskTool,
 ]);
 
 /// 当前界面语言下应该展示的工具。

@@ -28,7 +28,10 @@ enum ToolCategory {
   generator,
 
   /// 其他（配置转换……）。
-  other;
+  other,
+
+  /// 网络工具（IPv4/IPv6、子网、VLAN、路由……）。
+  network;
 
   /// 当前语言下的分类名。
   String get label => switch (this) {
@@ -39,6 +42,7 @@ enum ToolCategory {
     ToolCategory.formatter => t.toolsCategoryFormatter,
     ToolCategory.generator => t.toolsCategoryGenerator,
     ToolCategory.other => t.toolsCategoryOther,
+    ToolCategory.network => t.toolsCategoryNetwork,
   };
 }
 

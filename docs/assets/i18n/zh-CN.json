@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "开发助手 · 离线命令速查 / 开发者工具 / 编程手册",
-    "description": "开发助手：内置 13709 条命令速查、81 个离线开发者工具与 25 部编程手册的跨平台应用，支持 Windows、macOS、Linux、Android、iOS，完全离线可用。"
+    "description": "开发助手：内置 13709 条命令速查、111 个离线开发者工具与 25 部编程手册的跨平台应用，支持 Windows、macOS、Linux、Android、iOS，完全离线可用。"
   },
   "nav": {
     "features": "功能",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 五平台 · 完全离线",
     "title": "开发助手",
     "tagline": "命令速查 · 开发者工具 · 编程手册，一个应用全部离线",
-    "desc": "内置 13709 条命令速查、81 个开发者工具与 25 部编程手册，五平台可用、无需联网、启动即用。",
+    "desc": "内置 13709 条命令速查、111 个开发者工具与 25 部编程手册，五平台可用、无需联网、启动即用。",
     "download": "下载安装",
     "source": "查看源码",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -40,7 +40,7 @@
     },
     "tools": {
       "title": "开发者工具",
-      "desc": "81 个离线小工具，七大分类：编解码、加解密、哈希、值计算、格式化、生成器与其它的应用墙。",
+      "desc": "111 个离线小工具，八大分类：编解码、加解密、哈希、值计算、格式化、生成器、网络与其他的应用墙。",
       "b1": "编解码 13 个：Base64 / Base58 / 任意进制 / URL / JWT / 摩斯电码 / Punycode / Gzip",
       "b2": "加解密 23 个：AES / DES / 3DES / ChaCha20 / SM4 / RSA / SM2 / SM9 / ZUC / 古典密码",
       "b3": "哈希 4 个：MD5 / SHA-1 / SHA-2 / SHA-3 / Keccak / SM3 与 HMAC，边输入边出结果",
@@ -67,7 +67,7 @@
     "commands": "命令速查：94 部速查手册一目了然",
     "commandsDetail": "速查详情：分组折叠、一键复制",
     "commandsSearch": "全局搜索：跨手册检索命令",
-    "tools": "工具页：七大分类应用墙",
+    "tools": "工具页：八大分类应用墙",
     "base64": "Base64 编解码",
     "hash": "Hash 值计算",
     "handbook": "离线手册：25 部教程",

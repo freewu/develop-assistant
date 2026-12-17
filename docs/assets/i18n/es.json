@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Desarrollador Asistente · Chuletas de comandos, herramientas de desarrollo y manuales sin conexión",
-    "description": "Desarrollador Asistente: una aplicación multiplataforma con 13 709 comandos, 81 herramientas de desarrollo y 25 manuales de programación. Funciona en Windows, macOS, Linux, Android e iOS, totalmente sin conexión."
+    "description": "Desarrollador Asistente: una aplicación multiplataforma con 13 709 comandos, 111 herramientas de desarrollo y 25 manuales de programación. Funciona en Windows, macOS, Linux, Android e iOS, totalmente sin conexión."
   },
   "nav": {
     "features": "Funciones",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 plataformas · totalmente sin conexión",
     "title": "Desarrollador Asistente",
     "tagline": "Chuletas de comandos · herramientas de desarrollo · manuales de programación, todo sin conexión en una app",
-    "desc": "Incluye 13 709 comandos, 81 herramientas de desarrollo y 25 manuales de programación. Disponible en cinco plataformas, sin necesidad de red y listo al abrirlo.",
+    "desc": "Incluye 13 709 comandos, 111 herramientas de desarrollo y 25 manuales de programación. Disponible en cinco plataformas, sin necesidad de red y listo al abrirlo.",
     "download": "Descargar",
     "source": "Ver código",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -40,7 +40,7 @@
     },
     "tools": {
       "title": "Herramientas de desarrollo",
-      "desc": "81 utilidades sin conexión en siete categorías: codificación, cifrado, hash, cálculo de valores, formato, generadores y más.",
+      "desc": "111 utilidades sin conexión en ocho categorías: codificación, cifrado, hash, cálculo de valores, formato, generadores, redes y más.",
       "b1": "13 de codificación: Base64 / Base58 / Base-N / URL / JWT / Morse / Punycode / Gzip",
       "b2": "23 de cifrado: AES / DES / 3DES / ChaCha20 / SM4 / RSA / SM2 / SM9 / ZUC / cifrados clásicos",
       "b3": "4 de hash: MD5 / SHA-1 / SHA-2 / SHA-3 / Keccak / SM3 y HMAC, calculados mientras escribes",
@@ -67,7 +67,7 @@
     "commands": "Chuletas de comandos: 94 manuales de un vistazo",
     "commandsDetail": "Detalle de la chuleta: grupos plegables y copia con un clic",
     "commandsSearch": "Búsqueda global en todas las chuletas",
-    "tools": "Herramientas: siete categorías",
+    "tools": "Herramientas: ocho categorías",
     "base64": "Codificador / decodificador Base64",
     "hash": "Calculadora de hash",
     "handbook": "Manuales sin conexión: 25 libros",

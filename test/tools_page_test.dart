@@ -206,7 +206,7 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     final list = find.byType(ListView).first;
-    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 9 )', '( 14 )']) {
+    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 9 )', '( 14 )', '( 30 )']) {
       await tester.dragUntilVisible(
         find.text(label),
         list,
@@ -218,7 +218,7 @@ void main() {
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '81 个应用',
+      '111 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
