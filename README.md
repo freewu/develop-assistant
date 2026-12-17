@@ -83,7 +83,7 @@
 
 Windows / macOS / Linux 启动时会挂一个托盘图标（图标资源 `assets/tray/tray_icon.png`）：
 
-- 右键菜单：**显示主界面** / **显示主题**（跟随系统 / 浅色 / 深色）/ **语言**（5 种）/ **退出**；
+- 右键菜单（各项均带图标）：**显示主界面** / **显示主题**（跟随系统 / 浅色 / 深色）/ **语言**（5 种）/ **退出**；
   Windows、macOS 上单击图标也把窗口叫回来。
 - 默认关闭窗口时收进托盘（应用继续在后台运行），可在设置页的「窗口」卡片里关掉，
   关掉后点关闭即退出。
@@ -130,6 +130,7 @@ assets/
   db/handbook.db           手册数据库（构建期生成，勿手改）
   handbook/                手册语言品牌图标（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular）
   tray/tray_icon.png       托盘图标（桌面端）
+  tray/menu/               托盘右键菜单项图标（32px 透明底 PNG）
   logo.jpg                 应用图标源文件
 third_party/sqlite/        SQLite amalgamation 源码（构建期编译，离线可构建）
 tool/

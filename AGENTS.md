@@ -117,6 +117,7 @@ assets/db/commands.db           构建期生成，勿手改
 assets/db/handbook.db           手册数据库（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular，抓取生成，勿手改）
 assets/handbook/                手册语言品牌图标（96px PNG，Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular）
 assets/tray/tray_icon.png       桌面端托盘图标
+assets/tray/menu/               托盘右键菜单项图标（32px 透明底 PNG）
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
 tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools + Oracle Java 27 API）

@@ -13,6 +13,55 @@ import '../state/settings_controller.dart';
 /// 托盘图标：与 `assets/logo.jpg` 同源的 64px PNG，声明在 `pubspec.yaml` 的 assets 里。
 const String kTrayIconAsset = 'assets/tray/tray_icon.png';
 
+/// 托盘右键菜单各选项的 32px 透明底图标（声明在 `pubspec.yaml` 的 assets 里）。
+const String _kTrayMenuIconDir = 'assets/tray/menu';
+const String kTrayMenuAppIcon = '$_kTrayMenuIconDir/app.png';
+const String kTrayMenuShowWindowIcon = '$_kTrayMenuIconDir/show_window.png';
+const String kTrayMenuThemeIcon = '$_kTrayMenuIconDir/theme.png';
+const String kTrayMenuThemeSystemIcon = '$_kTrayMenuIconDir/theme_system.png';
+const String kTrayMenuThemeLightIcon = '$_kTrayMenuIconDir/theme_light.png';
+const String kTrayMenuThemeDarkIcon = '$_kTrayMenuIconDir/theme_dark.png';
+const String kTrayMenuLanguageIcon = '$_kTrayMenuIconDir/language.png';
+const String kTrayMenuLanguageZhHansIcon =
+    '$_kTrayMenuIconDir/lang_zh_hans.png';
+const String kTrayMenuLanguageZhHantIcon =
+    '$_kTrayMenuIconDir/lang_zh_hant.png';
+const String kTrayMenuLanguageEnIcon = '$_kTrayMenuIconDir/lang_en.png';
+const String kTrayMenuLanguageJaIcon = '$_kTrayMenuIconDir/lang_ja.png';
+const String kTrayMenuLanguageEsIcon = '$_kTrayMenuIconDir/lang_es.png';
+const String kTrayMenuQuitIcon = '$_kTrayMenuIconDir/quit.png';
+
+/// 供测试核对菜单图标资源是否齐全、已打包。
+const List<String> kTrayMenuIconAssets = [
+  kTrayMenuAppIcon,
+  kTrayMenuShowWindowIcon,
+  kTrayMenuThemeIcon,
+  kTrayMenuThemeSystemIcon,
+  kTrayMenuThemeLightIcon,
+  kTrayMenuThemeDarkIcon,
+  kTrayMenuLanguageIcon,
+  kTrayMenuLanguageZhHansIcon,
+  kTrayMenuLanguageZhHantIcon,
+  kTrayMenuLanguageEnIcon,
+  kTrayMenuLanguageJaIcon,
+  kTrayMenuLanguageEsIcon,
+  kTrayMenuQuitIcon,
+];
+
+String trayThemeIconAsset(AppThemeMode mode) => switch (mode) {
+  AppThemeMode.system => kTrayMenuThemeSystemIcon,
+  AppThemeMode.light => kTrayMenuThemeLightIcon,
+  AppThemeMode.dark => kTrayMenuThemeDarkIcon,
+};
+
+String trayLanguageIconAsset(AppLanguage language) => switch (language) {
+  AppLanguage.zhHans => kTrayMenuLanguageZhHansIcon,
+  AppLanguage.zhHant => kTrayMenuLanguageZhHantIcon,
+  AppLanguage.en => kTrayMenuLanguageEnIcon,
+  AppLanguage.ja => kTrayMenuLanguageJaIcon,
+  AppLanguage.es => kTrayMenuLanguageEsIcon,
+};
+
 /// 桌面三端的系统托盘：一个图标、一个右键菜单，外加「关窗收进托盘」。
 ///
 /// 只在 Windows / macOS / Linux 上有意义，移动端 [start] 直接返回。
@@ -82,25 +131,31 @@ class TrayService {
       ..isIconTemplate = Platform.isMacOS
       ..setTooltip(appTitleWithVersion(strings.appTitle));
 
+    final menu = Menu.create();
+    if (menu == null) throw StateError('创建托盘菜单失败');
+    _menu = menu;
+
+    final themeMenu = _buildThemeMenu(strings);
+    final languageMenu = _buildLanguageMenu(strings);
+
     // 顶部用禁用项展示应用名与版本号，既可见又不会被误点。
-    final version = MenuItem.createWithLabelAndType(
+    final version = _createItem(
       appTitleWithVersion(strings.appTitle),
       MenuItemType.normal,
     );
-    final show = MenuItem.createWithLabelAndType(
-      strings.trayShowWindow,
-      MenuItemType.normal,
+    final show = _createItem(strings.trayShowWindow, MenuItemType.normal);
+    final theme = _createItem(strings.trayTheme, MenuItemType.submenu);
+    final language = _createItem(
+      strings.settingsLanguage,
+      MenuItemType.submenu,
     );
-    final quit = MenuItem.createWithLabelAndType(
-      strings.trayQuit,
-      MenuItemType.normal,
-    );
-    if (version == null || show == null || quit == null) {
-      throw StateError('创建托盘菜单项失败');
-    }
+    final quit = _createItem(strings.trayQuit, MenuItemType.normal);
+
     version.isEnabled = false;
     _versionItem = version;
     _showItem = show;
+    _themeItem = theme;
+    _languageItem = language;
     _quitItem = quit;
     show.addListener((event) {
       if (event is MenuItemClickedEvent) _showWindow();
@@ -109,18 +164,27 @@ class TrayService {
       if (event is MenuItemClickedEvent) _quitApp();
     });
 
-    final menu = Menu.create();
-    if (menu == null) throw StateError('创建托盘菜单失败');
-    _menu = menu;
     menu
       ..addItem(version)
       ..addSeparator()
       ..addItem(show)
       ..addSeparator()
-      ..addItem(_buildThemeSubmenu(strings))
-      ..addItem(_buildLanguageSubmenu(strings))
+      ..addItem(theme)
+      ..addItem(language)
       ..addSeparator()
       ..addItem(quit);
+
+    // 图标要在菜单项加入菜单之后再设置：Windows 端 SetIcon 依赖 parent_menu。
+    _applyIcon(version, kTrayMenuAppIcon);
+    _applyIcon(show, kTrayMenuShowWindowIcon);
+    _applyIcon(theme, kTrayMenuThemeIcon);
+    _applyIcon(language, kTrayMenuLanguageIcon);
+    _applyIcon(quit, kTrayMenuQuitIcon);
+
+    // 先设图标再挂子菜单：Windows 端 SetSubmenu 会保留已设置的 bitmap。
+    theme.submenu = themeMenu;
+    language.submenu = languageMenu;
+
     tray
       ..setContextMenu(menu)
       ..setContextMenuTrigger(ContextMenuTrigger.rightClicked)
@@ -171,17 +235,29 @@ class TrayService {
     exit(0);
   }
 
+  MenuItem _createItem(String label, MenuItemType type) {
+    final item = MenuItem.createWithLabelAndType(label, type);
+    if (item == null) throw StateError('创建托盘菜单项失败：$label');
+    return item;
+  }
+
+  /// 必须在菜单项 `addItem` 之后调用，Windows 端 `SetIcon` 依赖父菜单。
+  void _applyIcon(MenuItem item, String asset) {
+    final image = ImageAsset.fromAsset(asset);
+    if (image == null) {
+      debugPrint('托盘菜单图标加载失败：$asset');
+      return;
+    }
+    item.icon = image;
+  }
+
   /// 主题子菜单：跟随系统 / 浅色 / 深色，单选。
-  MenuItem _buildThemeSubmenu(AppStrings strings) {
+  Menu _buildThemeMenu(AppStrings strings) {
     final menu = Menu.create();
     if (menu == null) throw StateError('创建托盘主题菜单失败');
     _themeMenu = menu;
     for (final mode in AppThemeMode.values) {
-      final item = MenuItem.createWithLabelAndType(
-        _themeLabel(strings, mode),
-        MenuItemType.radio,
-      );
-      if (item == null) throw StateError('创建托盘主题菜单项失败');
+      final item = _createItem(_themeLabel(strings, mode), MenuItemType.radio);
       item
         ..radioGroup = 1
         ..state = mode == _settings.themeMode
@@ -194,29 +270,19 @@ class TrayService {
         _syncLabels();
       });
       menu.addItem(item);
+      _applyIcon(item, trayThemeIconAsset(mode));
       _themeOptions[mode] = item;
     }
-    final parent = MenuItem.createWithLabelAndType(
-      strings.trayTheme,
-      MenuItemType.submenu,
-    );
-    if (parent == null) throw StateError('创建托盘主题子菜单失败');
-    parent.submenu = menu;
-    _themeItem = parent;
-    return parent;
+    return menu;
   }
 
   /// 语言子菜单：五种界面语言，单选。
-  MenuItem _buildLanguageSubmenu(AppStrings strings) {
+  Menu _buildLanguageMenu(AppStrings strings) {
     final menu = Menu.create();
     if (menu == null) throw StateError('创建托盘语言菜单失败');
     _languageMenu = menu;
     for (final language in AppLanguage.values) {
-      final item = MenuItem.createWithLabelAndType(
-        language.nativeLabel,
-        MenuItemType.radio,
-      );
-      if (item == null) throw StateError('创建托盘语言菜单项失败');
+      final item = _createItem(language.nativeLabel, MenuItemType.radio);
       item
         ..radioGroup = 2
         ..state = language == _settings.language
@@ -229,16 +295,10 @@ class TrayService {
         _syncLabels();
       });
       menu.addItem(item);
+      _applyIcon(item, trayLanguageIconAsset(language));
       _languageOptions[language] = item;
     }
-    final parent = MenuItem.createWithLabelAndType(
-      strings.settingsLanguage,
-      MenuItemType.submenu,
-    );
-    if (parent == null) throw StateError('创建托盘语言子菜单失败');
-    parent.submenu = menu;
-    _languageItem = parent;
-    return parent;
+    return menu;
   }
 
   /// 语言切换后刷新托盘文案与提示。

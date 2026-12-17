@@ -102,8 +102,9 @@ flutter:
     - assets/db/commands.db
     # 由 tool/fetch_handbook.py 从 w3schools 抓取生成，勿手改。
     - assets/db/handbook.db
-    # 系统托盘图标（桌面三端）。
+    # 系统托盘图标与右键菜单项图标（桌面三端）。
     - assets/tray/tray_icon.png
+    - assets/tray/menu/
     # 手册语言品牌图标（Java / PHP / Python / C++）。
     - assets/handbook/
 

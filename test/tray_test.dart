@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:develop_assistant/l10n/app_language.dart';
 import 'package:develop_assistant/l10n/app_strings.dart';
 import 'package:develop_assistant/services/settings_store.dart';
+import 'package:develop_assistant/services/tray_service.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _MemoryStore extends SettingsStore {
@@ -15,6 +19,37 @@ class _MemoryStore extends SettingsStore {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('托盘菜单图标资源齐全且已打包为 32×32 PNG', () async {
+    for (final asset in kTrayMenuIconAssets) {
+      final data = await rootBundle.load(asset);
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      expect(
+        bytes.sublist(0, 8),
+        [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
+        reason: '$asset 不是 PNG',
+      );
+      expect(data.getUint32(16, Endian.big), 32, reason: '$asset 宽度');
+      expect(data.getUint32(20, Endian.big), 32, reason: '$asset 高度');
+    }
+
+    expect(trayThemeIconAsset(AppThemeMode.system), kTrayMenuThemeSystemIcon);
+    expect(trayThemeIconAsset(AppThemeMode.light), kTrayMenuThemeLightIcon);
+    expect(trayThemeIconAsset(AppThemeMode.dark), kTrayMenuThemeDarkIcon);
+    final languageIcons = {
+      for (final language in AppLanguage.values)
+        trayLanguageIconAsset(language),
+    };
+    expect(languageIcons, hasLength(AppLanguage.values.length));
+    for (final asset in languageIcons) {
+      expect(kTrayMenuIconAssets, contains(asset));
+    }
+  });
+
   test('托盘菜单的主题与语言文案覆盖五种语言', () {
     const expectedTheme = <AppLanguage, String>{
       AppLanguage.zhHans: '显示主题',
