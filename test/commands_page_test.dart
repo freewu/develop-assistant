@@ -209,6 +209,31 @@ void main() {
     expect(find.textContaining('grep "match_pattern" file_name'), findsWidgets);
   });
 
+  testWidgets('命令页：supervisor 速查（自定义整理）能搜到并打开', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const DevelopAssistantApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('commands-search')),
+      'supervisor',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('cheatsheet-supervisor-commands')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('cheatsheet-supervisor-commands')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cheatsheet-search')), findsOneWidget);
+    expect(find.text('安装与初始化'), findsOneWidget);
+    expect(find.textContaining('echo_supervisord_conf'), findsWidgets);
+  });
+
   testWidgets('命令页：没有结果时给出空态', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;

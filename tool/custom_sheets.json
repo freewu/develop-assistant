@@ -325,5 +325,318 @@
       "可用 -A / -B / -C 展示匹配上下文，-b 查看字节偏移",
       "静默模式 -q 通过退出状态判断是否命中，便于脚本使用"
     ]
+  },
+  "supervisor-commands": {
+    "category": "system",
+    "url": "https://my.oschina.net/u/9103348/blog/17985637",
+    "card_summary": "进程监管与自动重启、supervisord / supervisorctl 常用命令、配置模板、日志轮转与常见排障。",
+    "name": "supervisor",
+    "tagline": "安装配置、进程管理、日志轮转与实战模板等 {count} 条命令",
+    "icon": "server-cog",
+    "about": "Supervisor 是用 Python 开发的开源进程管理工具，可以监听、启动、停止、重启一个或多个进程，适用于 Linux 系统，提供 Web 界面与日志管理。它通过配置文件管理进程，支持自动启动、异常退出自动重启，并可通过 supervisorctl 或 Web 界面远程管理守护进程。",
+    "updated": "2025-03-24",
+    "groups": [
+      {
+        "name": "安装与初始化",
+        "emoji": "📦",
+        "commands": [
+          {
+            "command": "pip install supervisor",
+            "description": "使用 pip 在 Linux 系统上安装 Supervisor"
+          },
+          {
+            "command": "sudo pip install supervisor",
+            "description": "以管理员权限安装 Supervisor"
+          },
+          {
+            "command": "sudo pip3 install supervisor",
+            "description": "使用 Python 3 的 pip3 安装 Supervisor"
+          },
+          {
+            "command": "echo_supervisord_conf > /etc/supervisord.conf",
+            "description": "生成 Supervisor 的基础配置文件模板"
+          },
+          {
+            "command": "sudo nano /etc/supervisord.conf",
+            "description": "编辑 Supervisord 主配置文件"
+          },
+          {
+            "command": "supervisord -c /etc/supervisord.conf",
+            "description": "指定配置文件启动 Supervisor 服务"
+          },
+          {
+            "command": "sudo supervisord -c /etc/supervisord.conf",
+            "description": "以管理员权限启动 Supervisor 服务"
+          },
+          {
+            "command": "supervisorctl status",
+            "description": "查看 Supervisor 管理的进程状态"
+          }
+        ]
+      },
+      {
+        "name": "supervisorctl 进程管理",
+        "emoji": "🎛️",
+        "commands": [
+          {
+            "command": "sudo supervisorctl shutdown",
+            "description": "关闭当前运行的 Supervisor 服务"
+          },
+          {
+            "command": "sudo supervisorctl start [program_name]",
+            "description": "启动指定的托管程序"
+          },
+          {
+            "command": "sudo supervisorctl stop [program_name]",
+            "description": "停止指定的托管程序"
+          },
+          {
+            "command": "sudo supervisorctl restart [program_name]",
+            "description": "重启指定的托管程序"
+          },
+          {
+            "command": "sudo supervisorctl restart all",
+            "description": "重启所有由 Supervisor 管理的程序"
+          },
+          {
+            "command": "sudo supervisorctl status [program_name]",
+            "description": "查看指定程序的运行状态"
+          },
+          {
+            "command": "supervisorctl status all",
+            "description": "查看所有程序的运行状态"
+          },
+          {
+            "command": "sudo supervisorctl reread",
+            "description": "重新读取配置文件，但不重启 Supervisor"
+          },
+          {
+            "command": "sudo supervisorctl update",
+            "description": "将重新读取的新配置更新到进程组"
+          },
+          {
+            "command": "supervisorctl version",
+            "description": "查看当前 Supervisor 版本"
+          }
+        ]
+      },
+      {
+        "name": "程序配置模板",
+        "emoji": "⚙️",
+        "commands": [
+          {
+            "command": "[program:your_program_name]\ncommand=/path/to/your/program\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/your_program.err.log\nstdout_logfile=/var/log/your_program.out.log",
+            "description": "被管理程序的完整配置模板"
+          },
+          {
+            "command": "[unix_http_server]\nfile=/var/run/supervisor.sock\n; the path to the socket file",
+            "description": "UNIX HTTP 服务器配置段，指定 supervisor.sock 套接字路径"
+          },
+          {
+            "command": "[supervisord]\nlogfile=/var/log/supervisord.log\npidfile=/var/run/supervisord.pid",
+            "description": "Supervisor 自身配置：日志文件与 pid 文件"
+          },
+          {
+            "command": "[supervisord]",
+            "description": "Supervisor 自身的配置段"
+          },
+          {
+            "command": "[program:your_program]",
+            "description": "定义要管理的程序配置段"
+          },
+          {
+            "command": "command=/path/to/your/program",
+            "description": "指定被管理程序的启动命令"
+          },
+          {
+            "command": "autostart=true",
+            "description": "Supervisor 启动时自动启动该程序"
+          },
+          {
+            "command": "autorestart=true",
+            "description": "程序退出后自动重启"
+          },
+          {
+            "command": "stderr_logfile=/var/log/your_program.err.log",
+            "description": "指定程序标准错误日志文件路径"
+          },
+          {
+            "command": "stdout_logfile=/var/log/your_program.out.log",
+            "description": "指定程序标准输出日志文件路径"
+          }
+        ]
+      },
+      {
+        "name": "日志管理",
+        "emoji": "📜",
+        "commands": [
+          {
+            "command": "cat /var/log/myapp.out.log",
+            "description": "查看 myapp 的标准输出日志"
+          },
+          {
+            "command": "cat /var/log/myapp.err.log",
+            "description": "查看 myapp 的错误日志"
+          },
+          {
+            "command": "less /var/log/myapp.out.log",
+            "description": "分页查看 myapp 的输出日志"
+          },
+          {
+            "command": "tail -f /var/log/myapp.err.log",
+            "description": "实时跟踪错误日志文件的最新输出"
+          },
+          {
+            "command": "/var/log/supervisor/*.log {\n    daily\n    missingok\n    rotate 7\n    compress\n    notifempty\n    create 640 root adm\n}",
+            "description": "logrotate 示例：每天轮转日志、保留 7 天并压缩旧日志"
+          },
+          {
+            "command": "sudo supervisorctl clear myapp",
+            "description": "清除 myapp 的日志文件"
+          },
+          {
+            "command": "sudo supervisorctl clear all",
+            "description": "清除所有程序的日志文件"
+          }
+        ]
+      },
+      {
+        "name": "高级配置",
+        "emoji": "🚀",
+        "commands": [
+          {
+            "command": "[group:groupname]\nprograms=program1,program2",
+            "description": "把多个程序编成一组，方便统一启动、停止或重启"
+          },
+          {
+            "command": "environment=MY_ENV_VAR=value",
+            "description": "为被管理程序设置环境变量"
+          },
+          {
+            "command": "startsecs=10",
+            "description": "程序启动后持续运行 10 秒才视为启动成功"
+          },
+          {
+            "command": "stopwaitsecs=60",
+            "description": "停止程序时等待 60 秒后强制结束"
+          },
+          {
+            "command": "priority=999",
+            "description": "设置进程优先级，值越小启动优先级越高"
+          },
+          {
+            "command": "autorestart=unexpected",
+            "description": "只在程序意外退出时自动重启"
+          },
+          {
+            "command": "stopasgroup=true\nkillasgroup=true",
+            "description": "停止或终止进程时同时作用于整个进程组"
+          },
+          {
+            "command": "logfile_maxbytes=1MB\nlogbackupcount=5",
+            "description": "限制日志文件最大 1MB 并保留 5 个备份"
+          }
+        ]
+      },
+      {
+        "name": "实战：myapp 示例",
+        "emoji": "🧪",
+        "commands": [
+          {
+            "command": "# myapp.py\nimport time\nwhile True:\n    print(\"Myapp is running...\")\n    time.sleep(5)",
+            "description": "示例 Python 程序：每 5 秒打印一次运行信息"
+          },
+          {
+            "command": "# myapp.conf\n[program:myapp]\ncommand=/usr/bin/python /path/to/myapp.py\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/myapp.err.log\nstdout_logfile=/var/log/myapp.out.log",
+            "description": "在 /etc/supervisor/conf.d/ 中创建 myapp 的配置文件"
+          },
+          {
+            "command": "sudo supervisorctl start myapp",
+            "description": "启动 myapp 程序"
+          },
+          {
+            "command": "sudo supervisorctl status myapp",
+            "description": "检查 myapp 状态，正常应为 RUNNING"
+          },
+          {
+            "command": "sudo supervisorctl stop myapp",
+            "description": "停止 myapp 程序"
+          },
+          {
+            "command": "sudo supervisorctl restart myapp",
+            "description": "重启 myapp 程序"
+          }
+        ]
+      },
+      {
+        "name": "集群部署",
+        "emoji": "🖧",
+        "commands": [
+          {
+            "command": "[program:worker1]\ncommand=/path/to/worker.py\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/worker1.err.log\nstdout_logfile=/var/log/worker1.out.log",
+            "description": "集群节点 Node 1 的 worker1 进程配置"
+          },
+          {
+            "command": "[program:worker2]\ncommand=/path/to/worker.py\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/worker2.err.log\nstdout_logfile=/var/log/worker2.out.log",
+            "description": "集群节点 Node 2 的 worker2 进程配置"
+          }
+        ]
+      }
+    ],
+    "recipes": [
+      {
+        "name": "生成并编辑主配置",
+        "command": "echo_supervisord_conf > /etc/supervisord.conf && sudo nano /etc/supervisord.conf"
+      },
+      {
+        "name": "修改配置后热生效",
+        "command": "sudo supervisorctl reread && sudo supervisorctl update"
+      },
+      {
+        "name": "查看状态并跟踪错误日志",
+        "command": "sudo supervisorctl status myapp && tail -f /var/log/myapp.err.log"
+      },
+      {
+        "name": "清除日志并重启程序",
+        "command": "sudo supervisorctl clear myapp && sudo supervisorctl restart myapp"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Supervisor 无法启动怎么办？",
+        "answer": "检查 supervisord.conf 配置文件是否有语法错误，确认是否有足够权限启动 Supervisor，并查看系统日志（如 /var/log/syslog 或 /var/log/messages）获取错误信息。"
+      },
+      {
+        "question": "配置了程序但进程无法启动？",
+        "answer": "确认进程的启动命令是否正确、是否有足够权限执行启动命令，并查看该程序的日志文件获取启动失败的原因。"
+      },
+      {
+        "question": "进程启动后立即自动重启？",
+        "answer": "检查 autostart 和 autorestart 配置是否正确，确认进程是否在启动后立即退出（可能是启动脚本的问题），再查看日志确定退出原因。"
+      },
+      {
+        "question": "日志文件没有更新？",
+        "answer": "确认日志文件路径是否正确、进程是否有权限写入日志文件，并检查日志轮转配置是否误将日志文件清空。"
+      },
+      {
+        "question": "无法访问 Supervisor 的 Web 界面？",
+        "answer": "确认 Web 界面配置的监听端口和地址是否正确，检查防火墙是否拦截对应端口，并确认 inet_http_server 配置已启用。"
+      },
+      {
+        "question": "托管进程占用 CPU 或内存资源过高？",
+        "answer": "优化进程代码以减少资源消耗，可用 ulimit 限制进程资源使用，或把进程分割成多个较小的进程来分散资源。"
+      },
+      {
+        "question": "Supervisor 升级后出现兼容性问题？",
+        "answer": "升级前备份当前配置文件和进程状态，查看升级日志与变更记录了解兼容性变化，先在测试环境逐步升级验证，再上线生产环境。"
+      }
+    ],
+    "highlights": [
+      "用 Python 开发，通过配置文件集中管理多个进程",
+      "支持自动启动、异常退出自动重启与进程组统一控制",
+      "supervisorctl 通过 UNIX 套接字或 HTTP 服务管理守护进程",
+      "支持 stdout/stderr 分离日志、日志轮转与日志清理",
+      "提供 Web 界面与集群部署、常见故障排查实践"
+    ]
   }
 }

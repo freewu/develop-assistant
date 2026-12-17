@@ -146,6 +146,35 @@ void main() {
     );
   });
 
+  test('自定义整理的 supervisor 速查已并入「系统与 Shell」', () {
+    final sheet = store.cheatSheetBySlug('supervisor-commands');
+    expect(sheet, isNotNull);
+    expect(sheet!.name, 'supervisor');
+    expect(sheet.categoryKey, 'system');
+    expect(sheet.url, 'https://my.oschina.net/u/9103348/blog/17985637');
+    expect(sheet.commandCount, 51);
+    expect(sheet.groupCount, 7);
+    expect(sheet.icon, 'server-cog');
+
+    final detail = store.detail(sheet.id)!;
+    expect(detail.about, contains('用 Python 开发'));
+    expect(detail.recipes, isNotEmpty);
+    expect(detail.faqs, isNotEmpty);
+    expect(detail.highlights, isNotEmpty);
+    expect(
+      detail.groups.any(
+        (group) => group.commands.any(
+          (c) => c.command == 'sudo supervisorctl reread',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      store.search('autorestart=unexpected').where((hit) => hit.sheetId == sheet.id),
+      isNotEmpty,
+    );
+  });
+
   test('按名称搜索命令集', () {
     final sheets = store.searchSheets('git');
     expect(sheets, isNotEmpty);
