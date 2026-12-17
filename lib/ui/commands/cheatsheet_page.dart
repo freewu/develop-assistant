@@ -456,6 +456,7 @@ class _RecipesCard extends StatelessWidget {
       icon: Icons.bolt_rounded,
       title: ct.recipes,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < recipes.length; i++) ...[
             if (i > 0) Divider(height: 12, color: AppColors.outline),
@@ -507,6 +508,7 @@ class _FaqCard extends StatelessWidget {
       icon: Icons.help_outline_rounded,
       title: ct.faqs,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < faqs.length; i++) ...[
             if (i > 0) Divider(height: 12, color: AppColors.outline),
