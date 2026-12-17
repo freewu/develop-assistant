@@ -206,7 +206,7 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     final list = find.byType(ListView).first;
-    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 9 )', '( 14 )', '( 30 )']) {
+    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 9 )', '( 30 )', '( 14 )']) {
       await tester.dragUntilVisible(
         find.text(label),
         list,
@@ -314,6 +314,7 @@ void main() {
       'value': Icons.calculate_rounded,
       'formatter': Icons.auto_fix_high_rounded,
       'generator': Icons.auto_awesome_rounded,
+      'network': Icons.lan_rounded,
       'other': Icons.widgets_rounded,
     };
     for (final entry in expected.entries) {

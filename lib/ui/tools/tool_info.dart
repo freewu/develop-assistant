@@ -7,7 +7,7 @@ import '../../state/app_appearance.dart';
 /// 工具分类。工具页按这个顺序分组展示，分类名随界面语言变化。
 ///
 /// 分类只影响「怎么分组」，具体的展示顺序仍是 `tool_catalog.dart` 里 `kTools`
-/// 的顺序；加新分类时在枚举末尾追加，并在 [label] 里补一条分支。
+/// 的顺序；加新分类时追加在 other 之前，`other` 固定排在最后，并在 [label] 里补一条分支。
 enum ToolCategory {
   /// 编解码（Base64、URL、BCD……）。
   codec,
@@ -27,11 +27,11 @@ enum ToolCategory {
   /// 生成器（数据生成、Cron 规则、.gitignore、htpasswd、密码……）。
   generator,
 
-  /// 其他（配置转换……）。
-  other,
-
   /// 网络工具（IPv4/IPv6、子网、VLAN、路由……）。
-  network;
+  network,
+
+  /// 其他（配置转换……），固定排在最后。
+  other;
 
   /// 当前语言下的分类名。
   String get label => switch (this) {
