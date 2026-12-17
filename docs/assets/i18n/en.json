@@ -73,7 +73,10 @@
     "handbook": "Offline handbooks: 25 books",
     "handbookReading": "Reading view: tree + syntax highlighting",
     "settings": "Settings: theme, language and tray",
-    "light": "Light theme"
+    "light": "Light theme",
+    "prev": "Previous screenshot",
+    "next": "Next screenshot",
+    "dots": "Choose a screenshot"
   },
   "screenshots": {
     "title": "Screenshots",

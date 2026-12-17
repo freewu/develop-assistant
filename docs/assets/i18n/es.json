@@ -73,7 +73,10 @@
     "handbook": "Manuales sin conexión: 25 libros",
     "handbookReading": "Lectura: árbol + resaltado de sintaxis",
     "settings": "Ajustes: tema, idioma y bandeja",
-    "light": "Tema claro"
+    "light": "Tema claro",
+    "prev": "Captura anterior",
+    "next": "Captura siguiente",
+    "dots": "Elige una captura"
   },
   "screenshots": {
     "title": "Capturas de pantalla",

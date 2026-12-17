@@ -1,4 +1,4 @@
-// 官网（docs/）脚本：语言切换、深浅主题、下载链接。
+// 官网（docs/）脚本：语言切换、深浅主题、下载链接、首屏截图轮播。
 //
 // 纯静态实现，不依赖任何外部 CDN。所有可见文案放在 assets/i18n/<语言>.json，
 // 通过 [data-i18n] / [data-i18n-attr="属性:键,属性:键"] 替换。
@@ -127,8 +127,18 @@ function setupLanguages() {
   }
 }
 
+// 轮播图链接指向当前主题对应的原图，方便点击查看大图。
+function syncScreenshotTheme(theme) {
+  document.querySelectorAll('.carousel-slide a[data-shot-dark]').forEach((link) => {
+    const src = theme === 'light' ? link.dataset.shotLight : link.dataset.shotDark;
+    if (src) link.href = src;
+  });
+}
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  syncScreenshotTheme(theme);
+  document.dispatchEvent(new CustomEvent('site-theme-change', { detail: theme }));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F6FA' : '#0A0E14');
 }
@@ -153,6 +163,167 @@ function setupDownloads() {
   });
 }
 
+// 首屏截图轮播：左右箭头 / 圆点 / 键盘方向键 / 触屏滑动，悬停或聚焦时暂停自动播放。
+function setupCarousel() {
+  const root = document.getElementById('hero-carousel');
+  if (!root) return;
+  const track = root.querySelector('.carousel-track');
+  const dotsWrap = root.querySelector('[data-carousel-dots]');
+  const slides = Array.from(root.querySelectorAll('.carousel-slide'));
+  if (!track || !dotsWrap || slides.length < 2) return;
+
+  const reduceMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let index = 0;
+  let timer = null;
+  let hovering = false;
+  let focused = false;
+  let touchStartX = null;
+  let touchStartY = null;
+
+  const dots = slides.map((_, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'carousel-dot';
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-label', String(i + 1));
+    dot.addEventListener('click', () => {
+      goTo(i);
+      syncAutoplay();
+    });
+    dotsWrap.appendChild(dot);
+    return dot;
+  });
+
+  function ensureLoaded(i) {
+    const slide = slides[(i + slides.length) % slides.length];
+    if (!slide) return;
+    const selector =
+      document.documentElement.dataset.theme === 'light' ? 'img.shot-light' : 'img.shot-dark';
+    const img = slide.querySelector(selector);
+    if (img && img.loading === 'lazy') img.loading = 'eager';
+  }
+
+  function goTo(next) {
+    index = (next + slides.length) % slides.length;
+    track.style.transform = `translateX(-${index * 100}%)`;
+    slides.forEach((slide, i) => {
+      const active = i === index;
+      slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      slide.querySelectorAll('a').forEach((link) => {
+        if (active) link.removeAttribute('tabindex');
+        else link.setAttribute('tabindex', '-1');
+      });
+    });
+    dots.forEach((dot, i) => {
+      dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+      dot.tabIndex = i === index ? 0 : -1;
+    });
+    // 提前加载当前与前后相邻的截图，切换时不闪白。
+    ensureLoaded(index);
+    ensureLoaded(index + 1);
+    ensureLoaded(index - 1);
+  }
+
+  function step(delta) {
+    goTo(index + delta);
+  }
+
+  function stopAutoplay() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function syncAutoplay() {
+    stopAutoplay();
+    if (reduceMotion || document.hidden || hovering || focused) return;
+    timer = setInterval(() => goTo(index + 1), 5000);
+  }
+
+  root.querySelectorAll('[data-carousel-prev]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      step(-1);
+      syncAutoplay();
+    });
+  });
+  root.querySelectorAll('[data-carousel-next]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      step(1);
+      syncAutoplay();
+    });
+  });
+
+  root.addEventListener('mouseenter', () => {
+    hovering = true;
+    syncAutoplay();
+  });
+  root.addEventListener('mouseleave', () => {
+    hovering = false;
+    syncAutoplay();
+  });
+  root.addEventListener('focusin', () => {
+    focused = true;
+    syncAutoplay();
+  });
+  root.addEventListener('focusout', (event) => {
+    if (!root.contains(event.relatedTarget)) {
+      focused = false;
+      syncAutoplay();
+    }
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      step(event.key === 'ArrowLeft' ? -1 : 1);
+      syncAutoplay();
+    }
+  });
+  document.addEventListener('visibilitychange', syncAutoplay);
+  document.addEventListener('site-theme-change', () => {
+    ensureLoaded(index);
+    ensureLoaded(index + 1);
+    ensureLoaded(index - 1);
+  });
+
+  // 触屏左右滑动切换（竖向滑动仍交给页面滚动）。
+  track.addEventListener(
+    'touchstart',
+    (event) => {
+      const touch = event.changedTouches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    },
+    { passive: true },
+  );
+  track.addEventListener(
+    'touchend',
+    (event) => {
+      if (touchStartX === null) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        event.preventDefault();
+        step(dx < 0 ? 1 : -1);
+        syncAutoplay();
+      }
+    },
+    { passive: false },
+  );
+  track.addEventListener('touchcancel', () => {
+    touchStartX = null;
+    touchStartY = null;
+  });
+
+  goTo(0);
+  syncAutoplay();
+}
+
 setupLanguages();
 setupTheme();
 setupDownloads();
+setupCarousel();

@@ -312,10 +312,148 @@ html[data-theme='light'] .icon-moon {
   letter-spacing: 0.02em;
 }
 
-.hero-shot img {
+.hero-shot {
+  position: relative;
+  min-width: 0;
+}
+
+/* 首屏截图轮播 */
+.carousel-viewport {
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius);
   border: 1px solid var(--outline);
+  background: var(--surface);
   box-shadow: var(--shadow);
+  touch-action: pan-y;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s ease;
+  will-change: transform;
+}
+
+.carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 100%;
+}
+
+.carousel-slide a {
+  display: block;
+}
+
+.carousel-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 截图随官网主题切换：深色显示深色界面截图，浅色显示浅色界面截图。 */
+.carousel-slide img.shot-light {
+  display: none;
+}
+
+html[data-theme='light'] .carousel-slide img.shot-dark {
+  display: none;
+}
+
+html[data-theme='light'] .carousel-slide img.shot-light {
+  display: block;
+}
+
+.carousel-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(8, 12, 18, 0.72);
+  color: #f3f7fc;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--outline);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.carousel-arrow.prev {
+  left: 12px;
+}
+
+.carousel-arrow.next {
+  right: 12px;
+}
+
+.carousel-arrow:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.carousel-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.carousel-arrow:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--outline);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.carousel-dot:hover {
+  background: color-mix(in srgb, var(--primary) 70%, var(--outline));
+}
+
+.carousel-dot[aria-selected='true'] {
+  width: 24px;
+  background: var(--primary);
+}
+
+.carousel-dot:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
 /* ---------- 数据条 ---------- */
@@ -642,6 +780,36 @@ html[data-theme='light'] .icon-moon {
 
   .brand span {
     display: none;
+  }
+
+  .carousel-arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .carousel-arrow.prev {
+    left: 6px;
+  }
+
+  .carousel-arrow.next {
+    right: 6px;
+  }
+
+  .carousel-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .carousel-caption {
+    left: 8px;
+    bottom: 8px;
+    max-width: calc(100% - 16px);
+    font-size: 0.74rem;
+    padding: 4px 10px;
+  }
+
+  .carousel-dots {
+    gap: 6px;
   }
 }
 

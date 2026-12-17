@@ -36,7 +36,8 @@ flutter test tool/screenshots/capture_test.dart
 ```
 
 产物直接写入 `docs/assets/screenshots/`，覆盖同名 PNG 即可。界面改动后重新跑一次，
-再看一眼生成的图。
+再看一眼生成的图。首屏轮播图按官网主题展示对应截图：深色主题用深色界面截图，
+浅色主题用带 `-light` 后缀的浅色界面截图，两套都要一起更新。
 
 ## 本地预览
 

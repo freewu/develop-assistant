@@ -284,6 +284,72 @@ void main() {
     await shot(tester, 'commands-light');
   });
 
+  testWidgets('浅色主题：命令速查详情', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tester.tap(find.byKey(const Key('cheatsheet-linux-commands')));
+    await tester.pumpAndSettle();
+    await shot(tester, 'commands-detail-light');
+  });
+
+  testWidgets('浅色主题：命令速查搜索', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tester.enterText(find.byKey(const Key('commands-search')), 'tar');
+    await tester.pumpAndSettle();
+    await shot(tester, 'commands-search-light');
+  });
+
+  testWidgets('浅色主题：工具列表', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tapNav(tester, '工具');
+    await shot(tester, 'tools-light');
+  });
+
+  testWidgets('浅色主题：Base64 工具', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tapNav(tester, '工具');
+    await tester.tap(find.text('Base64 编解码'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('codec-input')),
+      'Develop Assistant 开发助手',
+    );
+    await tester.tap(find.byKey(const Key('codec-forward')));
+    await tester.pumpAndSettle();
+    await shot(tester, 'tool-base64-light');
+  });
+
+  testWidgets('浅色主题：哈希工具', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tapNav(tester, '工具');
+    await tester.enterText(find.byKey(const Key('tools-search')), 'Hash');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hash 值计算'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('hash-input')), 'hello');
+    await tester.pumpAndSettle();
+    await shot(tester, 'tool-hash-light');
+  });
+
+  testWidgets('浅色主题：手册列表', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tapNav(tester, '手册');
+    await shot(tester, 'handbook-light');
+  });
+
+  testWidgets('浅色主题：手册阅读页', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tapNav(tester, '手册');
+    await tester.tap(find.byKey(const Key('handbook-card-java')));
+    await tester.pumpAndSettle();
+    await shot(tester, 'handbook-reading-light');
+  });
+
+  testWidgets('浅色主题：设置页', (tester) async {
+    await pumpApp(tester, themeMode: AppThemeMode.light);
+    await tapNav(tester, '设置');
+    await shot(tester, 'settings-light');
+  });
+
   testWidgets('英文界面', (tester) async {
     await pumpApp(tester, language: AppLanguage.en);
     await shot(tester, 'commands-en');

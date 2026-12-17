@@ -73,7 +73,10 @@
     "handbook": "離線手冊：25 部教學",
     "handbookReading": "手冊閱讀：左樹右文 + 語法高亮",
     "settings": "設定：主題、語言與系統匣",
-    "light": "淺色主題"
+    "light": "淺色主題",
+    "prev": "上一張",
+    "next": "下一張",
+    "dots": "選擇截圖"
   },
   "screenshots": {
     "title": "應用截圖",
