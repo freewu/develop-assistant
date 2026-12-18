@@ -41,6 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / 'tool' / '.cache' / 'w3'
 PAGES = CACHE / 'pages'
 OUTPUT = ROOT / 'assets' / 'db' / 'handbook.db'
+EXAMPLES = ROOT / 'tool' / 'handbook_examples.json'
 
 BASE = 'https://www.w3schools.com'
 
@@ -1183,6 +1184,142 @@ def load_javadoc_books(refresh: bool) -> list[dict]:
     return books
 
 
+# 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
+# `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
+# 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
+_EXAMPLE_TABLE_KINDS = {
+    'class': 'class',
+    'attribute class': 'class',
+    'class name': 'class',
+    'channels': 'class',
+    'attribute views': 'class',
+    'interface': 'class',
+    'exception': 'class',
+    'method': 'method',
+    'function': 'function',
+    'property/method': 'property',
+    'property / method': 'property',
+    'method or property': 'property',
+    'property or method': 'property',
+    'property': 'property',
+    'field': 'property',
+    'module': 'module',
+}
+
+_EXAMPLE_LANG = {
+    'java': 'java',
+    'java27': 'java',
+    'php': 'php',
+    'python': 'python',
+    'cpp': 'cpp',
+    'c': 'c',
+    'cs': 'csharp',
+    'go': 'go',
+    'rust': 'rust',
+    'js': 'js',
+    'nodejs': 'nodejs',
+    'typescript': 'typescript',
+    'react': 'jsx',
+    'vue': 'vue',
+    'angular': 'ts',
+    'html': 'html',
+    'css': 'css',
+    'mysql': 'mysql',
+    'sqlite': 'sqlite',
+    'postgresql': 'postgresql',
+    'dart': 'dart',
+    'kotlin': 'kotlin',
+    'bash': 'bash',
+    'swift': 'swift',
+    'mongodb': 'mongodb',
+}
+
+_EXAMPLE_METHOD_RE = re.compile(r'^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*(\(.*\))?$')
+
+
+def _example_table_kind(header: list[str]) -> str | None:
+    if not header or 'Description' not in header:
+        return None
+    return _EXAMPLE_TABLE_KINDS.get(header[0].lower())
+
+
+def _example_row_ok(handbook_slug: str, kind: str, name: str) -> bool:
+    if kind in {'method', 'function'}:
+        if '(' not in name:
+            # SQL 参考表的函数名不带括号（如 ASCII、CHAR）。
+            if handbook_slug not in {'mysql', 'sqlite', 'postgresql'}:
+                return False
+            return bool(re.match(r'^[A-Za-z_][\w]*$', name))
+        return bool(_EXAMPLE_METHOD_RE.match(name))
+    if kind == 'class':
+        return bool(re.match(r'^[A-Za-z_$][\w$.<>,\s?\[\]]*$', name))
+    if kind == 'property':
+        return bool(re.match(r'^[A-Za-z_$.][\w$.]*(\s*\(.*\))?$', name))
+    if kind == 'module':
+        return bool(re.match(r'^[A-Za-z_][\w-]*$', name))
+    return False
+
+
+def apply_examples(books: list[dict], examples_path: Path | None = None) -> None:
+    """把 tool/handbook_examples.json 里的示例代码块插入到对应参考表格之后。"""
+    path = examples_path or EXAMPLES
+    if not path.exists():
+        print(f'! 未找到示例数据 {path}，跳过补充使用示例', file=sys.stderr)
+        return
+    data = json.loads(path.read_text(encoding='utf-8'))
+    added_pages = 0
+    added_blocks = 0
+    for book in books:
+        book_data = data.get(book['slug'])
+        if not book_data:
+            continue
+        lang = _EXAMPLE_LANG.get(book['slug'], 'text')
+        for _section_title, pages in book['sections']:
+            for page in pages:
+                page_data = book_data.get(page['slug'])
+                if not page_data:
+                    continue
+                blocks = page['blocks']
+                out: list[dict] = []
+                table_index = 0
+                page_added = 0
+                for block in blocks:
+                    if block.get('type') == 'table' and block.get('rows'):
+                        header = [str(c).strip() for c in block['rows'][0]]
+                        kind = _example_table_kind(header)
+                        if kind:
+                            examples = page_data.get(str(table_index), {})
+                            table_index += 1
+                            out.append(block)
+                            items: list[tuple[str, str]] = []
+                            for row_index, row in enumerate(block['rows'][1:]):
+                                if not row:
+                                    continue
+                                name = str(row[0]).strip()
+                                if not name or not _example_row_ok(book['slug'], kind, name):
+                                    continue
+                                code = str(examples.get(str(row_index), '')).strip()
+                                if code:
+                                    items.append((name, code))
+                            if items:
+                                out.append({'type': 'heading', 'level': 3, 'text': 'Usage Examples'})
+                                for name, code in items:
+                                    out.append({
+                                        'type': 'code',
+                                        'lang': lang,
+                                        'title': name,
+                                        'text': code,
+                                    })
+                                page_added += len(items)
+                            continue
+                    out.append(block)
+                if page_added:
+                    page['blocks'] = out
+                    added_pages += 1
+                    added_blocks += page_added
+    print(f'补充使用示例：{added_pages} 篇 · {added_blocks} 条')
+
+
 def build(books: list[dict], output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.exists():
@@ -1333,6 +1470,7 @@ def main() -> None:
             }
         )
     books.extend(load_javadoc_books(args.refresh))
+    apply_examples(books)
     build(books, Path(args.output))
 
 

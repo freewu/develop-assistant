@@ -52,7 +52,7 @@
       "b1": "Java (incluida la API de Oracle Java SE 27), PHP, Python, C++, C, C#, Go, Rust",
       "b2": "React, Node.js, Vue, Angular, HTML, CSS, JavaScript, TypeScript",
       "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart",
-      "b4": "Árbol a la izquierda y artículo a la derecha, búsqueda completa y resaltado de sintaxis"
+      "b4": "Árbol a la izquierda y artículo a la derecha, búsqueda completa, resaltado de sintaxis y un ejemplo de uso para cada entrada de referencia"
     },
     "experience": {
       "title": "Aspecto y experiencia",

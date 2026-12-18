@@ -52,7 +52,7 @@
       "b1": "Java（Oracle Java SE 27 API を含む）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
       "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart",
-      "b4": "左にツリー・右に本文、全文検索、コードのシンタックスハイライト"
+      "b4": "左にツリー・右に本文、全文検索、シンタックスハイライト、参考項目のクラス / メソッド / 関数に使用例付き"
     },
     "experience": {
       "title": "使い心地と外観",

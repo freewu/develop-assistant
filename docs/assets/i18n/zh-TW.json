@@ -52,7 +52,7 @@
       "b1": "Java（含 Oracle Java SE 27 API）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
       "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart",
-      "b4": "左樹右文瀏覽、全手冊搜尋、程式碼區塊語法高亮"
+      "b4": "左樹右文瀏覽、全手冊搜尋、程式碼區塊語法高亮，參考條目的類別 / 方法 / 函式附帶使用範例"
     },
     "experience": {
       "title": "體驗與外觀",

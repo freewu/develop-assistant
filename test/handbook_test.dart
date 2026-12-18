@@ -753,4 +753,32 @@ void main() {
     );
     expect(find.byType(Table), findsWidgets);
   });
+
+  testWidgets('手册页：参考表格条目附带使用示例代码块', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-java'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    // 搜索跳到「Java Scanner Methods」参考页。
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'Java Scanner Methods',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('handbook-hit-java-ref-scanner')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'Java Scanner Methods',
+    );
+    // 表格之后的「Usage Examples」小节，每个方法一个带标题的代码块。
+    expect(find.byType(Table), findsWidgets);
+    expect(find.text('Usage Examples'), findsOneWidget);
+    expect(find.text('hasNextBoolean()'), findsWidgets);
+    expect(codeBlockFinder(), findsWidgets);
+  });
 }

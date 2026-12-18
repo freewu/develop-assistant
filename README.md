@@ -77,7 +77,7 @@
   | VLAN | VLAN 校验、VLAN 规划与配置生成、VLAN 隔离可视化 |
 
 - **手册**：内置 w3schools 的 **Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular / HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart** 教程与参考，以及 **Oracle Java SE 27 API** 模块 / 包文档（共 25 部 · 3111 篇），
-  卡片列表进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮，完全离线。
+  卡片列表进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮；参考页里的类 / 方法 / 函数 / 属性条目均附带使用示例，完全离线。
 
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
   桌面端「关闭窗口时收进系统托盘」开关、命令数据规模与生成日期、关于与仓库链接。
@@ -143,6 +143,7 @@ third_party/sqlite/        SQLite amalgamation 源码（构建期编译，离线
 tool/
   fetch_commands.py        生成 assets/db/commands.db 的抓取脚本
   fetch_handbook.py        生成 assets/db/handbook.db 的抓取脚本
+  handbook_examples.json   手册参考条目的使用示例代码（fetch_handbook.py 注入）
 ```
 
 ## 命令数据

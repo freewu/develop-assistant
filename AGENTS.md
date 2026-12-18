@@ -126,6 +126,7 @@ assets/tray/menu/               托盘右键菜单项图标（32px 透明底 PNG
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
 tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools + Oracle Java 27 API）
+tool/handbook_examples.json     手册参考条目（类 / 方法 / 函数 / 属性）的使用示例代码，抓取时注入
 tool/pick_target.py             从 flutter --machine 输出里挑设备 / AVD（Justfile 用）
 tool/screenshots/capture_test.dart  官网截图生成器（flutter test 跑，写入 docs/assets/screenshots/）
 docs/                          项目官网（GitHub Pages，纯静态；五语言文案在 docs/assets/i18n/，见 docs/README.md）
