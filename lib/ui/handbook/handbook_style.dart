@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
-/// 手册标识色：Java / Java 27 橙、PHP 紫、Python 青、C++ 黄绿、C 绿、C# 紫、Go 青、Rust 橙、React 青、Node.js 绿、Vue 绿、Angular 红，
+/// 手册标识色：Java / Java 8 / Java 27 橙、PHP 紫、Python 青、C++ 黄绿、C 绿、C# 紫、Go 青、Rust 橙、React 青、Node.js 绿、Vue 绿、Angular 红，
 /// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿、Swift 橙、MongoDB 绿、PostgreSQL 青、MySQL 橙、SQLite 青、Dart 青。
 Color handbookAccent(String slug) => switch (slug) {
   'java' => AppColors.orange,
+  'java8' => AppColors.orange,
   'java27' => AppColors.orange,
   'php' => AppColors.violet,
   'python' => AppColors.secondary,
@@ -36,6 +37,7 @@ Color handbookAccent(String slug) => switch (slug) {
 /// 手册图标：与标识色一起用在卡片和标题栏上。
 IconData handbookIcon(String slug) => switch (slug) {
   'java' => Icons.coffee_rounded,
+  'java8' => Icons.coffee_rounded,
   'java27' => Icons.coffee_rounded,
   'php' => Icons.web_rounded,
   'python' => Icons.terminal_rounded,

@@ -48,6 +48,7 @@ BASE = 'https://www.w3schools.com'
 JAVADOC_CACHE = ROOT / 'tool' / '.cache' / 'javadoc'
 
 # 非 w3schools 来源：按模块 / 包组织的 API 参考文档。
+# `style: legacy` 是 javadoc 8 那套旧模板（frames + table.typeSummary，没有 module）。
 JAVADOC_BOOKS = [
     {
         'slug': 'java27',
@@ -55,6 +56,14 @@ JAVADOC_BOOKS = [
         'home': 'https://docs.oracle.com/en/java/javase/27/docs/api/index.html',
         'index': 'https://docs.oracle.com/en/java/javase/27/docs/api/allpackages-index.html',
         'base': 'https://docs.oracle.com/en/java/javase/27/docs/api/',
+    },
+    {
+        'slug': 'java8',
+        'name': 'Java 8',
+        'style': 'legacy',
+        'home': 'https://docs.oracle.com/javase/8/docs/api/index.html',
+        'packages': 'https://docs.oracle.com/javase/8/docs/api/package-list',
+        'base': 'https://docs.oracle.com/javase/8/docs/api/',
     },
 ]
 
@@ -517,7 +526,7 @@ def _clean(text: str) -> str:
     return re.sub(r'\s+', ' ', html.unescape(text or '')).strip()
 
 
-def fetch(url: str, cache: Path, refresh: bool) -> str:
+def fetch(url: str, cache: Path, refresh: bool, min_bytes: int = 5000) -> str:
     cache.parent.mkdir(parents=True, exist_ok=True)
     if cache.exists() and not refresh:
         return cache.read_text(encoding='utf-8')
@@ -527,7 +536,7 @@ def fetch(url: str, cache: Path, refresh: bool) -> str:
             resp = requests.get(url, headers=HEADERS, timeout=40)
             resp.raise_for_status()
             resp.encoding = 'utf-8'
-            if len(resp.text) < 5000:
+            if len(resp.text) < min_bytes:
                 raise ValueError(f'响应过短 ({len(resp.text)} 字节)')
             cache.write_text(resp.text, encoding='utf-8')
             return resp.text
@@ -1066,77 +1075,136 @@ def _javadoc_slug(lang: str, package: str) -> str:
     return f'{lang}-{stem}'
 
 
+def _legacy_summary_table(el: Tag) -> dict | None:
+    """javadoc 8 的 table.typeSummary：表头是两列 <th scope="col">。"""
+    rows: list[list[str]] = []
+    for tr in el.find_all('tr'):
+        cells = tr.find_all(['th', 'td'], recursive=False)
+        if not cells:
+            continue
+        row = [_javadoc_text(c) for c in cells]
+        if any(row):
+            rows.append(row)
+    if len(rows) < 2:
+        return None
+    return {'type': 'table', 'header': True, 'rows': rows}
+
+
+def _legacy_summary_blocks(el: Tag, out: list[dict]) -> None:
+    """把 ul.blockList 里的各张摘要表（Interface / Class / Enum / Exception …）转成
+    带小标题的表格块。"""
+    for table in el.find_all('table', recursive=True):
+        classes = set(table.get('class') or [])
+        if 'typeSummary' not in classes and 'overviewSummary' not in classes:
+            continue
+        caption = table.find('caption')
+        caption_text = _clean(caption.get_text(' ', strip=True)) if caption else ''
+        if caption_text:
+            out.append({'type': 'heading', 'level': 3, 'text': caption_text})
+        block = _legacy_summary_table(table)
+        if block is not None:
+            out.append(block)
+
+
+def parse_javadoc_legacy_package(
+    html_text: str,
+    fallback_title: str,
+    fallback_description: str,
+) -> tuple[str, str, list[dict]]:
+    """解析一页 javadoc 8 的 package-summary.html（无 <main>、无 module）。"""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    header = soup.select_one('div.header')
+    if header is None:
+        return fallback_title, fallback_description, []
+    title_el = header.select_one('h1')
+    title = _javadoc_text(title_el) if title_el is not None else ''
+    if title.startswith('Package '):
+        title = title[len('Package '):].strip()
+    if not title:
+        title = fallback_title
+    description = fallback_description
+    doc_summary = header.select_one('div.docSummary')
+    if doc_summary is not None:
+        summary_text = _javadoc_text(doc_summary)
+        if summary_text:
+            description = summary_text[:200]
+    container = soup.select_one('div.contentContainer')
+    if container is None:
+        return title, description, []
+    description_blocks: list[dict] = []
+    summary_blocks: list[dict] = []
+    for child in container.find_all(recursive=False):
+        if not isinstance(child, Tag):
+            continue
+        classes = set(child.get('class') or [])
+        if child.name == 'ul' and 'blockList' in classes:
+            _legacy_summary_blocks(child, summary_blocks)
+            continue
+        if child.name == 'h2':
+            # 「Package java.lang Description」这个标题与页面标题重复，跳过。
+            continue
+        if child.name == 'div' and 'block' in classes:
+            _javadoc_collect(child, description_blocks)
+            continue
+        _javadoc_collect(child, description_blocks)
+    blocks = description_blocks + summary_blocks
+    return title, description, blocks
+
+
+def _legacy_package_groups(config: dict, refresh: bool) -> tuple[list[str], dict[str, list[dict]]]:
+    """javadoc 8 的 package-list 只有包名，没有模块；按前两段包名分区。"""
+    lang = config['slug']
+    base = config['base']
+    print(f'读取 {config["name"]} 包列表 {config["packages"]}')
+    list_cache = JAVADOC_CACHE / f'{lang}-package-list.txt'
+    text = fetch(config['packages'], list_cache, refresh, min_bytes=100)
+    groups: dict[str, list[dict]] = {}
+    seen_slugs: set[str] = set()
+    for line in text.splitlines():
+        package = line.strip()
+        if not package or '.' not in package:
+            continue
+        href = package.replace('.', '/') + '/package-summary.html'
+        parts = package.split('.')
+        group = '.'.join(parts[:2]) if len(parts) >= 2 else parts[0]
+        slug = _javadoc_slug(lang, package)
+        suffix = 2
+        base_slug = slug
+        while slug in seen_slugs:
+            slug = f'{base_slug}-{suffix}'
+            suffix += 1
+        seen_slugs.add(slug)
+        groups.setdefault(group, []).append(
+            {
+                'href': href,
+                'title': package,
+                'slug': slug,
+                'url': f'{base}{href}',
+                'description': '',
+                'cache': JAVADOC_CACHE / 'pages' / lang / href,
+            }
+        )
+    order = sorted(groups)
+    return order, groups
+
+
 def load_javadoc_books(refresh: bool) -> list[dict]:
-    """抓取并解析 Oracle API 文档：模块作为分区，包摘要页作为文章。"""
+    """抓取并解析 Oracle API 文档：模块 / 包组作为分区，包摘要页作为文章。"""
     books: list[dict] = []
     for config in JAVADOC_BOOKS:
         lang = config['slug']
-        base = config['base']
-        print(f'读取 {config["name"]} 索引 {config["index"]}')
-        index_cache = JAVADOC_CACHE / f'{lang}-allpackages-index.html'
-        index_html = fetch(config['index'], index_cache, refresh)
-        soup = BeautifulSoup(index_html, 'html.parser')
-        main = soup.select_one('main') or soup
-        table = main.select_one('div.summary-table')
-        if table is None:
-            raise SystemExit(f'{lang} 索引页没有 div.summary-table，页面结构可能变了')
-        modules: dict[str, list[dict]] = {}
-        seen_href: set[str] = set()
-        seen_slugs: set[str] = set()
-        cells = [c for c in table.find_all(recursive=False) if isinstance(c, Tag)]
-        index = 0
-        while index < len(cells):
-            cell = cells[index]
-            classes = set(cell.get('class') or [])
-            if 'table-header' in classes:
-                index += 1
-                continue
-            if 'col-first' not in classes:
-                index += 1
-                continue
-            link = cell.find('a', href=True)
-            if link is None:
-                index += 1
-                continue
-            href = str(link.get('href', '')).strip()
-            if not href.endswith('package-summary.html') or href in seen_href:
-                index += 2
-                continue
-            package = _clean(link.get_text(' ', strip=True))
-            if not package:
-                index += 2
-                continue
-            description = ''
-            if index + 1 < len(cells):
-                next_cell = cells[index + 1]
-                if 'col-last' in (next_cell.get('class') or []):
-                    description = _javadoc_text(next_cell)
-            module = href.split('/', 1)[0]
-            slug = _javadoc_slug(lang, package)
-            suffix = 2
-            base_slug = slug
-            while slug in seen_slugs:
-                slug = f'{base_slug}-{suffix}'
-                suffix += 1
-            seen_slugs.add(slug)
-            seen_href.add(href)
-            modules.setdefault(module, []).append(
-                {
-                    'href': href,
-                    'title': package,
-                    'slug': slug,
-                    'url': f'{base}{href}',
-                    'description': description,
-                    'cache': JAVADOC_CACHE / 'pages' / href,
-                }
-            )
-            index += 2
-        module_names = sorted(
-            modules,
-            key=lambda name: (0 if name.startswith('java.') else 1, name),
-        )
+        legacy = config.get('style') == 'legacy'
+        if legacy:
+            module_names, modules = _legacy_package_groups(config, refresh)
+            parser = parse_javadoc_legacy_package
+        else:
+            module_names, modules = _modern_package_groups(config, refresh)
+            parser = parse_javadoc_package
         total = sum(len(items) for items in modules.values())
-        print(f'  {config["name"]}: {len(module_names)} 个模块 · {total} 个包')
+        print(
+            f'  {config["name"]}: {len(module_names)} 个'
+            f'{"包组" if legacy else "模块"} · {total} 个包'
+        )
         results: dict[str, str] = {}
         jobs = [item for name in module_names for item in modules[name]]
         done = 0
@@ -1154,7 +1222,7 @@ def load_javadoc_books(refresh: bool) -> list[dict]:
         for module in module_names:
             pages: list[dict] = []
             for item in modules[module]:
-                title, description, blocks = parse_javadoc_package(
+                title, description, blocks = parser(
                     results[item['href']],
                     item['title'],
                     item['description'],
@@ -1184,6 +1252,78 @@ def load_javadoc_books(refresh: bool) -> list[dict]:
     return books
 
 
+def _modern_package_groups(
+    config: dict, refresh: bool
+) -> tuple[list[str], dict[str, list[dict]]]:
+    """javadoc 27 的 allpackages-index：模块作为分区。"""
+    lang = config['slug']
+    base = config['base']
+    print(f'读取 {config["name"]} 索引 {config["index"]}')
+    index_cache = JAVADOC_CACHE / f'{lang}-allpackages-index.html'
+    index_html = fetch(config['index'], index_cache, refresh)
+    soup = BeautifulSoup(index_html, 'html.parser')
+    main = soup.select_one('main') or soup
+    table = main.select_one('div.summary-table')
+    if table is None:
+        raise SystemExit(f'{lang} 索引页没有 div.summary-table，页面结构可能变了')
+    modules: dict[str, list[dict]] = {}
+    seen_href: set[str] = set()
+    seen_slugs: set[str] = set()
+    cells = [c for c in table.find_all(recursive=False) if isinstance(c, Tag)]
+    index = 0
+    while index < len(cells):
+        cell = cells[index]
+        classes = set(cell.get('class') or [])
+        if 'table-header' in classes:
+            index += 1
+            continue
+        if 'col-first' not in classes:
+            index += 1
+            continue
+        link = cell.find('a', href=True)
+        if link is None:
+            index += 1
+            continue
+        href = str(link.get('href', '')).strip()
+        if not href.endswith('package-summary.html') or href in seen_href:
+            index += 2
+            continue
+        package = _clean(link.get_text(' ', strip=True))
+        if not package:
+            index += 2
+            continue
+        description = ''
+        if index + 1 < len(cells):
+            next_cell = cells[index + 1]
+            if 'col-last' in (next_cell.get('class') or []):
+                description = _javadoc_text(next_cell)
+        module = href.split('/', 1)[0]
+        slug = _javadoc_slug(lang, package)
+        suffix = 2
+        base_slug = slug
+        while slug in seen_slugs:
+            slug = f'{base_slug}-{suffix}'
+            suffix += 1
+        seen_slugs.add(slug)
+        seen_href.add(href)
+        modules.setdefault(module, []).append(
+            {
+                'href': href,
+                'title': package,
+                'slug': slug,
+                'url': f'{base}{href}',
+                'description': description,
+                'cache': JAVADOC_CACHE / 'pages' / href,
+            }
+        )
+        index += 2
+    module_names = sorted(
+        modules,
+        key=lambda name: (0 if name.startswith('java.') else 1, name),
+    )
+    return module_names, modules
+
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -1194,6 +1334,9 @@ _EXAMPLE_TABLE_KINDS = {
     'channels': 'class',
     'attribute views': 'class',
     'interface': 'class',
+    'enum': 'class',
+    'error': 'class',
+    'annotation type': 'class',
     'exception': 'class',
     'method': 'method',
     'function': 'function',
@@ -1208,6 +1351,7 @@ _EXAMPLE_TABLE_KINDS = {
 
 _EXAMPLE_LANG = {
     'java': 'java',
+    'java8': 'java',
     'java27': 'java',
     'php': 'php',
     'python': 'python',

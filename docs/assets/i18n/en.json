@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Develop Assistant · Offline command cheatsheets, developer tools & programming handbooks",
-    "description": "Develop Assistant: a cross-platform app bundling 13,709 commands, 111 offline developer tools and 25 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
+    "description": "Develop Assistant: a cross-platform app bundling 13,709 commands, 111 offline developer tools and 26 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
   },
   "nav": {
     "features": "Features",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 platforms · fully offline",
     "title": "Develop Assistant",
     "tagline": "Command cheatsheets · developer tools · programming handbooks — all offline in one app",
-    "desc": "Ships with 13,709 commands, 111 developer tools and 25 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
+    "desc": "Ships with 13,709 commands, 111 developer tools and 26 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
     "download": "Download",
     "source": "View source",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -48,8 +48,8 @@
     },
     "handbook": {
       "title": "Offline handbooks",
-      "desc": "25 books · 3,111 tutorials and API references, from Java to Dart, readable completely offline.",
-      "b1": "Java (including Oracle Java SE 27 API), PHP, Python, C++, C, C#, Go, Rust",
+      "desc": "26 books · 3,328 tutorials and API references, from Java to Dart, readable completely offline.",
+      "b1": "Java (including Oracle Java 8 and Java SE 27 API), PHP, Python, C++, C, C#, Go, Rust",
       "b2": "React, Node.js, Vue, Angular, HTML, CSS, JavaScript, TypeScript",
       "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart",
       "b4": "Tree on the left, article on the right, full-text search, syntax highlighting, and a usage example for every reference entry"
@@ -70,7 +70,7 @@
     "tools": "Tools: a wall of eight categories",
     "base64": "Base64 encoder / decoder",
     "hash": "Hash calculator",
-    "handbook": "Offline handbooks: 25 books",
+    "handbook": "Offline handbooks: 26 books",
     "handbookReading": "Reading view: tree + syntax highlighting",
     "settings": "Settings: theme, language and tray",
     "light": "Light theme",

@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('25 部手册 · 3111 篇文章'), findsOneWidget);
+    expect(find.text('26 部手册 · 3328 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -83,6 +83,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-mysql')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-sqlite')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-dart')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-java8')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java27')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
@@ -92,6 +93,7 @@ void main() {
     // 每张语言卡片都使用对应语言的品牌图标。
     for (final entry in const {
       'java': 'assets/handbook/java.png',
+      'java8': 'assets/handbook/java.png',
       'java27': 'assets/handbook/java.png',
       'php': 'assets/handbook/php.png',
       'python': 'assets/handbook/python.png',
@@ -779,6 +781,36 @@ void main() {
     expect(find.byType(Table), findsWidgets);
     expect(find.text('Usage Examples'), findsOneWidget);
     expect(find.text('hasNextBoolean()'), findsWidgets);
+    expect(codeBlockFinder(), findsWidgets);
+  });
+
+  testWidgets('手册页：Java 8 手册可打开并展示 API 包文档与使用示例', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-java8'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'java.lang',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('handbook-hit-java8-java-lang')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'java.lang',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Java 8 · java.lang',
+    );
+    expect(find.byType(Table), findsWidgets);
+    expect(find.text('Usage Examples'), findsWidgets);
     expect(codeBlockFinder(), findsWidgets);
   });
 }

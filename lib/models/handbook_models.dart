@@ -22,7 +22,7 @@ class Handbook {
   final int id;
 
   /// 稳定标识：`java` / `php` / `python` / `cpp` / `c` / `cs` / `go` / `rust` / `react` / `nodejs` /
-  /// `vue` / `angular` / `html` / `css` / `js` / `typescript` / `kotlin` / `bash` / `swift` / `mongodb` / `postgresql` / `mysql` / `sqlite` / `dart` / `java27`。
+  /// `vue` / `angular` / `html` / `css` / `js` / `typescript` / `kotlin` / `bash` / `swift` / `mongodb` / `postgresql` / `mysql` / `sqlite` / `dart` / `java8` / `java27`。
   final String slug;
 
   final String name;
