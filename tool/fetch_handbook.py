@@ -46,6 +46,7 @@ EXAMPLES = ROOT / 'tool' / 'handbook_examples.json'
 BASE = 'https://www.w3schools.com'
 
 JAVADOC_CACHE = ROOT / 'tool' / '.cache' / 'javadoc'
+RDOC_CACHE = ROOT / 'tool' / '.cache' / 'rdoc'
 
 # 非 w3schools 来源：按模块 / 包组织的 API 参考文档。
 # `style: legacy` 是 javadoc 8 那套旧模板（frames + table.typeSummary，没有 module）。
@@ -66,6 +67,113 @@ JAVADOC_BOOKS = [
         'base': 'https://docs.oracle.com/javase/8/docs/api/',
     },
 ]
+
+# 非 w3schools / javadoc 来源：RDoc 生成的类与模块 API 文档（一个类 / 模块一页）。
+RDOC_BOOKS = [
+    {
+        'slug': 'ruby',
+        'name': 'Ruby',
+        'home': 'https://docs.ruby-lang.org/en/4.0/index.html',
+        'base': 'https://docs.ruby-lang.org/en/4.0/',
+    },
+]
+
+# Ruby 核心类与模块（顶层命名空间）：归到「核心类与模块」分区，其余作为标准库分组。
+RDOC_CORE_NAMESPACES = {
+    'ARGF',
+    'ArgumentError',
+    'Array',
+    'BasicObject',
+    'Binding',
+    'Class',
+    'ClosedQueueError',
+    'Comparable',
+    'Complex',
+    'Continuation',
+    'Data',
+    'Dir',
+    'ENV',
+    'EOFError',
+    'Encoding',
+    'EncodingError',
+    'Enumerable',
+    'Enumerator',
+    'Errno',
+    'Exception',
+    'FalseClass',
+    'Fiber',
+    'FiberError',
+    'File',
+    'FileTest',
+    'Float',
+    'FloatDomainError',
+    'FrozenError',
+    'GC',
+    'Hash',
+    'IO',
+    'IOError',
+    'IndexError',
+    'Integer',
+    'Interrupt',
+    'Kernel',
+    'KeyError',
+    'LoadError',
+    'LocalJumpError',
+    'Marshal',
+    'MatchData',
+    'Math',
+    'Method',
+    'Module',
+    'NameError',
+    'NilClass',
+    'NoMatchingPatternError',
+    'NoMatchingPatternKeyError',
+    'NoMemoryError',
+    'NoMethodError',
+    'NotImplementedError',
+    'Numeric',
+    'Object',
+    'ObjectSpace',
+    'Proc',
+    'Process',
+    'Ractor',
+    'Random',
+    'Range',
+    'RangeError',
+    'Rational',
+    'Refinement',
+    'Regexp',
+    'RegexpError',
+    'Ruby',
+    'RubyVM',
+    'RuntimeError',
+    'ScriptError',
+    'SecurityError',
+    'Signal',
+    'SignalException',
+    'StandardError',
+    'StopIteration',
+    'String',
+    'Struct',
+    'Symbol',
+    'SyntaxError',
+    'SystemCallError',
+    'SystemExit',
+    'SystemStackError',
+    'Thread',
+    'ThreadError',
+    'ThreadGroup',
+    'Time',
+    'TracePoint',
+    'TrueClass',
+    'TypeError',
+    'UnboundMethod',
+    'UncaughtThrowError',
+    'Warning',
+    'ZJIT',
+    'ZeroDivisionError',
+    'fatal',
+}
 
 HEADERS = {
     'User-Agent': (
@@ -1324,6 +1432,281 @@ def _modern_package_groups(
     return module_names, modules
 
 
+# ---------------------------------------------------------------------------
+# RDoc（docs.ruby-lang.org）类与模块文档
+# ---------------------------------------------------------------------------
+_RDOC_SKIP_CLASSES = {
+    'method-source-code',
+    'method-controls',
+    'method-source-toggle',
+    'breadcrumb',
+    'table-of-contents',
+    'method-calls-super',
+}
+
+
+def _rdoc_blocks(el: Tag, out: list[dict], methods: list[dict] | None = None) -> None:
+    """把 RDoc 页面里的普通内容（段落 / 标题 / 列表 / 代码 / 表格）转成内容块。"""
+    for child in el.children:
+        if not isinstance(child, Tag):
+            continue
+        name = child.name
+        classes = set(child.get('class') or [])
+        if classes & _RDOC_SKIP_CLASSES:
+            continue
+        if name == 'h1':
+            continue
+        if name in {'h2', 'h3', 'h4', 'h5', 'h6'}:
+            text = _clean(child.get_text(' ', strip=True))
+            if text:
+                out.append({'type': 'heading', 'level': min(int(name[1]), 4), 'text': text})
+            continue
+        if name == 'p':
+            text = _clean(child.get_text(' ', strip=True))
+            if text:
+                out.append({'type': 'p', 'text': text})
+            continue
+        if name == 'pre':
+            block = _code_block(child, 'ruby', '')
+            if block is not None:
+                out.append(block)
+            continue
+        if name in {'ul', 'ol'}:
+            items = []
+            for li in child.find_all('li', recursive=False):
+                if li.find(['pre', 'ul', 'ol', 'table']) is not None:
+                    if items:
+                        out.append({
+                            'type': 'list',
+                            'ordered': name == 'ol',
+                            'items': items,
+                        })
+                        items = []
+                    _rdoc_blocks(li, out, methods)
+                    continue
+                text = _clean(li.get_text(' ', strip=True))
+                if text:
+                    items.append(text)
+            if items:
+                out.append({'type': 'list', 'ordered': name == 'ol', 'items': items})
+            continue
+        if name == 'dl':
+            for part in child.children:
+                if not isinstance(part, Tag):
+                    continue
+                if part.name == 'dt':
+                    text = _clean(part.get_text(' ', strip=True))
+                    if text:
+                        out.append({'type': 'heading', 'level': 4, 'text': text})
+                elif part.name == 'dd':
+                    _rdoc_blocks(part, out, methods)
+            continue
+        if name == 'table':
+            block = _table_block(child)
+            if block is not None:
+                out.append(block)
+            continue
+        if name == 'div':
+            if 'method-detail' in classes:
+                _rdoc_method(child, out, methods)
+                continue
+            if 'aliases' in classes:
+                text = _clean(child.get_text(' ', strip=True))
+                if text:
+                    out.append({'type': 'note', 'kind': 'note', 'text': text})
+                continue
+            _rdoc_blocks(child, out, methods)
+            continue
+        if name in {'section', 'header', 'article', 'blockquote', 'details', 'aside'}:
+            _rdoc_blocks(child, out, methods)
+            continue
+
+
+def _rdoc_method(el: Tag, out: list[dict], methods: list[dict] | None) -> None:
+    """一个 div.method-detail：方法签名标题 + 文档说明，忽略源码实现。"""
+    classes = set(el.get('class') or [])
+    heading = el.find(class_='method-heading')
+    signature = ''
+    if heading is not None:
+        callseq = heading.find(class_='method-callseq')
+        if callseq is not None:
+            signature = _clean(callseq.get_text(' ', strip=True))
+        else:
+            name_el = heading.find(class_='method-name')
+            args_el = heading.find(class_='method-args')
+            access_el = heading.find(class_='attribute-access-type')
+            signature = (name_el.get_text('', strip=True) if name_el else '') + (
+                args_el.get_text('', strip=True) if args_el else ''
+            )
+            if access_el is not None:
+                signature = f'{signature} {_clean(access_el.get_text(" ", strip=True))}'.strip()
+    if signature:
+        out.append({'type': 'heading', 'level': 4, 'text': signature})
+    start = len(out) - 1 if signature else len(out)
+    desc = el.find(class_='method-description', recursive=False)
+    if desc is not None:
+        _rdoc_blocks(desc, out, None)
+    aliases = el.find(class_='aliases', recursive=False)
+    if aliases is not None:
+        text = _clean(aliases.get_text(' ', strip=True))
+        if text:
+            out.append({'type': 'note', 'kind': 'note', 'text': text})
+    # 别名条目只做展示，不参与示例补充。
+    if methods is not None and 'method-alias' not in classes:
+        anchor = str(el.get('id') or '').strip()
+        if anchor:
+            methods.append({'id': anchor, 'start': start, 'end': len(out) - 1})
+
+
+def parse_rdoc_page(
+    html_text: str,
+    fallback_title: str,
+) -> tuple[str, str, list[dict], int, list[dict]]:
+    """解析一页 RDoc 类 / 模块文档。
+
+    返回 (标题, 摘要, 内容块, 描述区内容块数量, [{id: 方法锚点, end: 最后一块下标}])。
+    """
+    soup = BeautifulSoup(html_text, 'html.parser')
+    main = soup.find('main')
+    if main is None:
+        return fallback_title, '', [], 0, []
+    h1 = main.find('h1')
+    raw_title = _clean(h1.get_text(' ', strip=True)) if h1 is not None else ''
+    title = re.sub(r'^(?:class|module)\s+', '', raw_title).strip() or fallback_title
+    blocks: list[dict] = []
+    methods: list[dict] = []
+    desc_el = main.find('section', class_='description')
+    if desc_el is not None:
+        _rdoc_blocks(desc_el, blocks)
+    desc_len = len(blocks)
+    for sec in main.find_all('section', class_='documentation-section'):
+        _rdoc_blocks(sec, blocks, methods)
+    if not blocks and raw_title:
+        # 空类 / 空模块页（没有描述也没有方法）：至少保留类声明。
+        blocks.append({'type': 'p', 'text': f'Ruby {raw_title}.'})
+        desc_len = 1
+    description = ''
+    for block in blocks:
+        if block.get('type') == 'p' and block.get('text'):
+            description = str(block['text'])[:200]
+            break
+    return title, description, blocks, desc_len, methods
+
+
+def _rdoc_groups(config: dict, refresh: bool) -> list[tuple[str, list[dict]]]:
+    """RDoc 首页的类索引：核心类 / 标准库命名空间分组。"""
+    lang = config['slug']
+    base = config['base']
+    print(f'读取 {config["name"]} 索引 {config["home"]}')
+    index_cache = RDOC_CACHE / lang / 'index.html'
+    index_html = fetch(config['home'], index_cache, refresh, min_bytes=2000)
+    soup = BeautifulSoup(index_html, 'html.parser')
+    box = soup.find('div', id='classindex-section')
+    if box is None:
+        raise SystemExit(f'{lang} 索引页没有 div#classindex-section，页面结构可能变了')
+    hrefs: list[str] = []
+    seen_href: set[str] = set()
+    for link in box.find_all('a', href=True):
+        href = str(link['href']).strip()
+        if href.startswith('./'):
+            href = href[2:]
+        if not href.endswith('.html') or href in seen_href or href.startswith('http'):
+            continue
+        seen_href.add(href)
+        hrefs.append(href)
+    items: list[dict] = []
+    seen_slugs: set[str] = set()
+    for href in hrefs:
+        name = href[:-5].replace('/', '::')
+        stem = re.sub(r'[^a-z0-9]+', '-', href[:-5].lower()).strip('-')
+        slug = f'{lang}-{stem}'
+        suffix = 2
+        while slug in seen_slugs:
+            slug = f'{lang}-{stem}-{suffix}'
+            suffix += 1
+        seen_slugs.add(slug)
+        items.append({
+            'href': href,
+            'title': name,
+            'slug': slug,
+            'url': f'{base}{href}',
+            'cache': RDOC_CACHE / lang / 'pages' / href,
+        })
+    core: list[dict] = []
+    libraries: dict[str, list[dict]] = {}
+    for item in items:
+        ns = item['title'].split('::')[0]
+        if ns in RDOC_CORE_NAMESPACES:
+            core.append(item)
+        else:
+            libraries.setdefault(ns, []).append(item)
+    groups: list[tuple[str, list[dict]]] = []
+    core.sort(key=lambda it: it['title'])
+    if core:
+        groups.append(('核心类与模块', core))
+    small: list[dict] = []
+    for ns in sorted(libraries):
+        pages = sorted(libraries[ns], key=lambda it: it['title'])
+        if len(pages) >= 3:
+            groups.append((ns, pages))
+        else:
+            small.extend(pages)
+    if small:
+        small.sort(key=lambda it: it['title'])
+        groups.append(('其他标准库', small))
+    return groups
+
+
+def load_rdoc_books(refresh: bool) -> list[dict]:
+    """抓取并解析 RDoc 类 / 模块文档：核心类与标准库命名空间作为分区。"""
+    books: list[dict] = []
+    for config in RDOC_BOOKS:
+        lang = config['slug']
+        groups = _rdoc_groups(config, refresh)
+        jobs = [item for _name, items in groups for item in items]
+        total = len(jobs)
+        print(f'  {config["name"]}: {len(groups)} 个分区 · {total} 篇')
+        results: dict[str, str] = {}
+        done = 0
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futures = {
+                pool.submit(fetch, item['url'], item['cache'], refresh, 1000): item['href']
+                for item in jobs
+            }
+            for future in as_completed(futures):
+                results[futures[future]] = future.result()
+                done += 1
+                if done % 50 == 0 or done == total:
+                    print(f'  抓取进度 {done}/{total}')
+        sections: list[tuple[str, list[dict]]] = []
+        for sec_title, items in groups:
+            pages: list[dict] = []
+            for item in items:
+                title, description, blocks, desc_len, methods = parse_rdoc_page(
+                    results[item['href']], item['title']
+                )
+                if not blocks:
+                    print(f'  ! {lang}/{item["href"]} 没有解析到正文', file=sys.stderr)
+                pages.append({
+                    'slug': item['slug'],
+                    'title': title or item['title'],
+                    'url': item['url'],
+                    'description': description,
+                    'blocks': blocks,
+                    'desc_len': desc_len,
+                    'methods': methods,
+                })
+            sections.append((sec_title, pages))
+        books.append({
+            'slug': lang,
+            'name': config['name'],
+            'home': config['home'],
+            'style': 'rdoc',
+            'sections': sections,
+        })
+    return books
+
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -1376,6 +1759,7 @@ _EXAMPLE_LANG = {
     'bash': 'bash',
     'swift': 'swift',
     'mongodb': 'mongodb',
+    'ruby': 'ruby',
 }
 
 _EXAMPLE_METHOD_RE = re.compile(r'^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*(\(.*\))?$')
@@ -1404,8 +1788,44 @@ def _example_row_ok(handbook_slug: str, kind: str, name: str) -> bool:
     return False
 
 
+def _apply_rdoc_examples(page: dict, page_data: dict) -> int:
+    """把 RDoc 页面的示例插入：类示例接在描述区之后，方法示例接在方法说明之后。"""
+    blocks = page.get('blocks') or []
+    desc_len = int(page.get('desc_len') or 0)
+    method_ends = {m['id']: int(m['end']) for m in page.get('methods') or []}
+    inserts: dict[int, list[dict]] = {}
+    count = 0
+    class_code = str(page_data.get('class') or '').strip()
+    if class_code:
+        inserts.setdefault(desc_len, []).append(
+            {'type': 'heading', 'level': 2, 'text': 'Usage Examples'}
+        )
+        inserts[desc_len].append({'type': 'code', 'lang': 'ruby', 'text': class_code})
+        count += 1
+    for method_id, code in (page_data.get('methods') or {}).items():
+        code = str(code or '').strip()
+        if not code:
+            continue
+        end = method_ends.get(str(method_id))
+        if end is None:
+            continue
+        inserts.setdefault(end + 1, []).append(
+            {'type': 'code', 'lang': 'ruby', 'text': code}
+        )
+        count += 1
+    if not inserts:
+        return 0
+    out: list[dict] = []
+    for index, block in enumerate(blocks):
+        out.extend(inserts.get(index, []))
+        out.append(block)
+    out.extend(inserts.get(len(blocks), []))
+    page['blocks'] = out
+    return count
+
+
 def apply_examples(books: list[dict], examples_path: Path | None = None) -> None:
-    """把 tool/handbook_examples.json 里的示例代码块插入到对应参考表格之后。"""
+    """把 tool/handbook_examples.json 里的示例代码块插入到对应参考表格之后 / RDoc 方法说明之后。"""
     path = examples_path or EXAMPLES
     if not path.exists():
         print(f'! 未找到示例数据 {path}，跳过补充使用示例', file=sys.stderr)
@@ -1414,6 +1834,18 @@ def apply_examples(books: list[dict], examples_path: Path | None = None) -> None
     added_pages = 0
     added_blocks = 0
     for book in books:
+        if book.get('style') == 'rdoc':
+            book_data = data.get(book['slug']) or {}
+            for _section_title, pages in book['sections']:
+                for page in pages:
+                    page_data = book_data.get(page['slug']) or {}
+                    added = _apply_rdoc_examples(page, page_data) if page_data else 0
+                    page.pop('desc_len', None)
+                    page.pop('methods', None)
+                    if added:
+                        added_pages += 1
+                        added_blocks += added
+            continue
         book_data = data.get(book['slug'])
         if not book_data:
             continue
@@ -1512,7 +1944,9 @@ def build(books: list[dict], output: Path) -> None:
                         page_pos,
                     ),
                 )
-    db.execute("INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com')")
+    db.execute(
+        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org')"
+    )
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
     db.execute(
@@ -1614,6 +2048,7 @@ def main() -> None:
             }
         )
     books.extend(load_javadoc_books(args.refresh))
+    books.extend(load_rdoc_books(args.refresh))
     apply_examples(books)
     build(books, Path(args.output))
 

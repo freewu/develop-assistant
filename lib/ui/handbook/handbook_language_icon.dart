@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'handbook_style.dart';
 
 /// 手册语言品牌图标：Java / Java 8 / Java 27 / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular /
-/// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 各用对应语言的标志，
+/// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart / Ruby 各用对应语言的标志，
 /// 白色剪影通过 [color] 按当前主题和卡片配色着色。
 class HandbookLanguageIcon extends StatelessWidget {
   const HandbookLanguageIcon({
@@ -44,6 +44,7 @@ class HandbookLanguageIcon extends StatelessWidget {
     'mysql': 'assets/handbook/mysql.png',
     'sqlite': 'assets/handbook/sqlite.png',
     'dart': 'assets/handbook/dart.png',
+    'ruby': 'assets/handbook/ruby.png',
   };
 
   /// 当前语言对应的品牌图标资源路径；未知语言返回 null（走兜底图标）。

@@ -331,6 +331,7 @@ class _BlockView extends StatelessWidget {
       'mysql' => AppColors.orange,
       'sqlite' => AppColors.secondary,
       'dart' => AppColors.secondary,
+      'ruby' => AppColors.error,
       _ => AppColors.primary,
     };
     return Padding(

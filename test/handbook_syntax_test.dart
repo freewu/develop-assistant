@@ -343,6 +343,22 @@ ECHO $name;
     expect(kindsOf(tokens, '// note'), contains(HandbookTokenKind.comment));
   });
 
+  test('Ruby：关键字、内建类型、井号注释与插值字符串', () {
+    const code =
+        'def greet(name = String.new("Ruby"))\n'
+        '  # note\n'
+        '  puts "Hello, #{name}"\n'
+        'end';
+    final tokens = highlightHandbookCode(code, 'ruby');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'def'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'end'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'puts'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'String'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"Hello, #{name}"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '# note'), contains(HandbookTokenKind.comment));
+  });
+
   test('空文本与未知语言不报错', () {
     expect(highlightHandbookCode('', 'java'), isEmpty);
     const code = 'x = 1;';

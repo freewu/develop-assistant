@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "开发助手 · 离线命令速查 / 开发者工具 / 编程手册",
-    "description": "开发助手：内置 13836 条命令速查、111 个离线开发者工具与 26 部编程手册的跨平台应用，支持 Windows、macOS、Linux、Android、iOS，完全离线可用。"
+    "description": "开发助手：内置 13836 条命令速查、111 个离线开发者工具与 27 部编程手册的跨平台应用，支持 Windows、macOS、Linux、Android、iOS，完全离线可用。"
   },
   "nav": {
     "features": "功能",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 五平台 · 完全离线",
     "title": "开发助手",
     "tagline": "命令速查 · 开发者工具 · 编程手册，一个应用全部离线",
-    "desc": "内置 13836 条命令速查、111 个开发者工具与 26 部编程手册，五平台可用、无需联网、启动即用。",
+    "desc": "内置 13836 条命令速查、111 个开发者工具与 27 部编程手册，五平台可用、无需联网、启动即用。",
     "download": "下载安装",
     "source": "查看源码",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -48,10 +48,10 @@
     },
     "handbook": {
       "title": "离线手册",
-      "desc": "26 部 · 3328 篇教程与 API 参考，从 Java 到 Dart，完全离线阅读。",
+      "desc": "27 部 · 4491 篇教程与 API 参考，从 Java 到 Ruby，完全离线阅读。",
       "b1": "Java（含 Oracle Java 8 / Java SE 27 API）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
-      "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart",
+      "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart、Ruby",
       "b4": "左树右文浏览、全手册搜索、代码块语法高亮，参考条目的类 / 方法 / 函数附带使用示例"
     },
     "experience": {
@@ -70,7 +70,7 @@
     "tools": "工具页：八大分类应用墙",
     "base64": "Base64 编解码",
     "hash": "Hash 值计算",
-    "handbook": "离线手册：26 部教程",
+    "handbook": "离线手册：27 部教程",
     "handbookReading": "手册阅读：左树右文 + 语法高亮",
     "settings": "设置：主题、语言与系统托盘",
     "light": "浅色主题",

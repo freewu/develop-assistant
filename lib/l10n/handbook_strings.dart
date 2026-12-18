@@ -53,6 +53,7 @@ abstract class HandbookStrings {
   String get taglineDart;
   String get taglineJava8;
   String get taglineJava27;
+  String get taglineRuby;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -80,6 +81,7 @@ abstract class HandbookStrings {
     'dart' => taglineDart,
     'java8' => taglineJava8,
     'java27' => taglineJava27,
+    'ruby' => taglineRuby,
     _ => taglineJava,
   };
 
@@ -173,6 +175,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineJava8 => 'Java 8 标准库 API 参考：包、类与接口速查';
   @override
   String get taglineJava27 => 'Java SE 27 标准库 API 参考：模块、包、类与接口速查';
+  @override
+  String get taglineRuby => 'Ruby 4.0 核心类与标准库 API 参考：类、模块与方法速查';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -268,6 +272,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineJava8 => 'Java 8 標準函式庫 API 參考：套件、類別與介面速查';
   @override
   String get taglineJava27 => 'Java SE 27 標準函式庫 API 參考：模組、套件、類別與介面速查';
+  @override
+  String get taglineRuby => 'Ruby 4.0 核心類別與標準函式庫 API 參考：類別、模組與方法速查';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -390,6 +396,9 @@ class _En extends HandbookStrings {
   String get taglineJava27 =>
       'Java SE 27 standard library API reference: modules, packages and classes';
   @override
+  String get taglineRuby =>
+      'Ruby 4.0 core and standard library API reference: classes, modules and methods';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -487,6 +496,8 @@ class _Ja extends HandbookStrings {
   String get taglineJava8 => 'Java 8 標準ライブラリ API リファレンス：パッケージ、クラス、インターフェース';
   @override
   String get taglineJava27 => 'Java SE 27 標準ライブラリ API リファレンス：モジュール、パッケージ、クラス';
+  @override
+  String get taglineRuby => 'Ruby 4.0 コアクラスと標準ライブラリ API リファレンス：クラス・モジュール・メソッド';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -609,6 +620,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineJava27 =>
       'Referencia de la API de Java SE 27: módulos, paquetes y clases';
+  @override
+  String get taglineRuby =>
+      'Referencia de la API de Ruby 4.0: clases, módulos y métodos';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

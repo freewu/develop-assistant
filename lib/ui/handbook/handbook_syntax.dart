@@ -1332,6 +1332,109 @@ const Set<String> _builtinTypes = <String>{
   'False',
 };
 
+const Set<String> _rubyKeywords = <String>{
+  'BEGIN',
+  'END',
+  '__ENCODING__',
+  '__FILE__',
+  '__LINE__',
+  'alias',
+  'and',
+  'begin',
+  'break',
+  'case',
+  'class',
+  'def',
+  'do',
+  'else',
+  'elsif',
+  'end',
+  'ensure',
+  'false',
+  'for',
+  'if',
+  'in',
+  'module',
+  'next',
+  'nil',
+  'not',
+  'or',
+  'redo',
+  'rescue',
+  'retry',
+  'return',
+  'self',
+  'super',
+  'then',
+  'true',
+  'undef',
+  'unless',
+  'until',
+  'when',
+  'while',
+  'yield',
+  'require',
+  'require_relative',
+  'include',
+  'extend',
+  'prepend',
+  'attr_accessor',
+  'attr_reader',
+  'attr_writer',
+  'raise',
+  'puts',
+  'print',
+};
+
+const Set<String> _rubyTypes = <String>{
+  'Array',
+  'BasicObject',
+  'Class',
+  'Comparable',
+  'Complex',
+  'Data',
+  'Dir',
+  'ENV',
+  'Encoding',
+  'Enumerable',
+  'Enumerator',
+  'Exception',
+  'Fiber',
+  'File',
+  'Float',
+  'Hash',
+  'Integer',
+  'IO',
+  'Kernel',
+  'Marshal',
+  'Math',
+  'Method',
+  'Module',
+  'Numeric',
+  'Object',
+  'ObjectSpace',
+  'Proc',
+  'Process',
+  'Ractor',
+  'Random',
+  'Range',
+  'Rational',
+  'Regexp',
+  'String',
+  'Struct',
+  'Symbol',
+  'Thread',
+  'Time',
+  'TracePoint',
+  'JSON',
+  'YAML',
+  'URI',
+  'Net',
+  'OpenSSL',
+  'Pathname',
+  'Set',
+};
+
 _LangRules _rulesFor(String language) => switch (language) {
   'java' => const _LangRules(keywords: _javaKeywords, types: _builtinTypes),
   'python' => const _LangRules(
@@ -1365,6 +1468,13 @@ _LangRules _rulesFor(String language) => switch (language) {
   'kotlin' => const _LangRules(keywords: _kotlinKeywords, types: _kotlinTypes),
   'swift' => const _LangRules(keywords: _swiftKeywords, types: _swiftTypes),
   'dart' => const _LangRules(keywords: _dartKeywords, types: _dartTypes),
+  'ruby' => const _LangRules(
+    keywords: _rubyKeywords,
+    types: _rubyTypes,
+    hashComments: true,
+    slashComments: false,
+    dollarVariables: true,
+  ),
   'sql' => const _LangRules(
     keywords: _sqlKeywords,
     types: _sqlTypes,
@@ -1539,7 +1649,13 @@ List<HandbookToken> _scan(String code, _LangRules rules, String language) {
 
     // 标识符 / 关键字 / 类型。
     if (_isIdentifierStart(char)) {
-      final match = _identifier.firstMatch(code.substring(i))!;
+      final match = _identifier.firstMatch(code.substring(i));
+      if (match == null) {
+        // 单独的 $（如 Ruby 的 $1、$/ 或 Bash 里非变量名的 $）不构成标识符。
+        plain.write(char);
+        i++;
+        continue;
+      }
       final text = match.group(0)!;
       final probe = rules.caseInsensitive ? text.toLowerCase() : text;
       if (_containsKeyword(rules.keywords, probe, rules.caseInsensitive)) {
