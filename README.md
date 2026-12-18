@@ -7,13 +7,13 @@
 ## 功能
 
 - **命令**（首页）：把 [tool.geek.cab 命令速查](https://tool.geek.cab/category/cheatsheet) 的内容离线内置，共
-  **94 部速查 · 13709 条命令**，覆盖 13 个领域（系统与 Shell、文本处理、网络诊断、压测、容器与 Kubernetes、
+  **95 部速查 · 13836 条命令**，覆盖 13 个领域（系统与 Shell、文本处理、网络诊断、压测、容器与 Kubernetes、
   Web 服务与负载均衡、数据库、消息队列、存储与对象存储、监控与可观测、CI/CD 与 IaC、安全与证书、虚拟化）。
   - 顶部搜索框在**全部**手册的命令与说明里检索，结果带出处（手册 · 分组）。
   - 领域筛选条按分类缩小范围。
   - 除站点分类页收录的 90 部速查外，还补入了未在分类页列出的
     [ADB 命令大全](https://tool.geek.cab/tools/adb-commands)（42 条，归入「系统与 Shell」），
-    以及按外部教程整理的 awk / grep / supervisor 自定义速查（见 `tool/custom_sheets.json`）。
+    以及按外部教程整理的 awk / grep / supervisor / tc 自定义速查（见 `tool/custom_sheets.json`）。
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
 - **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个、

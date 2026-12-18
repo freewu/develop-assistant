@@ -175,6 +175,37 @@ void main() {
     );
   });
 
+  test('自定义整理的 tc 速查已并入「系统与 Shell」', () {
+    final sheet = store.cheatSheetBySlug('tc-commands');
+    expect(sheet, isNotNull);
+    expect(sheet!.name, 'tc');
+    expect(sheet.categoryKey, 'system');
+    expect(sheet.url, 'https://juejin.cn/post/7592548677743935534');
+    expect(sheet.commandCount, 127);
+    expect(sheet.groupCount, 11);
+    expect(sheet.icon, 'router');
+
+    final detail = store.detail(sheet.id)!;
+    expect(detail.about, contains('Traffic Control'));
+    expect(detail.recipes, isNotEmpty);
+    expect(detail.faqs, isNotEmpty);
+    expect(detail.highlights, isNotEmpty);
+    expect(
+      detail.groups.any(
+        (group) => group.commands.any(
+          (c) => c.command == 'tc qdisc add dev eth0 root handle 1: htb default 30',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      store
+          .search('tc qdisc add dev eth0 root handle 1: htb default 999')
+          .where((hit) => hit.sheetId == sheet.id),
+      isNotEmpty,
+    );
+  });
+
   test('按名称搜索命令集', () {
     final sheets = store.searchSheets('git');
     expect(sheets, isNotEmpty);

@@ -13,174 +13,480 @@
         "name": "基础语法与输出",
         "emoji": "📝",
         "commands": [
-          {"command": "awk '{print}' file", "description": "逐行读取并原样打印整个文件"},
-          {"command": "awk '{print $1, $2}' file", "description": "按默认空白分列，打印第 1、2 列"},
-          {"command": "awk '{print NR, $0}' file", "description": "每行前加上行号后输出"},
-          {"command": "awk '{printf \"%-10s %-10s\\n\", $1, $2}' file", "description": "按 C 风格 printf 格式化对齐输出"},
-          {"command": "awk '{ [pattern] action }' filenames", "description": "通用语法：pattern 过滤 + action 处理，脚本用单引号包裹"},
-          {"command": "awk 'BEGIN { print \"Hello, world!\" }'", "description": "不读文件，直接执行 BEGIN 里的 Hello World"},
-          {"command": "awk '{print $NF}' file", "description": "打印每行最后一列（NF 为当前行字段数）"},
-          {"command": "awk --version", "description": "查看 awk 版本信息（-V 同义）"},
-          {"command": "awk --help", "description": "查看 awk 帮助信息与选项说明"}
+          {
+            "command": "awk '{print}' file",
+            "description": "逐行读取并原样打印整个文件"
+          },
+          {
+            "command": "awk '{print $1, $2}' file",
+            "description": "按默认空白分列，打印第 1、2 列"
+          },
+          {
+            "command": "awk '{print NR, $0}' file",
+            "description": "每行前加上行号后输出"
+          },
+          {
+            "command": "awk '{printf \"%-10s %-10s\\n\", $1, $2}' file",
+            "description": "按 C 风格 printf 格式化对齐输出"
+          },
+          {
+            "command": "awk '{ [pattern] action }' filenames",
+            "description": "通用语法：pattern 过滤 + action 处理，脚本用单引号包裹"
+          },
+          {
+            "command": "awk 'BEGIN { print \"Hello, world!\" }'",
+            "description": "不读文件，直接执行 BEGIN 里的 Hello World"
+          },
+          {
+            "command": "awk '{print $NF}' file",
+            "description": "打印每行最后一列（NF 为当前行字段数）"
+          },
+          {
+            "command": "awk --version",
+            "description": "查看 awk 版本信息（-V 同义）"
+          },
+          {
+            "command": "awk --help",
+            "description": "查看 awk 帮助信息与选项说明"
+          }
         ]
       },
       {
         "name": "字段分隔符与字段",
         "emoji": "🔤",
         "commands": [
-          {"command": "awk -F',' '{print $1, $2}' file", "description": "-F 指定逗号作为字段分隔符"},
-          {"command": "awk 'BEGIN { FS=\",\" } {print $1, $2}' file", "description": "在 BEGIN 里设置内置变量 FS，效果同 -F"},
-          {"command": "awk -F '[ ,]' '{print $1, $2, $5}' file", "description": "正则字符类指定空格或逗号都作为分隔符"},
-          {"command": "awk -F: '{print $1, $3}' /etc/passwd", "description": "按冒号拆列，提取用户名与 UID"},
-          {"command": "awk -F'\\t' '{print $1, $2}' data.tsv", "description": "指定制表符为分隔符处理 TSV"},
-          {"command": "awk 'BEGIN { OFS=\"-\" } {print $1, $2}' file", "description": "设置输出字段分隔符 OFS，多列用 - 连接"},
-          {"command": "awk '{print NF}' file", "description": "输出每行的字段个数"},
-          {"command": "awk '{$1=$1; print}' file", "description": "重建记录，把多余空白规整成 OFS"}
+          {
+            "command": "awk -F',' '{print $1, $2}' file",
+            "description": "-F 指定逗号作为字段分隔符"
+          },
+          {
+            "command": "awk 'BEGIN { FS=\",\" } {print $1, $2}' file",
+            "description": "在 BEGIN 里设置内置变量 FS，效果同 -F"
+          },
+          {
+            "command": "awk -F '[ ,]' '{print $1, $2, $5}' file",
+            "description": "正则字符类指定空格或逗号都作为分隔符"
+          },
+          {
+            "command": "awk -F: '{print $1, $3}' /etc/passwd",
+            "description": "按冒号拆列，提取用户名与 UID"
+          },
+          {
+            "command": "awk -F'\\t' '{print $1, $2}' data.tsv",
+            "description": "指定制表符为分隔符处理 TSV"
+          },
+          {
+            "command": "awk 'BEGIN { OFS=\"-\" } {print $1, $2}' file",
+            "description": "设置输出字段分隔符 OFS，多列用 - 连接"
+          },
+          {
+            "command": "awk '{print NF}' file",
+            "description": "输出每行的字段个数"
+          },
+          {
+            "command": "awk '{$1=$1; print}' file",
+            "description": "重建记录，把多余空白规整成 OFS"
+          }
         ]
       },
       {
         "name": "变量与外部参数",
         "emoji": "🔧",
         "commands": [
-          {"command": "awk -v a=1 '{print $1, $1+a}' log.txt", "description": "用 -v 在执行前传入数值变量"},
-          {"command": "awk -v a=1 -v b=s '{print $1, $1+a, $1b}' log.txt", "description": "一次传入多个变量并参与拼接"},
-          {"command": "awk -v n=\"$N\" 'NR<=n {print}' file", "description": "把 Shell 变量值带入 awk 参与条件判断"},
-          {"command": "awk -f cal.awk log.txt", "description": "从独立脚本文件加载 awk 程序"},
-          {"command": "awk '{print FILENAME, NR, $0}' file1 file2", "description": "读取多个文件时输出文件名与全局行号"},
-          {"command": "awk '{print FNR, $0}' file", "description": "输出当前文件内的行号（FNR 每个文件重置）"},
-          {"command": "awk 'BEGIN { print ARGC, ARGV[1] }' file", "description": "查看参数个数与第一个文件名参数"},
-          {"command": "#!/usr/bin/awk -f", "description": "awk 脚本文件首行 shebang，可直接执行"}
+          {
+            "command": "awk -v a=1 '{print $1, $1+a}' log.txt",
+            "description": "用 -v 在执行前传入数值变量"
+          },
+          {
+            "command": "awk -v a=1 -v b=s '{print $1, $1+a, $1b}' log.txt",
+            "description": "一次传入多个变量并参与拼接"
+          },
+          {
+            "command": "awk -v n=\"$N\" 'NR<=n {print}' file",
+            "description": "把 Shell 变量值带入 awk 参与条件判断"
+          },
+          {
+            "command": "awk -f cal.awk log.txt",
+            "description": "从独立脚本文件加载 awk 程序"
+          },
+          {
+            "command": "awk '{print FILENAME, NR, $0}' file1 file2",
+            "description": "读取多个文件时输出文件名与全局行号"
+          },
+          {
+            "command": "awk '{print FNR, $0}' file",
+            "description": "输出当前文件内的行号（FNR 每个文件重置）"
+          },
+          {
+            "command": "awk 'BEGIN { print ARGC, ARGV[1] }' file",
+            "description": "查看参数个数与第一个文件名参数"
+          },
+          {
+            "command": "#!/usr/bin/awk -f",
+            "description": "awk 脚本文件首行 shebang，可直接执行"
+          }
         ]
       },
       {
         "name": "运算符与条件过滤",
         "emoji": "🔎",
         "commands": [
-          {"command": "awk '$1>2' log.txt", "description": "过滤第一列大于 2 的行（条件成立默认打印整行）"},
-          {"command": "awk '$1==2 {print $1,$3}' log.txt", "description": "过滤第一列等于 2 的行并输出指定列"},
-          {"command": "awk '$1>2 && $2==\"Are\" {print $1,$2,$3}' log.txt", "description": "逻辑与 && 同时满足两个条件"},
-          {"command": "awk '$1>2 || $2==\"Are\"' log.txt", "description": "逻辑或 ||，任一条件成立即输出"},
-          {"command": "awk 'NR>1 && NR<=10' file", "description": "用 && 截取第 2~10 行"},
-          {"command": "awk 'NR%2==1' file", "description": "取余运算符筛出奇数行"},
-          {"command": "awk '{if ($1>2) print $1; else print $2}' file", "description": "if/else 条件判断分支"},
-          {"command": "awk '!($1>2)' log.txt", "description": "对条件取反，保留不满足条件的行"}
+          {
+            "command": "awk '$1>2' log.txt",
+            "description": "过滤第一列大于 2 的行（条件成立默认打印整行）"
+          },
+          {
+            "command": "awk '$1==2 {print $1,$3}' log.txt",
+            "description": "过滤第一列等于 2 的行并输出指定列"
+          },
+          {
+            "command": "awk '$1>2 && $2==\"Are\" {print $1,$2,$3}' log.txt",
+            "description": "逻辑与 && 同时满足两个条件"
+          },
+          {
+            "command": "awk '$1>2 || $2==\"Are\"' log.txt",
+            "description": "逻辑或 ||，任一条件成立即输出"
+          },
+          {
+            "command": "awk 'NR>1 && NR<=10' file",
+            "description": "用 && 截取第 2~10 行"
+          },
+          {
+            "command": "awk 'NR%2==1' file",
+            "description": "取余运算符筛出奇数行"
+          },
+          {
+            "command": "awk '{if ($1>2) print $1; else print $2}' file",
+            "description": "if/else 条件判断分支"
+          },
+          {
+            "command": "awk '!($1>2)' log.txt",
+            "description": "对条件取反，保留不满足条件的行"
+          }
         ]
       },
       {
         "name": "正则匹配与大小写",
         "emoji": "🔤",
         "commands": [
-          {"command": "awk '/re/' log.txt", "description": "输出包含正则 re 的行"},
-          {"command": "awk '$2 ~ /th/ {print $2,$4}' log.txt", "description": "用 ~ 判断指定字段是否匹配正则"},
-          {"command": "awk '$2 !~ /th/ {print $2,$4}' log.txt", "description": "用 !~ 排除指定字段匹配正则的行"},
-          {"command": "awk '!/th/ {print $2,$4}' log.txt", "description": "整行模式取反，不匹配 th 的行才处理"},
-          {"command": "awk 'BEGIN {IGNORECASE=1} /this/' log.txt", "description": "设置 IGNORECASE=1 忽略大小写匹配"},
-          {"command": "awk '/^#/' nginx.conf", "description": "匹配以 # 开头的注释行"},
-          {"command": "awk '!/^$/' file", "description": "跳过空行（! 取反 + ^$ 空行正则）"},
-          {"command": "awk '/^[0-9]+$/' file", "description": "只输出全为数字的行"},
-          {"command": "awk '$1 ~ /^https:/ {print $2}' access.log", "description": "按字段正则筛选 URL 列"}
+          {
+            "command": "awk '/re/' log.txt",
+            "description": "输出包含正则 re 的行"
+          },
+          {
+            "command": "awk '$2 ~ /th/ {print $2,$4}' log.txt",
+            "description": "用 ~ 判断指定字段是否匹配正则"
+          },
+          {
+            "command": "awk '$2 !~ /th/ {print $2,$4}' log.txt",
+            "description": "用 !~ 排除指定字段匹配正则的行"
+          },
+          {
+            "command": "awk '!/th/ {print $2,$4}' log.txt",
+            "description": "整行模式取反，不匹配 th 的行才处理"
+          },
+          {
+            "command": "awk 'BEGIN {IGNORECASE=1} /this/' log.txt",
+            "description": "设置 IGNORECASE=1 忽略大小写匹配"
+          },
+          {
+            "command": "awk '/^#/' nginx.conf",
+            "description": "匹配以 # 开头的注释行"
+          },
+          {
+            "command": "awk '!/^$/' file",
+            "description": "跳过空行（! 取反 + ^$ 空行正则）"
+          },
+          {
+            "command": "awk '/^[0-9]+$/' file",
+            "description": "只输出全为数字的行"
+          },
+          {
+            "command": "awk '$1 ~ /^https:/ {print $2}' access.log",
+            "description": "按字段正则筛选 URL 列"
+          }
         ]
       },
       {
         "name": "BEGIN / END 与统计",
         "emoji": "📊",
         "commands": [
-          {"command": "awk 'BEGIN {print \"开始\"}' file", "description": "处理输入前执行一次 BEGIN 块"},
-          {"command": "awk 'END {print NR}' file", "description": "处理结束后执行 END 块，统计总行数"},
-          {"command": "awk '{sum += $1} END {print sum}' file", "description": "累加第一列并在结束时输出总和"},
-          {"command": "awk '{sum+=$1} END {print sum/NR}' file", "description": "计算第一列平均值"},
-          {"command": "awk 'max < $1 {max = $1} END {print max}' file", "description": "逐行比较求第一列最大值"},
-          {"command": "awk 'min==\"\" || $1<min {min=$1} END {print min}' file", "description": "求第一列最小值，兼容负数"},
-          {"command": "awk '$1>60 {pass++} END {print pass+0}' file", "description": "按条件计数并输出及格条数"},
-          {"command": "awk 'BEGIN {FS=\",\"; OFS=\"\\t\"} {print $1, $2}' data.csv", "description": "BEGIN 中同时设置输入输出分隔符"},
-          {"command": "awk '{printf \"%d\\t%s\\n\", NR, $0}' file", "description": "带行号制表符格式化输出"}
+          {
+            "command": "awk 'BEGIN {print \"开始\"}' file",
+            "description": "处理输入前执行一次 BEGIN 块"
+          },
+          {
+            "command": "awk 'END {print NR}' file",
+            "description": "处理结束后执行 END 块，统计总行数"
+          },
+          {
+            "command": "awk '{sum += $1} END {print sum}' file",
+            "description": "累加第一列并在结束时输出总和"
+          },
+          {
+            "command": "awk '{sum+=$1} END {print sum/NR}' file",
+            "description": "计算第一列平均值"
+          },
+          {
+            "command": "awk 'max < $1 {max = $1} END {print max}' file",
+            "description": "逐行比较求第一列最大值"
+          },
+          {
+            "command": "awk 'min==\"\" || $1<min {min=$1} END {print min}' file",
+            "description": "求第一列最小值，兼容负数"
+          },
+          {
+            "command": "awk '$1>60 {pass++} END {print pass+0}' file",
+            "description": "按条件计数并输出及格条数"
+          },
+          {
+            "command": "awk 'BEGIN {FS=\",\"; OFS=\"\\t\"} {print $1, $2}' data.csv",
+            "description": "BEGIN 中同时设置输入输出分隔符"
+          },
+          {
+            "command": "awk '{printf \"%d\\t%s\\n\", NR, $0}' file",
+            "description": "带行号制表符格式化输出"
+          }
         ]
       },
       {
         "name": "数组与去重统计",
         "emoji": "🧮",
         "commands": [
-          {"command": "awk '{count[$1]++} END {for (k in count) print k, count[k]}' file", "description": "关联数组统计第一列每个值出现次数"},
-          {"command": "awk '!seen[$0]++' file", "description": "经典去重：只保留第一次出现的行"},
-          {"command": "awk '{ids[$1]=$2} END {for (k in ids) print k, ids[k]}' file", "description": "用关联数组建立键值映射"},
-          {"command": "awk '{sum[$1]+=$2} END {for (k in sum) print k, sum[k]}' sales.txt", "description": "按第一列分组汇总第二列"},
-          {"command": "awk 'BEGIN {a[\"x\"]=1; a[\"y\"]=2; for (k in a) print k, a[k]}'", "description": "遍历关联数组的键与值"},
-          {"command": "awk '{words[$0]++} END {for (w in words) print words[w], w}' file | sort -rn", "description": "统计行出现次数并按次数倒序"},
-          {"command": "awk -F, 'NR>1 {sum[$1]+=$3} END {for (k in sum) print k, sum[k]}' data.csv", "description": "跳过 CSV 表头并按第一列分组求和"},
-          {"command": "awk '{if (!($1 in seen)) {seen[$1]=1; print}}' file", "description": "用 in 判断键是否存在实现保序去重"}
+          {
+            "command": "awk '{count[$1]++} END {for (k in count) print k, count[k]}' file",
+            "description": "关联数组统计第一列每个值出现次数"
+          },
+          {
+            "command": "awk '!seen[$0]++' file",
+            "description": "经典去重：只保留第一次出现的行"
+          },
+          {
+            "command": "awk '{ids[$1]=$2} END {for (k in ids) print k, ids[k]}' file",
+            "description": "用关联数组建立键值映射"
+          },
+          {
+            "command": "awk '{sum[$1]+=$2} END {for (k in sum) print k, sum[k]}' sales.txt",
+            "description": "按第一列分组汇总第二列"
+          },
+          {
+            "command": "awk 'BEGIN {a[\"x\"]=1; a[\"y\"]=2; for (k in a) print k, a[k]}'",
+            "description": "遍历关联数组的键与值"
+          },
+          {
+            "command": "awk '{words[$0]++} END {for (w in words) print words[w], w}' file | sort -rn",
+            "description": "统计行出现次数并按次数倒序"
+          },
+          {
+            "command": "awk -F, 'NR>1 {sum[$1]+=$3} END {for (k in sum) print k, sum[k]}' data.csv",
+            "description": "跳过 CSV 表头并按第一列分组求和"
+          },
+          {
+            "command": "awk '{if (!($1 in seen)) {seen[$1]=1; print}}' file",
+            "description": "用 in 判断键是否存在实现保序去重"
+          }
         ]
       },
       {
         "name": "控制流与循环",
         "emoji": "🔁",
         "commands": [
-          {"command": "awk '{while (i++ < 3) print $0; i=0}' file", "description": "while 循环重复处理当前行"},
-          {"command": "awk '{for (i=1; i<=NF; i++) print $i}' file", "description": "for 循环逐个输出当前行的所有字段"},
-          {"command": "awk '{for (i=NF; i>0; i--) printf \"%s%s\", $i, (i>1?\" \":\"\"); print \"\"}' file", "description": "逆序输出每行字段"},
-          {"command": "awk 'NR==3 {next} {print}' file", "description": "next 跳过当前行后续规则直接处理下一行"},
-          {"command": "awk '{if (NR%2==0) continue; print}' file", "description": "continue 跳过本次循环剩余语句"},
-          {"command": "awk 'NR==5 {exit} {print}' file", "description": "exit 提前结束整个 awk 程序"},
-          {"command": "awk 'BEGIN {for (i=1; i<=9; i++) printf \"%d \", i; print \"\"}'", "description": "BEGIN 中跑 for 循环输出 1~9"},
-          {"command": "seq 9 | sed 'H;g' | awk -v RS='' '{for(i=1;i<=NF;i++)printf(\"%dx%d=%d%s\", i, NR, i*NR, i==NR?\"\\n\":\"\\t\")}'", "description": "打印九九乘法表"}
+          {
+            "command": "awk '{while (i++ < 3) print $0; i=0}' file",
+            "description": "while 循环重复处理当前行"
+          },
+          {
+            "command": "awk '{for (i=1; i<=NF; i++) print $i}' file",
+            "description": "for 循环逐个输出当前行的所有字段"
+          },
+          {
+            "command": "awk '{for (i=NF; i>0; i--) printf \"%s%s\", $i, (i>1?\" \":\"\"); print \"\"}' file",
+            "description": "逆序输出每行字段"
+          },
+          {
+            "command": "awk 'NR==3 {next} {print}' file",
+            "description": "next 跳过当前行后续规则直接处理下一行"
+          },
+          {
+            "command": "awk '{if (NR%2==0) continue; print}' file",
+            "description": "continue 跳过本次循环剩余语句"
+          },
+          {
+            "command": "awk 'NR==5 {exit} {print}' file",
+            "description": "exit 提前结束整个 awk 程序"
+          },
+          {
+            "command": "awk 'BEGIN {for (i=1; i<=9; i++) printf \"%d \", i; print \"\"}'",
+            "description": "BEGIN 中跑 for 循环输出 1~9"
+          },
+          {
+            "command": "seq 9 | sed 'H;g' | awk -v RS='' '{for(i=1;i<=NF;i++)printf(\"%dx%d=%d%s\", i, NR, i*NR, i==NR?\"\\n\":\"\\t\")}'",
+            "description": "打印九九乘法表"
+          }
         ]
       },
       {
         "name": "字符串与内置函数",
         "emoji": "🧰",
         "commands": [
-          {"command": "awk 'length>80' log.txt", "description": "输出长度超过 80 个字符的行"},
-          {"command": "awk '{print length($0), $0}' file", "description": "输出每行字符长度与内容"},
-          {"command": "awk '{print substr($0, 1, 10)}' file", "description": "截取从第 1 个字符开始、长度 10 的子串"},
-          {"command": "awk '{print index($0, \"error\")}' file", "description": "返回子串首次出现的位置，找不到为 0"},
-          {"command": "awk '{n=split($0, arr, \",\"); print n, arr[1]}' file", "description": "用 split 按逗号拆分到数组"},
-          {"command": "awk '{sub(/old/, \"new\"); print}' file", "description": "只替换当前行中第一处匹配"},
-          {"command": "awk '{gsub(/[0-9]+/, \"N\"); print}' file", "description": "全局替换该行中所有匹配"},
-          {"command": "awk '{gsub(/\\r/, \"\"); print}' win.txt > unix.txt", "description": "去掉 CRLF 文本里的回车符"},
-          {"command": "awk 'match($0, /[0-9]+/) {print RSTART, RLENGTH}' file", "description": "用 match 定位匹配位置与长度"},
-          {"command": "awk '{print toupper($1), tolower($2)}' file", "description": "转换字段为大写 / 小写"},
-          {"command": "awk '{print sprintf(\"%05d\", NR)}' file", "description": "用 sprintf 生成定宽字符串"},
-          {"command": "awk '{print $0 ~ /foo/}' file", "description": "判断整行是否匹配正则，输出 1 或 0"}
+          {
+            "command": "awk 'length>80' log.txt",
+            "description": "输出长度超过 80 个字符的行"
+          },
+          {
+            "command": "awk '{print length($0), $0}' file",
+            "description": "输出每行字符长度与内容"
+          },
+          {
+            "command": "awk '{print substr($0, 1, 10)}' file",
+            "description": "截取从第 1 个字符开始、长度 10 的子串"
+          },
+          {
+            "command": "awk '{print index($0, \"error\")}' file",
+            "description": "返回子串首次出现的位置，找不到为 0"
+          },
+          {
+            "command": "awk '{n=split($0, arr, \",\"); print n, arr[1]}' file",
+            "description": "用 split 按逗号拆分到数组"
+          },
+          {
+            "command": "awk '{sub(/old/, \"new\"); print}' file",
+            "description": "只替换当前行中第一处匹配"
+          },
+          {
+            "command": "awk '{gsub(/[0-9]+/, \"N\"); print}' file",
+            "description": "全局替换该行中所有匹配"
+          },
+          {
+            "command": "awk '{gsub(/\\r/, \"\"); print}' win.txt > unix.txt",
+            "description": "去掉 CRLF 文本里的回车符"
+          },
+          {
+            "command": "awk 'match($0, /[0-9]+/) {print RSTART, RLENGTH}' file",
+            "description": "用 match 定位匹配位置与长度"
+          },
+          {
+            "command": "awk '{print toupper($1), tolower($2)}' file",
+            "description": "转换字段为大写 / 小写"
+          },
+          {
+            "command": "awk '{print sprintf(\"%05d\", NR)}' file",
+            "description": "用 sprintf 生成定宽字符串"
+          },
+          {
+            "command": "awk '{print $0 ~ /foo/}' file",
+            "description": "判断整行是否匹配正则，输出 1 或 0"
+          }
         ]
       },
       {
         "name": "数学与格式化",
         "emoji": "📐",
         "commands": [
-          {"command": "awk '{print int($1), sqrt($1)}' file", "description": "取整与开平方"},
-          {"command": "awk 'BEGIN {print 2^10}'", "description": "幂运算符号 ^"},
-          {"command": "awk 'BEGIN {srand(); print int(rand()*100)}'", "description": "初始化随机种子并生成 0~99 随机整数"},
-          {"command": "awk '{print sin($1), cos($1)}' file", "description": "三角函数计算（弧度）"},
-          {"command": "awk '{printf \"%-8s %10.2f\\n\", $1, $2}' file", "description": "左对齐字符串 + 右对齐保留两位小数"},
-          {"command": "awk 'BEGIN {printf \"%x\\n\", 255}'", "description": "以十六进制格式化输出"}
+          {
+            "command": "awk '{print int($1), sqrt($1)}' file",
+            "description": "取整与开平方"
+          },
+          {
+            "command": "awk 'BEGIN {print 2^10}'",
+            "description": "幂运算符号 ^"
+          },
+          {
+            "command": "awk 'BEGIN {srand(); print int(rand()*100)}'",
+            "description": "初始化随机种子并生成 0~99 随机整数"
+          },
+          {
+            "command": "awk '{print sin($1), cos($1)}' file",
+            "description": "三角函数计算（弧度）"
+          },
+          {
+            "command": "awk '{printf \"%-8s %10.2f\\n\", $1, $2}' file",
+            "description": "左对齐字符串 + 右对齐保留两位小数"
+          },
+          {
+            "command": "awk 'BEGIN {printf \"%x\\n\", 255}'",
+            "description": "以十六进制格式化输出"
+          }
         ]
       },
       {
         "name": "经典实战",
         "emoji": "🚀",
         "commands": [
-          {"command": "ls -l *.txt | awk '{sum+=$5} END {print sum}'", "description": "统计当前目录所有 txt 文件总字节数"},
-          {"command": "awk -F: '$3>=1000 && $7!=\"/sbin/nologin\" {print $1}' /etc/passwd", "description": "列出可登录的普通用户"},
-          {"command": "awk '{print $1, $4, $7, $9}' access.log | head -20", "description": "提取访问日志的 IP、时间、请求与状态码"},
-          {"command": "awk '$9>=400 {err[$9]++} END {for (k in err) print k, err[k]}' access.log", "description": "按状态码统计 4xx / 5xx 错误数"},
-          {"command": "awk '{bytes[$1]+=$10} END {for (ip in bytes) print bytes[ip], ip}' access.log | sort -rn | head", "description": "按来源 IP 汇总字节数并取 TopN"},
-          {"command": "awk 'NR>1 {sum+=($3+$4+$5); printf \"%s\\t%d\\n\", $1, $3+$4+$5} END {print \"AVG\", sum/(NR-1)}' score.txt", "description": "按成绩表计算每人总分与平均分"},
-          {"command": "awk '/error/ {print > \"err.log\"; next} {print > \"ok.log\"}' app.log", "description": "按关键词把日志分流写入不同文件"},
-          {"command": "awk -F, '{printf \"\\\"%s\\\",\\\"%s\\\"\\n\", $2, $1}' data.csv", "description": "交换 CSV 前两列并重新加引号"},
-          {"command": "awk 'BEGIN {print \"NAME\\tTOTAL\"} {total=0; for(i=2;i<=NF;i++) total+=$i; print $1 \"\\t\" total}' score.txt", "description": "为表格每行计算数值列合计"}
+          {
+            "command": "ls -l *.txt | awk '{sum+=$5} END {print sum}'",
+            "description": "统计当前目录所有 txt 文件总字节数"
+          },
+          {
+            "command": "awk -F: '$3>=1000 && $7!=\"/sbin/nologin\" {print $1}' /etc/passwd",
+            "description": "列出可登录的普通用户"
+          },
+          {
+            "command": "awk '{print $1, $4, $7, $9}' access.log | head -20",
+            "description": "提取访问日志的 IP、时间、请求与状态码"
+          },
+          {
+            "command": "awk '$9>=400 {err[$9]++} END {for (k in err) print k, err[k]}' access.log",
+            "description": "按状态码统计 4xx / 5xx 错误数"
+          },
+          {
+            "command": "awk '{bytes[$1]+=$10} END {for (ip in bytes) print bytes[ip], ip}' access.log | sort -rn | head",
+            "description": "按来源 IP 汇总字节数并取 TopN"
+          },
+          {
+            "command": "awk 'NR>1 {sum+=($3+$4+$5); printf \"%s\\t%d\\n\", $1, $3+$4+$5} END {print \"AVG\", sum/(NR-1)}' score.txt",
+            "description": "按成绩表计算每人总分与平均分"
+          },
+          {
+            "command": "awk '/error/ {print > \"err.log\"; next} {print > \"ok.log\"}' app.log",
+            "description": "按关键词把日志分流写入不同文件"
+          },
+          {
+            "command": "awk -F, '{printf \"\\\"%s\\\",\\\"%s\\\"\\n\", $2, $1}' data.csv",
+            "description": "交换 CSV 前两列并重新加引号"
+          },
+          {
+            "command": "awk 'BEGIN {print \"NAME\\tTOTAL\"} {total=0; for(i=2;i<=NF;i++) total+=$i; print $1 \"\\t\" total}' score.txt",
+            "description": "为表格每行计算数值列合计"
+          }
         ]
       }
     ],
     "recipes": [
-      {"name": "统计日志状态码分布", "command": "awk '{print $9}' access.log | sort | uniq -c | sort -rn"},
-      {"name": "统计目录文件总大小", "command": "ls -l | awk '{sum+=$5} END {print sum/1024/1024 \" MB\"}'"},
-      {"name": "提取 CSV 指定列", "command": "awk -F, 'NR>1 {print $1, $3}' data.csv"},
-      {"name": "按第一列分组求和", "command": "awk '{sum[$1]+=$2} END {for (k in sum) print k, sum[k]}' file"}
+      {
+        "name": "统计日志状态码分布",
+        "command": "awk '{print $9}' access.log | sort | uniq -c | sort -rn"
+      },
+      {
+        "name": "统计目录文件总大小",
+        "command": "ls -l | awk '{sum+=$5} END {print sum/1024/1024 \" MB\"}'"
+      },
+      {
+        "name": "提取 CSV 指定列",
+        "command": "awk -F, 'NR>1 {print $1, $3}' data.csv"
+      },
+      {
+        "name": "按第一列分组求和",
+        "command": "awk '{sum[$1]+=$2} END {for (k in sum) print k, sum[k]}' file"
+      }
     ],
     "faqs": [
-      {"question": "awk 和 sed 有什么区别？", "answer": "sed 面向整行做文本替换与流编辑；awk 会把行拆成字段，更适合按列提取、条件过滤、统计汇总与格式化输出。"},
-      {"question": "为什么 awk 脚本要用单引号包裹？", "answer": "双引号会让 Shell 提前展开 $1、$NF 等变量；单引号可以把脚本原样交给 awk。需要传 Shell 变量时用 -v 传参。"},
-      {"question": "print $1, $2 输出时怎么改分隔符？", "answer": "print 多列默认用 OFS（空格）连接，可在 BEGIN 里设置 OFS=\",\"；需要更精细控制时改用 printf 自定义格式。"},
-      {"question": "怎样把 Shell 变量传进 awk？", "answer": "使用 -v 选项：awk -v n=\"$N\" 'NR<=n {print}' file，避免在单引号脚本里直接拼接变量导致转义问题。"}
+      {
+        "question": "awk 和 sed 有什么区别？",
+        "answer": "sed 面向整行做文本替换与流编辑；awk 会把行拆成字段，更适合按列提取、条件过滤、统计汇总与格式化输出。"
+      },
+      {
+        "question": "为什么 awk 脚本要用单引号包裹？",
+        "answer": "双引号会让 Shell 提前展开 $1、$NF 等变量；单引号可以把脚本原样交给 awk。需要传 Shell 变量时用 -v 传参。"
+      },
+      {
+        "question": "print $1, $2 输出时怎么改分隔符？",
+        "answer": "print 多列默认用 OFS（空格）连接，可在 BEGIN 里设置 OFS=\",\"；需要更精细控制时改用 printf 自定义格式。"
+      },
+      {
+        "question": "怎样把 Shell 变量传进 awk？",
+        "answer": "使用 -v 选项：awk -v n=\"$N\" 'NR<=n {print}' file，避免在单引号脚本里直接拼接变量导致转义问题。"
+      }
     ],
     "highlights": [
       "逐行读取文本，自动按空白或自定义分隔符拆成字段",
@@ -204,119 +510,350 @@
         "name": "基础搜索",
         "emoji": "🔍",
         "commands": [
-          {"command": "grep \"match_pattern\" file_name", "description": "在文件中搜索包含指定模式的文本行"},
-          {"command": "grep match_pattern file_name", "description": "模式不含空格时可以省略引号"},
-          {"command": "grep \"match_pattern\" file_1 file_2 file_3", "description": "同时在多个文件中查找，结果前会标出文件名"},
-          {"command": "grep -v \"match_pattern\" file_name", "description": "反向查找，输出不包含该模式的所有行"},
-          {"command": "grep -i \"match_pattern\" file_name", "description": "忽略大小写匹配（-y 效果相同）"},
-          {"command": "grep --color=auto \"match_pattern\" file_name", "description": "高亮显示匹配到的文本"},
-          {"command": "grep -q \"test\" filename", "description": "静默模式，不输出内容，通过退出状态判断是否命中"},
-          {"command": "grep -V", "description": "查看 grep 版本信息"},
-          {"command": "grep --help", "description": "查看完整帮助与选项说明"}
+          {
+            "command": "grep \"match_pattern\" file_name",
+            "description": "在文件中搜索包含指定模式的文本行"
+          },
+          {
+            "command": "grep match_pattern file_name",
+            "description": "模式不含空格时可以省略引号"
+          },
+          {
+            "command": "grep \"match_pattern\" file_1 file_2 file_3",
+            "description": "同时在多个文件中查找，结果前会标出文件名"
+          },
+          {
+            "command": "grep -v \"match_pattern\" file_name",
+            "description": "反向查找，输出不包含该模式的所有行"
+          },
+          {
+            "command": "grep -i \"match_pattern\" file_name",
+            "description": "忽略大小写匹配（-y 效果相同）"
+          },
+          {
+            "command": "grep --color=auto \"match_pattern\" file_name",
+            "description": "高亮显示匹配到的文本"
+          },
+          {
+            "command": "grep -q \"test\" filename",
+            "description": "静默模式，不输出内容，通过退出状态判断是否命中"
+          },
+          {
+            "command": "grep -V",
+            "description": "查看 grep 版本信息"
+          },
+          {
+            "command": "grep --help",
+            "description": "查看完整帮助与选项说明"
+          }
         ]
       },
       {
         "name": "输出控制",
         "emoji": "📋",
         "commands": [
-          {"command": "grep -n \"text\" file_name", "description": "显示匹配行并标出行号"},
-          {"command": "grep -o \"text\" file_name", "description": "只输出每行中匹配到的部分"},
-          {"command": "grep -c \"text\" file_name", "description": "统计匹配的行数"},
-          {"command": "grep -l \"text\" file1 file2 file3", "description": "只列出内容匹配的文件名"},
-          {"command": "grep -L \"text\" file1 file2 file3", "description": "只列出内容不匹配的文件名"},
-          {"command": "grep -h \"text\" file_1 file_2", "description": "多文件搜索时不显示文件名"},
-          {"command": "grep -H \"text\" file_name", "description": "始终在结果前显示文件名"},
-          {"command": "grep -m 3 \"text\" file_name", "description": "找到指定行数后停止查找（--max-count）"},
-          {"command": "grep -s \"text\" file_name", "description": "不显示文件不存在或无权限等错误信息"},
-          {"command": "grep -a \"text\" binary_file", "description": "不忽略二进制数据，当作普通文本搜索"},
-          {"command": "grep -b \"text\" file_name", "description": "显示匹配行在输入中的字节偏移"}
+          {
+            "command": "grep -n \"text\" file_name",
+            "description": "显示匹配行并标出行号"
+          },
+          {
+            "command": "grep -o \"text\" file_name",
+            "description": "只输出每行中匹配到的部分"
+          },
+          {
+            "command": "grep -c \"text\" file_name",
+            "description": "统计匹配的行数"
+          },
+          {
+            "command": "grep -l \"text\" file1 file2 file3",
+            "description": "只列出内容匹配的文件名"
+          },
+          {
+            "command": "grep -L \"text\" file1 file2 file3",
+            "description": "只列出内容不匹配的文件名"
+          },
+          {
+            "command": "grep -h \"text\" file_1 file_2",
+            "description": "多文件搜索时不显示文件名"
+          },
+          {
+            "command": "grep -H \"text\" file_name",
+            "description": "始终在结果前显示文件名"
+          },
+          {
+            "command": "grep -m 3 \"text\" file_name",
+            "description": "找到指定行数后停止查找（--max-count）"
+          },
+          {
+            "command": "grep -s \"text\" file_name",
+            "description": "不显示文件不存在或无权限等错误信息"
+          },
+          {
+            "command": "grep -a \"text\" binary_file",
+            "description": "不忽略二进制数据，当作普通文本搜索"
+          },
+          {
+            "command": "grep -b \"text\" file_name",
+            "description": "显示匹配行在输入中的字节偏移"
+          }
         ]
       },
       {
         "name": "匹配模式与正则",
         "emoji": "🔤",
         "commands": [
-          {"command": "grep -E \"[1-9]+\" file_name", "description": "使用扩展正则表达式（等同于 egrep）"},
-          {"command": "egrep \"[1-9]+\" file_name", "description": "egrep 写法，等价于 grep -E"},
-          {"command": "grep -P \"(\\d{3}\\-){2}\\d{4}\" file_name", "description": "使用 Perl 正则表达式，支持 \\d 等语法"},
-          {"command": "grep -F \"a.b\" file_name", "description": "把模式当作固定字符串，不解析正则元字符"},
-          {"command": "grep -G \"pattern\" file_name", "description": "使用基本正则表达式（默认行为）"},
-          {"command": "grep -e \"is\" -e \"line\" file_name", "description": "用多个 -e 指定多个匹配模式"},
-          {"command": "echo \"this is a text line\" | grep -e \"is\" -e \"line\" -o", "description": "多模式匹配并只输出命中的片段"},
-          {"command": "grep -f patfile file_name", "description": "从模式文件逐行读取匹配样式"},
-          {"command": "echo \"aaa bbb ccc ddd eee\" | grep -f patfile -o", "description": "用模式文件匹配并只输出命中的片段"},
-          {"command": "grep -w \"grep\" file_name", "description": "只显示完全匹配整个单词的行"},
-          {"command": "grep -x \"grep\" file_name", "description": "只显示整行完全匹配的行"}
+          {
+            "command": "grep -E \"[1-9]+\" file_name",
+            "description": "使用扩展正则表达式（等同于 egrep）"
+          },
+          {
+            "command": "egrep \"[1-9]+\" file_name",
+            "description": "egrep 写法，等价于 grep -E"
+          },
+          {
+            "command": "grep -P \"(\\d{3}\\-){2}\\d{4}\" file_name",
+            "description": "使用 Perl 正则表达式，支持 \\d 等语法"
+          },
+          {
+            "command": "grep -F \"a.b\" file_name",
+            "description": "把模式当作固定字符串，不解析正则元字符"
+          },
+          {
+            "command": "grep -G \"pattern\" file_name",
+            "description": "使用基本正则表达式（默认行为）"
+          },
+          {
+            "command": "grep -e \"is\" -e \"line\" file_name",
+            "description": "用多个 -e 指定多个匹配模式"
+          },
+          {
+            "command": "echo \"this is a text line\" | grep -e \"is\" -e \"line\" -o",
+            "description": "多模式匹配并只输出命中的片段"
+          },
+          {
+            "command": "grep -f patfile file_name",
+            "description": "从模式文件逐行读取匹配样式"
+          },
+          {
+            "command": "echo \"aaa bbb ccc ddd eee\" | grep -f patfile -o",
+            "description": "用模式文件匹配并只输出命中的片段"
+          },
+          {
+            "command": "grep -w \"grep\" file_name",
+            "description": "只显示完全匹配整个单词的行"
+          },
+          {
+            "command": "grep -x \"grep\" file_name",
+            "description": "只显示整行完全匹配的行"
+          }
         ]
       },
       {
         "name": "正则元字符",
         "emoji": "🧩",
         "commands": [
-          {"command": "grep '^grep' file_name", "description": "^ 锚定行首，匹配以 grep 开头的行"},
-          {"command": "grep 'grep$' file_name", "description": "$ 锚定行尾，匹配以 grep 结尾的行"},
-          {"command": "grep 'gr.p' file_name", "description": ". 匹配任意非换行字符，如 gr 后接一个字符再接 p"},
-          {"command": "grep '^ *grep' file_name", "description": "匹配以零个或多个空格开头并紧跟 grep 的行"},
-          {"command": "grep '[Gg]rep' file_name", "description": "[] 匹配指定范围内的一个字符，如 G 或 g"},
-          {"command": "grep '[^A-Z]rep' file_name", "description": "[^] 匹配不在指定范围内的字符"},
-          {"command": "grep '\\(love\\)' file_name", "description": "标记子表达式，如 \\(love\\) 中的 love 可被反向引用"},
-          {"command": "grep '\\<grep' file_name", "description": "\\< 锚定单词开头，匹配以 grep 开头的单词"},
-          {"command": "grep 'grep\\>' file_name", "description": "\\> 锚定单词结尾，匹配以 grep 结尾的单词"},
-          {"command": "grep 'o\\{5\\}' file_name", "description": "匹配连续 5 个 o（o\\{m\\} 重复 m 次）"},
-          {"command": "grep 'o\\{5,\\}' file_name", "description": "匹配至少 5 个连续的 o（o\\{m,\\} 至少 m 次）"},
-          {"command": "grep 'o\\{5,10\\}' file_name", "description": "匹配 5 到 10 个连续的 o（o\\{m,n\\} 重复 m~n 次）"},
-          {"command": "grep 'G\\w*p' file_name", "description": "\\w 匹配字母、数字和下划线，相当于 [A-Za-z0-9_]"},
-          {"command": "grep 'G\\W*p' file_name", "description": "\\W 匹配非单词字符，如标点符号"},
-          {"command": "grep '\\bgrep\\b' file_name", "description": "\\b 是单词边界，只匹配完整的 grep"}
+          {
+            "command": "grep '^grep' file_name",
+            "description": "^ 锚定行首，匹配以 grep 开头的行"
+          },
+          {
+            "command": "grep 'grep$' file_name",
+            "description": "$ 锚定行尾，匹配以 grep 结尾的行"
+          },
+          {
+            "command": "grep 'gr.p' file_name",
+            "description": ". 匹配任意非换行字符，如 gr 后接一个字符再接 p"
+          },
+          {
+            "command": "grep '^ *grep' file_name",
+            "description": "匹配以零个或多个空格开头并紧跟 grep 的行"
+          },
+          {
+            "command": "grep '[Gg]rep' file_name",
+            "description": "[] 匹配指定范围内的一个字符，如 G 或 g"
+          },
+          {
+            "command": "grep '[^A-Z]rep' file_name",
+            "description": "[^] 匹配不在指定范围内的字符"
+          },
+          {
+            "command": "grep '\\(love\\)' file_name",
+            "description": "标记子表达式，如 \\(love\\) 中的 love 可被反向引用"
+          },
+          {
+            "command": "grep '\\<grep' file_name",
+            "description": "\\< 锚定单词开头，匹配以 grep 开头的单词"
+          },
+          {
+            "command": "grep 'grep\\>' file_name",
+            "description": "\\> 锚定单词结尾，匹配以 grep 结尾的单词"
+          },
+          {
+            "command": "grep 'o\\{5\\}' file_name",
+            "description": "匹配连续 5 个 o（o\\{m\\} 重复 m 次）"
+          },
+          {
+            "command": "grep 'o\\{5,\\}' file_name",
+            "description": "匹配至少 5 个连续的 o（o\\{m,\\} 至少 m 次）"
+          },
+          {
+            "command": "grep 'o\\{5,10\\}' file_name",
+            "description": "匹配 5 到 10 个连续的 o（o\\{m,n\\} 重复 m~n 次）"
+          },
+          {
+            "command": "grep 'G\\w*p' file_name",
+            "description": "\\w 匹配字母、数字和下划线，相当于 [A-Za-z0-9_]"
+          },
+          {
+            "command": "grep 'G\\W*p' file_name",
+            "description": "\\W 匹配非单词字符，如标点符号"
+          },
+          {
+            "command": "grep '\\bgrep\\b' file_name",
+            "description": "\\b 是单词边界，只匹配完整的 grep"
+          }
         ]
       },
       {
         "name": "递归与文件筛选",
         "emoji": "📁",
         "commands": [
-          {"command": "grep \"text\" . -r -n", "description": "在当前目录递归搜索并显示行号"},
-          {"command": "grep -r \"text\" /var/log", "description": "递归搜索指定目录下的所有文件"},
-          {"command": "grep -R \"text\" /path", "description": "与 -r 相同，但会跟随所有符号链接"},
-          {"command": "grep 'main()' . -r --include='*.php' --include='*.html'", "description": "只在指定通配符文件中递归搜索"},
-          {"command": "grep \"main()\" . -r --exclude=\"README\"", "description": "搜索时排除指定文件名"},
-          {"command": "grep \"main()\" . -r --exclude-dir=\".git\"", "description": "搜索时排除指定目录"},
-          {"command": "grep \"main()\" . -r --exclude-from filelist", "description": "排除清单文件中列出的文件"},
-          {"command": "grep -r -l \"text\" .", "description": "递归搜索并只输出包含匹配内容的文件名"},
-          {"command": "grep -d recurse \"text\" .", "description": "指定目录时递归查找，效果同 -r"},
-          {"command": "grep -d skip \"text\" .", "description": "指定目录时跳过，不进入子目录"}
+          {
+            "command": "grep \"text\" . -r -n",
+            "description": "在当前目录递归搜索并显示行号"
+          },
+          {
+            "command": "grep -r \"text\" /var/log",
+            "description": "递归搜索指定目录下的所有文件"
+          },
+          {
+            "command": "grep -R \"text\" /path",
+            "description": "与 -r 相同，但会跟随所有符号链接"
+          },
+          {
+            "command": "grep 'main()' . -r --include='*.php' --include='*.html'",
+            "description": "只在指定通配符文件中递归搜索"
+          },
+          {
+            "command": "grep \"main()\" . -r --exclude=\"README\"",
+            "description": "搜索时排除指定文件名"
+          },
+          {
+            "command": "grep \"main()\" . -r --exclude-dir=\".git\"",
+            "description": "搜索时排除指定目录"
+          },
+          {
+            "command": "grep \"main()\" . -r --exclude-from filelist",
+            "description": "排除清单文件中列出的文件"
+          },
+          {
+            "command": "grep -r -l \"text\" .",
+            "description": "递归搜索并只输出包含匹配内容的文件名"
+          },
+          {
+            "command": "grep -d recurse \"text\" .",
+            "description": "指定目录时递归查找，效果同 -r"
+          },
+          {
+            "command": "grep -d skip \"text\" .",
+            "description": "指定目录时跳过，不进入子目录"
+          }
         ]
       },
       {
         "name": "上下文与实战",
         "emoji": "🧪",
         "commands": [
-          {"command": "seq 10 | grep \"5\" -A 3", "description": "显示匹配行及其后 3 行"},
-          {"command": "seq 10 | grep \"5\" -B 3", "description": "显示匹配行及其前 3 行"},
-          {"command": "seq 10 | grep \"5\" -C 3", "description": "显示匹配行前后各 3 行"},
-          {"command": "echo -e \"a\\nb\\nc\\na\\nb\\nc\" | grep a -A 1", "description": "多组匹配结果之间会用 -- 作为分隔符"},
-          {"command": "echo \"gun is not unix\" | grep -b -o \"not\"", "description": "-b 与 -o 连用输出匹配内容的字节偏移和内容"},
-          {"command": "printf 'abc\\ngun is not unix\\n' | grep -b -o \"not\"", "description": "字节偏移从整个输入开头计算，起始值为 0"},
-          {"command": "history | grep git", "description": "搜索命令行历史里输入过的 git 记录"},
-          {"command": "cat file_name | grep \"text\" -n", "description": "从管道读取内容并显示匹配行号"},
-          {"command": "echo this is a test line. | grep -o -E \"[a-z]+\\.\"", "description": "结合 -o 与 -E 提取匹配的部分"},
-          {"command": "grep \"aaa\" file* -lZ | xargs -0 rm", "description": "以 NUL 分隔匹配文件名并通过 xargs 安全处理"},
-          {"command": "ps aux | grep nginx", "description": "在进程列表中快速筛选包含关键字的进程"},
-          {"command": "grep -r \"TODO\" src/ --exclude-dir=.git", "description": "递归搜索代码里的 TODO 标记并排除 .git"}
+          {
+            "command": "seq 10 | grep \"5\" -A 3",
+            "description": "显示匹配行及其后 3 行"
+          },
+          {
+            "command": "seq 10 | grep \"5\" -B 3",
+            "description": "显示匹配行及其前 3 行"
+          },
+          {
+            "command": "seq 10 | grep \"5\" -C 3",
+            "description": "显示匹配行前后各 3 行"
+          },
+          {
+            "command": "echo -e \"a\\nb\\nc\\na\\nb\\nc\" | grep a -A 1",
+            "description": "多组匹配结果之间会用 -- 作为分隔符"
+          },
+          {
+            "command": "echo \"gun is not unix\" | grep -b -o \"not\"",
+            "description": "-b 与 -o 连用输出匹配内容的字节偏移和内容"
+          },
+          {
+            "command": "printf 'abc\\ngun is not unix\\n' | grep -b -o \"not\"",
+            "description": "字节偏移从整个输入开头计算，起始值为 0"
+          },
+          {
+            "command": "history | grep git",
+            "description": "搜索命令行历史里输入过的 git 记录"
+          },
+          {
+            "command": "cat file_name | grep \"text\" -n",
+            "description": "从管道读取内容并显示匹配行号"
+          },
+          {
+            "command": "echo this is a test line. | grep -o -E \"[a-z]+\\.\"",
+            "description": "结合 -o 与 -E 提取匹配的部分"
+          },
+          {
+            "command": "grep \"aaa\" file* -lZ | xargs -0 rm",
+            "description": "以 NUL 分隔匹配文件名并通过 xargs 安全处理"
+          },
+          {
+            "command": "ps aux | grep nginx",
+            "description": "在进程列表中快速筛选包含关键字的进程"
+          },
+          {
+            "command": "grep -r \"TODO\" src/ --exclude-dir=.git",
+            "description": "递归搜索代码里的 TODO 标记并排除 .git"
+          }
         ]
       }
     ],
     "recipes": [
-      {"name": "搜索日志中的错误", "command": "grep -n \"ERROR\" app.log"},
-      {"name": "忽略大小写递归搜索", "command": "grep -r -i \"todo\" src/"},
-      {"name": "统计匹配行数", "command": "grep -c \"404\" access.log"},
-      {"name": "查看匹配前后文", "command": "grep -C 3 \"timeout\" app.log"}
+      {
+        "name": "搜索日志中的错误",
+        "command": "grep -n \"ERROR\" app.log"
+      },
+      {
+        "name": "忽略大小写递归搜索",
+        "command": "grep -r -i \"todo\" src/"
+      },
+      {
+        "name": "统计匹配行数",
+        "command": "grep -c \"404\" access.log"
+      },
+      {
+        "name": "查看匹配前后文",
+        "command": "grep -C 3 \"timeout\" app.log"
+      }
     ],
     "faqs": [
-      {"question": "grep -E、grep -P 和 egrep 有什么区别？", "answer": "默认 grep 使用基本正则（BRE）；-E 使用扩展正则（ERE），支持 +、?、| 等，等价于 egrep；-P 使用 Perl 正则，支持 \\d、断言等更丰富的语法。"},
-      {"question": "为什么 grep 搜索目录时要加 -r？", "answer": "默认 grep 只处理文件；遇到目录会直接报错。加 -r 会递归遍历目录，-R 则还会跟随所有符号链接。"},
-      {"question": "怎么让 grep 只列出包含匹配内容的文件名？", "answer": "使用 -l（--files-with-matches）只输出文件名；想知道哪些文件不匹配则用 -L（--files-without-match）。"},
-      {"question": "grep -q 通常用在哪里？", "answer": "-q 是静默模式，不输出任何内容；命令命中时退出状态为 0，未命中为非 0，常配合 if 语句或脚本条件判断使用。"},
-      {"question": "搜索二进制文件或遇到权限错误怎么办？", "answer": "二进制文件加 -a（--text）当作文本处理；不想看到权限不足或文件不存在的提示可以加 -s（--no-messages）。"}
+      {
+        "question": "grep -E、grep -P 和 egrep 有什么区别？",
+        "answer": "默认 grep 使用基本正则（BRE）；-E 使用扩展正则（ERE），支持 +、?、| 等，等价于 egrep；-P 使用 Perl 正则，支持 \\d、断言等更丰富的语法。"
+      },
+      {
+        "question": "为什么 grep 搜索目录时要加 -r？",
+        "answer": "默认 grep 只处理文件；遇到目录会直接报错。加 -r 会递归遍历目录，-R 则还会跟随所有符号链接。"
+      },
+      {
+        "question": "怎么让 grep 只列出包含匹配内容的文件名？",
+        "answer": "使用 -l（--files-with-matches）只输出文件名；想知道哪些文件不匹配则用 -L（--files-without-match）。"
+      },
+      {
+        "question": "grep -q 通常用在哪里？",
+        "answer": "-q 是静默模式，不输出任何内容；命令命中时退出状态为 0，未命中为非 0，常配合 if 语句或脚本条件判断使用。"
+      },
+      {
+        "question": "搜索二进制文件或遇到权限错误怎么办？",
+        "answer": "二进制文件加 -a（--text）当作文本处理；不想看到权限不足或文件不存在的提示可以加 -s（--no-messages）。"
+      }
     ],
     "highlights": [
       "支持基本正则、扩展正则（-E）与 Perl 正则（-P）",
@@ -637,6 +1174,643 @@
       "supervisorctl 通过 UNIX 套接字或 HTTP 服务管理守护进程",
       "支持 stdout/stderr 分离日志、日志轮转与日志清理",
       "提供 Web 界面与集群部署、常见故障排查实践"
+    ]
+  },
+  "tc-commands": {
+    "category": "system",
+    "url": "https://juejin.cn/post/7592548677743935534",
+    "card_summary": "Linux 流量控制：qdisc / class / filter 配置、带宽限速、多主机分配与监控调试。",
+    "name": "tc",
+    "tagline": "队列规则、类别、过滤器与限速实战等 {count} 条命令",
+    "icon": "router",
+    "about": "tc（Traffic Control）是 Linux 内核的流量控制工具，属于 iproute2 套件，用于在网卡上配置队列规则（qdisc）、类别（class）与过滤器（filter）：qdisc 决定数据包如何排队与发送，class 在可分类队列中分配带宽，filter 把流量匹配到指定类别。\n\nTC 主要控制出站（egress）流量，常见用途包括限制单连接 / 单主机带宽、为关键业务保障优先级、平滑突发流量与模拟弱网；入向流量需借助 ingress 队列策略（policing）或 ifb 虚拟网卡间接整形。",
+    "updated": "2026-12-18",
+    "groups": [
+      {
+        "name": "基础语法与对象操作",
+        "emoji": "🛠️",
+        "commands": [
+          {
+            "command": "tc [选项] 对象 命令 设备 参数",
+            "description": "通用语法：对象为 qdisc / class / filter，设备如 eth0"
+          },
+          {
+            "command": "tc -V",
+            "description": "查看 iproute2 版本（tc 随 iproute2 一起发布）"
+          },
+          {
+            "command": "tc -help",
+            "description": "查看帮助与可用对象、选项"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root htb",
+            "description": "添加规则（add）：在网卡根上建队列"
+          },
+          {
+            "command": "tc qdisc del dev eth0 root",
+            "description": "删除规则（del）：移除根队列并恢复默认"
+          },
+          {
+            "command": "tc class change dev eth0 parent 1: classid 1:1 htb rate 50mbit",
+            "description": "修改规则（change）：在线改参数不中断连接"
+          },
+          {
+            "command": "tc filter replace dev eth0 parent 1:0 protocol ip u32 match ip dst 192.168.1.1 flowid 1:10",
+            "description": "替换规则（replace）：覆盖同一位置的过滤器"
+          },
+          {
+            "command": "tc -s qdisc show dev eth0",
+            "description": "显示规则（show）并带统计信息"
+          },
+          {
+            "command": "tc qdisc show dev eth0",
+            "description": "查看指定网卡的队列规则"
+          },
+          {
+            "command": "tc class show dev eth0",
+            "description": "查看网卡上的类别"
+          },
+          {
+            "command": "tc filter show dev eth0",
+            "description": "查看网卡上的过滤器"
+          },
+          {
+            "command": "tc qdisc del dev eth0 root 2>/dev/null",
+            "description": "清理已有规则：没有规则时忽略报错"
+          },
+          {
+            "command": "tc qdisc show | grep -E 'htb|tbf|sfq'",
+            "description": "快速查看各网卡在用的队列类型"
+          }
+        ]
+      },
+      {
+        "name": "不可分类队列（简单队列）",
+        "emoji": "🧱",
+        "commands": [
+          {
+            "command": "tc qdisc add dev eth0 root pfifo limit 100",
+            "description": "FIFO 队列：按包数量限制队列长度"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root bfifo limit 10mb",
+            "description": "FIFO 队列：按字节数限制队列长度"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root pfifo_fast",
+            "description": "默认队列 pfifo_fast：三个优先级波段"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root sfq perturb 10",
+            "description": "随机公平队列：按会话轮询，保证多连接公平"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root tbf rate 1mbit burst 32kbit latency 400ms",
+            "description": "令牌桶 tbf：精确控制稳定速率"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root fq_codel",
+            "description": "fq_codel：公平队列 + 抗缓冲膨胀（现代发行版常用）"
+          },
+          {
+            "command": "tc qdisc add dev eth0 parent 1:10 handle 10: sfq perturb 10",
+            "description": "给某个可分类队列的类别挂 SFQ 子队列"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root netem delay 100ms",
+            "description": "netem 弱网模拟：增加 100ms 延迟"
+          },
+          {
+            "command": "tc qdisc change dev eth0 root netem loss 5%",
+            "description": "netem：修改为 5% 随机丢包"
+          },
+          {
+            "command": "tc qdisc replace dev eth0 root pfifo_fast",
+            "description": "恢复默认队列（清除 netem / 限速规则）"
+          }
+        ]
+      },
+      {
+        "name": "可分类队列（HTB / CBQ / PRIO）",
+        "emoji": "🌳",
+        "commands": [
+          {
+            "command": "tc qdisc add dev eth0 root handle 1: htb default 30",
+            "description": "创建 HTB 根队列，未匹配流量走默认类别 1:30"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root handle 1: htb default 999",
+            "description": "HTB 根队列 + 默认类别 1:999（实战常用写法）"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root handle 1: htb default 1",
+            "description": "HTB 根队列，默认类别为 1:1"
+          },
+          {
+            "command": "tc qdisc replace dev eth0 root handle 1: htb default 30",
+            "description": "把根队列替换为 HTB（保留句柄 1:）"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root handle 1: cbq bandwidth 100mbit avpkt 1000",
+            "description": "创建 CBQ 队列（基于类别的排队，老方案）"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root handle 1: prio bands 3 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1",
+            "description": "PRIO 队列：按优先级分成 3 个波段"
+          },
+          {
+            "command": "tc qdisc change dev eth0 root handle 1: htb default 20",
+            "description": "修改 HTB 默认类别"
+          },
+          {
+            "command": "tc qdisc del dev eth0 root",
+            "description": "删除根队列（连同其下的类别与过滤器）"
+          },
+          {
+            "command": "tc qdisc add dev eth1 root handle 1: htb default 1",
+            "description": "给第二块网卡建 HTB（多 WAN 场景）"
+          }
+        ]
+      },
+      {
+        "name": "class 类别与带宽分配",
+        "emoji": "📚",
+        "commands": [
+          {
+            "command": "tc class add dev eth0 parent 1: classid 1:1 htb rate 100mbit",
+            "description": "HTB 根类：总带宽 100 Mbps"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 30mbit ceil 50mbit",
+            "description": "子类：保证 30 Mbps，最多借用 50 Mbps"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:20 htb rate 20mbit ceil 30mbit",
+            "description": "第二个子类：保证 20 Mbps，最多借用 30 Mbps"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 1mbit ceil 1.5mbit burst 15k",
+            "description": "带突发容量 burst 的限速子类"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1: classid 1:999 htb rate 1000mbit ceil 1000mbit",
+            "description": "默认类别：不限速（承接兜底流量）"
+          },
+          {
+            "command": "tc class change dev eth0 parent 1: classid 1:999 htb rate 20mbit ceil 20mbit",
+            "description": "在线调整类别带宽（change 不打断已有连接）"
+          },
+          {
+            "command": "tc class del dev eth0 parent 1:1 classid 1:10",
+            "description": "删除子类 1:10"
+          },
+          {
+            "command": "tc class del dev eth0 classid 1:20",
+            "description": "按 classid 删除类别"
+          },
+          {
+            "command": "tc -s class show dev eth0",
+            "description": "查看各类别的速率与统计"
+          },
+          {
+            "command": "tc -s -d class show dev eth0",
+            "description": "查看类别详细统计（含借用 / 丢包）"
+          },
+          {
+            "command": "tc class show dev eth0 | grep -E 'classid 1:(10|20)'",
+            "description": "只查看关心的几个类别"
+          }
+        ]
+      },
+      {
+        "name": "filter 过滤器与流量分类",
+        "emoji": "🎯",
+        "commands": [
+          {
+            "command": "tc filter add dev eth0 protocol ip parent 1: prio 1 u32 match ip dport 22 0xffff flowid 1:10",
+            "description": "按目的端口 22 分流到类别 1:10"
+          },
+          {
+            "command": "tc filter add dev eth0 protocol ip parent 1: prio 1 u32 match ip sport 22 0xffff flowid 1:10",
+            "description": "按源端口 22 分流（如 Git over SSH）"
+          },
+          {
+            "command": "tc filter add dev eth0 protocol ip parent 1:0 prio 1 u32 match ip dst 192.168.1.0/24 flowid 1:20",
+            "description": "按目的网段 192.168.1.0/24 分流"
+          },
+          {
+            "command": "tc filter add dev eth0 protocol ip parent 1:0 prio 1 u32 match ip src 10.0.0.5/32 flowid 1:10",
+            "description": "按源 IP 10.0.0.5 分流"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 1 u32 match ip dst 192.168.1.0/24 flowid 1:20",
+            "description": "内网网段不限速：放在最高优先级"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 2 u32 match ip dst 192.168.1.100/32 flowid 1:10",
+            "description": "Git 服务器 IP 走限速类别"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 3 u32 match ip dst 0.0.0.0/0 flowid 1:9999",
+            "description": "兜底规则：其他流量走默认类别"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 2 u32 match ip dst 0.0.0.0/0 flowid 1:999",
+            "description": "其余所有流量走不限速类别 1:999"
+          },
+          {
+            "command": "tc filter add dev eth0 protocol ip parent 1: prio 1 handle 6 fw flowid 1:10",
+            "description": "按 fwmark 分类（配合 iptables -j MARK 打标）"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 1 u32 match ip tos 0x10 0x1e flowid 1:10",
+            "description": "按 ToS 字段分类"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 1 u32 match u32 0 0 flowid 1:20",
+            "description": "匹配所有流量的兜底 u32 规则"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: prio 1 protocol ip u32 match ip dport 80 0xffff flowid 1:10",
+            "description": "HTTP（80 端口）走 1:10 类别"
+          },
+          {
+            "command": "tc filter replace dev eth0 parent 1: prio 1 protocol ip u32 match ip dport 80 0xffff flowid 1:10",
+            "description": "替换已存在的同一位置过滤器"
+          },
+          {
+            "command": "tc filter del dev eth0 parent 1: prio 1",
+            "description": "删除指定 prio 的过滤器"
+          },
+          {
+            "command": "tc filter show dev eth0 parent 1:",
+            "description": "查看某个队列下的过滤器"
+          },
+          {
+            "command": "tc -s filter show dev eth0",
+            "description": "查看过滤器命中统计"
+          }
+        ]
+      },
+      {
+        "name": "入向限速（ingress / policing）",
+        "emoji": "🚧",
+        "commands": [
+          {
+            "command": "tc qdisc add dev eth0 handle ffff: ingress",
+            "description": "添加 ingress 入向队列（句柄固定 ffff:）"
+          },
+          {
+            "command": "tc filter add dev eth0 parent ffff: protocol ip u32 match u32 0 0 police rate 10mbit burst 10k drop flowid :1",
+            "description": "入向策略限速 10 Mbps，超出直接丢弃"
+          },
+          {
+            "command": "tc filter add dev eth0 parent ffff: protocol ip u32 match ip src 192.168.1.10/32 police rate 1mbit burst 10k drop flowid :1",
+            "description": "对指定来源 IP 做入向限速"
+          },
+          {
+            "command": "ip link add ifb0 type ifb",
+            "description": "创建 ifb 虚拟网卡（用于把入向流量导入整形）"
+          },
+          {
+            "command": "ip link set ifb0 up",
+            "description": "启用 ifb 虚拟网卡"
+          },
+          {
+            "command": "tc qdisc add dev ifb0 root handle 1: htb default 1",
+            "description": "在 ifb0 上建 HTB 队列进行入向整形"
+          },
+          {
+            "command": "tc filter add dev eth0 parent ffff: protocol ip u32 match u32 0 0 action mirred egress redirect dev ifb0",
+            "description": "把 eth0 入向流量重定向到 ifb0"
+          },
+          {
+            "command": "tc qdisc del dev eth0 ingress",
+            "description": "删除 ingress 入向队列"
+          }
+        ]
+      },
+      {
+        "name": "速率单位与换算",
+        "emoji": "📐",
+        "commands": [
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 1mbit",
+            "description": "1 Mbps = 125 KB/s（小写 b 是 bit）"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:20 htb rate 1024kbit",
+            "description": "1024 Kbps = 128 KB/s"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 125000",
+            "description": "不带后缀的数字默认按 bytes/s 计，125000 ≈ 1 Mbps"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:30 htb rate 1gbit",
+            "description": "1 Gbit = 1000 Mbit = 1000000 Kbit"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 10mbit ceil 20mbit burst 15k",
+            "description": "常见限速组合：保证 10M、峰值 20M、突发 15 KB"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root tbf rate 512kbit burst 32kbit latency 400ms",
+            "description": "tbf 写法：bit 速率 + burst + latency"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root tbf rate 512kbit burst 64000 latency 50ms",
+            "description": "burst 也可直接写字节数 64000"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root tbf rate 0.5mbit burst 5kb latency 70ms peakrate 1mbit minburst 1540",
+            "description": "tc-tbf 手册经典限速示例：0.5 Mbps 峰值 1 Mbps"
+          }
+        ]
+      },
+      {
+        "name": "实战：Git 仓库限速",
+        "emoji": "🚀",
+        "commands": [
+          {
+            "command": "tc qdisc del dev eth0 root 2>/dev/null",
+            "description": "方案第一步：清理现有规则"
+          },
+          {
+            "command": "tc qdisc add dev eth0 root handle 1: htb default 999",
+            "description": "建 HTB 根队列，默认走不限速类别"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1: classid 1:999 htb rate 1000mbit ceil 1000mbit",
+            "description": "默认类别 1:999：不限速"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1: classid 1:10 htb rate 1mbit ceil 1.5mbit burst 15k",
+            "description": "限速类别 1:10：1 Mbps，峰值 1.5 Mbps"
+          },
+          {
+            "command": "tc qdisc add dev eth0 parent 1:10 handle 10: sfq perturb 10",
+            "description": "给限速类别挂 SFQ，防止单连接独占"
+          },
+          {
+            "command": "tc filter add dev eth0 protocol ip parent 1: prio 1 u32 match ip sport 22 0xffff flowid 1:10",
+            "description": "Git SSH 源端口 22 进入限速类别"
+          },
+          {
+            "command": "tc filter add dev eth0 protocol ip parent 1: prio 2 u32 match ip dst 0.0.0.0/0 flowid 1:999",
+            "description": "其余流量走默认类别 1:999"
+          },
+          {
+            "command": "GIT_IP=$(dig +short github.com | head -1)",
+            "description": "解析 Git 服务器 IP（方案二按目标 IP 限速）"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 512kbit ceil 1mbit burst 15k",
+            "description": "针对 Git 服务器 IP 的限速类别"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:20 htb rate 90mbit ceil 100mbit burst 15k",
+            "description": "内网类别：保证 90 Mbps，可借满 100 Mbps"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 1 u32 match ip dst 192.168.1.0/24 flowid 1:20",
+            "description": "内网网段优先级最高（prio 1）"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 2 u32 match ip dst $GIT_IP flowid 1:10",
+            "description": "Git 服务器 IP 走限速类别（prio 2）"
+          }
+        ]
+      },
+      {
+        "name": "生产环境：多主机 / 多业务 / 多网卡",
+        "emoji": "🏭",
+        "commands": [
+          {
+            "command": "tc qdisc add dev eth0 root handle 1: htb default 999",
+            "description": "多主机限速：HTB 根队列 + 默认类别"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1: classid 1:1 htb rate 10mbit",
+            "description": "根类：总带宽 10 Mbps"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 3mbit ceil 3mbit burst 15k",
+            "description": "数据库服务器类别：3 Mbps"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:11 htb rate 2mbit ceil 2mbit burst 15k",
+            "description": "文件服务器类别：2 Mbps"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:12 htb rate 1mbit ceil 1mbit burst 15k",
+            "description": "监控服务器类别：1 Mbps"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 5 u32 match ip dst 192.168.1.10 flowid 1:10",
+            "description": "按目标主机 IP 分流到对应类别"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:999 htb rate 4mbit ceil 4mbit",
+            "description": "其余流量默认类别：4 Mbps"
+          },
+          {
+            "command": "tc qdisc add dev eth0 parent 1:999 handle 9990: sfq perturb 10",
+            "description": "默认类别挂 SFQ 子队列"
+          },
+          {
+            "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 8mbit ceil 8mbit burst 15k",
+            "description": "MySQL 主从同步限速 8 Mbps"
+          },
+          {
+            "command": "tc filter add dev eth0 parent 1: protocol ip prio 1 u32 match ip dst 10.12.1.45 flowid 1:10",
+            "description": "对端同步 IP 走限速类别"
+          },
+          {
+            "command": "tc class add dev eth1 parent 1:1 classid 1:10 htb rate 20mbit ceil 30mbit",
+            "description": "多 WAN 分类：HTTP 20 / 30 Mbps"
+          },
+          {
+            "command": "tc class add dev eth1 parent 1:1 classid 1:20 htb rate 10mbit ceil 20mbit",
+            "description": "多 WAN 分类：SSH 10 / 20 Mbps"
+          },
+          {
+            "command": "tc class add dev eth1 parent 1:1 classid 1:30 htb rate 50mbit ceil 70mbit",
+            "description": "多 WAN 分类：默认流量 50 / 70 Mbps"
+          }
+        ]
+      },
+      {
+        "name": "监控、调试与带宽测试",
+        "emoji": "📊",
+        "commands": [
+          {
+            "command": "tc -s qdisc show dev eth0",
+            "description": "查看队列状态与发包统计"
+          },
+          {
+            "command": "tc -s class show dev eth0",
+            "description": "查看类别状态与流量统计"
+          },
+          {
+            "command": "tc -s filter show dev eth0",
+            "description": "查看过滤器列表与命中情况"
+          },
+          {
+            "command": "tc -s -d qdisc show dev eth0",
+            "description": "队列详细统计（含 dropped / overlimits）"
+          },
+          {
+            "command": "tc -s -d class show dev eth0",
+            "description": "类别详细统计"
+          },
+          {
+            "command": "watch -n 1 \"tc -s qdisc show dev eth0; echo '---'; tc -s class show dev eth0\"",
+            "description": "每秒刷新规则计数，观察限速是否生效"
+          },
+          {
+            "command": "tc -s qdisc show dev eth0 | grep -E 'dropped|overlimits'",
+            "description": "快速检查丢包与超限次数"
+          },
+          {
+            "command": "iftop -i eth0 -n",
+            "description": "实时查看网卡流量（按连接，不解析域名）"
+          },
+          {
+            "command": "nethogs eth0",
+            "description": "按进程查看流量占用"
+          },
+          {
+            "command": "yum install -y iperf3",
+            "description": "CentOS / RHEL 安装 iperf3"
+          },
+          {
+            "command": "apt-get install -y iperf3",
+            "description": "Ubuntu / Debian 安装 iperf3"
+          },
+          {
+            "command": "iperf3 -s",
+            "description": "启动 iperf3 服务端"
+          },
+          {
+            "command": "iperf3 -c 192.168.1.100 -t 30 -P 10",
+            "description": "客户端 10 并发压测 30 秒，验证限速效果"
+          },
+          {
+            "command": "speedtest-cli",
+            "description": "测试公网带宽"
+          },
+          {
+            "command": "tcping 目标IP 80",
+            "description": "测试延迟与抖动"
+          }
+        ]
+      },
+      {
+        "name": "持久化、动态调整与排障",
+        "emoji": "🧪",
+        "commands": [
+          {
+            "command": "tc class change dev eth0 parent 1: classid 1:999 htb rate 20mbit ceil 20mbit",
+            "description": "夜间动态调低带宽（change 不打断连接）"
+          },
+          {
+            "command": "echo \"/path/to/tc-script.sh\" >> /etc/rc.local",
+            "description": "CentOS / RHEL 开机自动加载限速脚本"
+          },
+          {
+            "command": "chmod +x /etc/rc.local",
+            "description": "确保 rc.local 有可执行权限"
+          },
+          {
+            "command": "systemctl enable --now tc-traffic-control.service",
+            "description": "用 systemd 开机并立即启动限速服务"
+          },
+          {
+            "command": "systemctl status tc-traffic-control.service",
+            "description": "查看 systemd 服务状态"
+          },
+          {
+            "command": "tc -batch tc-rules.txt",
+            "description": "批量执行规则文件（每行一条 tc 命令）"
+          },
+          {
+            "command": "tc -force -batch tc-rules.txt",
+            "description": "批量执行并忽略个别失败行"
+          },
+          {
+            "command": "ip -br link show",
+            "description": "排障第一步：确认网卡名（eth0 / ens33 / enp3s0）"
+          },
+          {
+            "command": "tc qdisc show dev eth0",
+            "description": "确认规则确实挂在正确的网卡上"
+          },
+          {
+            "command": "tc -s class show dev eth0 | grep -i dropped",
+            "description": "确认限速类别是否出现丢包"
+          },
+          {
+            "command": "tc qdisc del dev eth0 root && tc qdisc add dev eth0 root htb default 999",
+            "description": "规则混乱时重建根队列"
+          },
+          {
+            "command": "tc qdisc del dev eth0 ingress",
+            "description": "清理入向 ingress 队列"
+          }
+        ]
+      }
+    ],
+    "recipes": [
+      {
+        "name": "清理并恢复默认队列",
+        "command": "tc qdisc del dev eth0 root 2>/dev/null; tc qdisc replace dev eth0 root pfifo_fast"
+      },
+      {
+        "name": "Git SSH 端口限速 1 Mbps",
+        "command": "tc qdisc add dev eth0 root handle 1: htb default 999 && tc class add dev eth0 parent 1: classid 1:999 htb rate 1000mbit && tc class add dev eth0 parent 1: classid 1:10 htb rate 1mbit ceil 1.5mbit && tc filter add dev eth0 parent 1: protocol ip prio 1 u32 match ip sport 22 0xffff flowid 1:10"
+      },
+      {
+        "name": "给单个 IP 限速 512 Kbps",
+        "command": "tc class add dev eth0 parent 1:1 classid 1:10 htb rate 512kbit ceil 1mbit && tc filter add dev eth0 parent 1: protocol ip prio 2 u32 match ip dst 10.0.0.5/32 flowid 1:10"
+      },
+      {
+        "name": "监控丢包与超限",
+        "command": "watch -n 1 \"tc -s qdisc show dev eth0 | grep -E 'dropped|overlimits'\""
+      },
+      {
+        "name": "模拟弱网延迟 100ms",
+        "command": "tc qdisc replace dev eth0 root netem delay 100ms"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "tc 规则重启后就丢了怎么办？",
+        "answer": "tc 规则只在内存里生效，需要把命令写成脚本，放到 /etc/rc.local、systemd oneshot 服务或网络初始化脚本里；规则较多时可用 tc -batch tc-rules.txt 批量加载。"
+      },
+      {
+        "question": "为什么限速不生效？",
+        "answer": "按顺序排查：单位是否写混（1mbit = 125 KB/s）、网卡名是否正确（ip -br link show）、是否限在了出向（TC 主要控 egress）、过滤器 prio 与 flowid 是否指向了正确的类别，以及是否忘了给类别挂子队列或被 SFQ 抢占。"
+      },
+      {
+        "question": "rate、ceil、burst 有什么区别？",
+        "answer": "rate 是保证带宽（下限），ceil 是可借用的峰值上限，burst 是允许的突发流量容量；HTB 中空闲带宽会按 ceil 借用，只有真的超限时才会丢弃或排队。"
+      },
+      {
+        "question": "能限制下载（入向）流量吗？",
+        "answer": "TC 原生以出向控制为主。入向可以用 ingress 队列 + police 限速（超出直接丢弃），或者用 mirred 把入向流量重定向到 ifb 虚拟网卡，再在 ifb 上建 HTB 做整形。"
+      },
+      {
+        "question": "多条 filter 的 prio 怎么排？",
+        "answer": "prio 数字越小越先匹配。把内网 / 白名单规则放在前面（prio 1），限速规则其次（prio 2），兜底规则最后（prio 3+），避免所有流量先命中兜底类别。"
+      }
+    ],
+    "highlights": [
+      "qdisc / class / filter 三级结构管理出向流量",
+      "HTB 按业务、主机或端口精细分配带宽",
+      "u32 / fw / ToS 多种分类方式，prio 决定匹配顺序",
+      "tbf、sfq、netem 覆盖限速、公平调度与弱网模拟",
+      "tc -s 统计配合 iperf3 / iftop 验证限速效果"
     ]
   }
 }

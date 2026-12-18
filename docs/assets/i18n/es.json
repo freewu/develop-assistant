@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Desarrollador Asistente · Chuletas de comandos, herramientas de desarrollo y manuales sin conexión",
-    "description": "Desarrollador Asistente: una aplicación multiplataforma con 13 709 comandos, 111 herramientas de desarrollo y 26 manuales de programación. Funciona en Windows, macOS, Linux, Android e iOS, totalmente sin conexión."
+    "description": "Desarrollador Asistente: una aplicación multiplataforma con 13 836 comandos, 111 herramientas de desarrollo y 26 manuales de programación. Funciona en Windows, macOS, Linux, Android e iOS, totalmente sin conexión."
   },
   "nav": {
     "features": "Funciones",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 plataformas · totalmente sin conexión",
     "title": "Desarrollador Asistente",
     "tagline": "Chuletas de comandos · herramientas de desarrollo · manuales de programación, todo sin conexión en una app",
-    "desc": "Incluye 13 709 comandos, 111 herramientas de desarrollo y 26 manuales de programación. Disponible en cinco plataformas, sin necesidad de red y listo al abrirlo.",
+    "desc": "Incluye 13 836 comandos, 111 herramientas de desarrollo y 26 manuales de programación. Disponible en cinco plataformas, sin necesidad de red y listo al abrirlo.",
     "download": "Descargar",
     "source": "Ver código",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -32,7 +32,7 @@
     "sub": "Comandos, herramientas, manuales y ajustes: todos los datos van dentro de la app, así que funciona sin red.",
     "commands": {
       "title": "Chuletas de comandos",
-      "desc": "94 chuletas con 13 709 comandos en 13 áreas. Búsqueda instantánea y copia con un clic.",
+      "desc": "95 chuletas con 13 836 comandos en 13 áreas. Búsqueda instantánea y copia con un clic.",
       "b1": "Búsqueda global de comandos y descripciones, con el manual y el grupo en el resultado",
       "b2": "13 filtros de área: sistema y shell, procesamiento de texto, diagnóstico de red, contenedores, bases de datos, CI/CD y más",
       "b3": "Grupos plegables, búsqueda dentro de la chuleta, recetas habituales y notas prácticas",
@@ -64,7 +64,7 @@
     }
   },
   "shots": {
-    "commands": "Chuletas de comandos: 94 manuales de un vistazo",
+    "commands": "Chuletas de comandos: 95 manuales de un vistazo",
     "commandsDetail": "Detalle de la chuleta: grupos plegables y copia con un clic",
     "commandsSearch": "Búsqueda global en todas las chuletas",
     "tools": "Herramientas: ocho categorías",
