@@ -206,6 +206,37 @@ void main() {
     );
   });
 
+  test('自定义整理的 nc 速查已并入「网络诊断与抓包」', () {
+    final sheet = store.cheatSheetBySlug('nc-commands');
+    expect(sheet, isNotNull);
+    expect(sheet!.name, 'nc');
+    expect(sheet.categoryKey, 'netdiag');
+    expect(sheet.url, 'https://www.cnblogs.com/zha0gongz1/p/12230026.html');
+    expect(sheet.commandCount, 125);
+    expect(sheet.groupCount, 11);
+    expect(sheet.icon, 'plug');
+
+    final detail = store.detail(sheet.id)!;
+    expect(detail.about, contains('Netcat'));
+    expect(detail.recipes, isNotEmpty);
+    expect(detail.faqs, isNotEmpty);
+    expect(detail.highlights, isNotEmpty);
+    expect(
+      detail.groups.any(
+        (group) => group.commands.any(
+          (c) => c.command == 'nc -v -z 96.44.174.9 80-1024',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      store
+          .search('nc -lvnp 4444')
+          .where((hit) => hit.sheetId == sheet.id),
+      isNotEmpty,
+    );
+  });
+
   test('按名称搜索命令集', () {
     final sheets = store.searchSheets('git');
     expect(sheets, isNotEmpty);

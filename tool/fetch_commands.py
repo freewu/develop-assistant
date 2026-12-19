@@ -89,7 +89,7 @@ CREATE TABLE category (
   position    INTEGER NOT NULL
 );
 
--- 90 部速查手册（每部对应 tool.geek.cab 的一个工具页）
+-- 速查手册（大部分对应 tool.geek.cab 的一个工具页，另有自定义整理）
 CREATE TABLE cheatsheet (
   id            INTEGER PRIMARY KEY,
   slug          TEXT NOT NULL UNIQUE,

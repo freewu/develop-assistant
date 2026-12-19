@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Develop Assistant · Offline command cheatsheets, developer tools & programming handbooks",
-    "description": "Develop Assistant: a cross-platform app bundling 13,836 commands, 111 offline developer tools and 30 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
+    "description": "Develop Assistant: a cross-platform app bundling 13,961 commands, 111 offline developer tools and 30 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
   },
   "nav": {
     "features": "Features",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 platforms · fully offline",
     "title": "Develop Assistant",
     "tagline": "Command cheatsheets · developer tools · programming handbooks — all offline in one app",
-    "desc": "Ships with 13,836 commands, 111 developer tools and 30 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
+    "desc": "Ships with 13,961 commands, 111 developer tools and 30 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
     "download": "Download",
     "source": "View source",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -32,7 +32,7 @@
     "sub": "Commands, tools, handbooks and settings — every byte of data is bundled in the app, so it works without a network.",
     "commands": {
       "title": "Command cheatsheets",
-      "desc": "95 cheatsheets with 13,836 commands across 13 domains. Search instantly, copy in one click.",
+      "desc": "96 cheatsheets with 13,961 commands across 13 domains. Search instantly, copy in one click.",
       "b1": "Global search across commands and descriptions, with handbook and group in the results",
       "b2": "13 domain filters: system & shell, text processing, network diagnosis, containers, databases, CI/CD and more",
       "b3": "Collapsible groups, in-sheet search, common recipes and practical notes",
@@ -64,7 +64,7 @@
     }
   },
   "shots": {
-    "commands": "Command cheatsheets: 95 sheets at a glance",
+    "commands": "Command cheatsheets: 96 sheets at a glance",
     "commandsDetail": "Sheet detail: collapsible groups, one-click copy",
     "commandsSearch": "Global search across all sheets",
     "tools": "Tools: a wall of eight categories",
