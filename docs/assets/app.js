@@ -5,7 +5,7 @@
 'use strict';
 
 // 发版时改这里的版本号（与 pubspec.yaml / lib/core/app_version.dart 保持一致）。
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const REPO = 'https://github.com/freewu/develop-assistant';
 const RELEASE_BASE = `${REPO}/releases/download/v${APP_VERSION}`;
