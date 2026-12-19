@@ -76,7 +76,7 @@
   | DNS / DHCP / ACL / 路由 | DNS 记录校验、DHCP 地址池规划、ACL 规则助手、AS 号校验、CIDR 重叠检测与地址空间可视化、路由汇总 / 路径查找 / 优先级对比 |
   | VLAN | VLAN 校验、VLAN 规划与配置生成、VLAN 隔离可视化 |
 
-- **手册**：内置 w3schools 的 **Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular / HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart** 教程与参考，以及 **Oracle Java 8 API**、**Java SE 27 API** 的包文档与 **Ruby 4.0** 核心类 / 标准库文档与 **Erlang/OTP 29** 模块 API / 系统指南（共 28 部 · 5113 篇），
+- **手册**：内置 w3schools 的 **Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular / HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart** 教程与参考，以及 **Oracle Java 8 API**、**Java SE 27 API** 的包文档与 **Ruby 4.0** 核心类 / 标准库文档、**Erlang/OTP 29** 模块 API / 系统指南与 **Chrome Extensions Manifest V3 API** 参考（共 29 部 · 5198 篇），
   卡片列表进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮；参考页里的类 / 方法 / 函数 / 属性条目均附带使用示例，完全离线。
 
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、

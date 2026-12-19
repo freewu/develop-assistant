@@ -33,7 +33,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -49,6 +49,8 @@ BASE = 'https://www.w3schools.com'
 JAVADOC_CACHE = ROOT / 'tool' / '.cache' / 'javadoc'
 RDOC_CACHE = ROOT / 'tool' / '.cache' / 'rdoc'
 ERDOC_CACHE = ROOT / 'tool' / '.cache' / 'erlang'
+CHROME_CACHE = ROOT / 'tool' / '.cache' / 'chromedocs'
+CHROME_PAGES = CHROME_CACHE / 'pages'
 
 # 非 w3schools 来源：按模块 / 包组织的 API 参考文档。
 # `style: legacy` 是 javadoc 8 那套旧模板（frames + table.typeSummary，没有 module）。
@@ -87,6 +89,16 @@ ERDOC_BOOKS = [
         'name': 'Erlang',
         'home': 'https://www.erlang.org/doc/readme.html',
         'base': 'https://www.erlang.org/doc/',
+    },
+]
+
+# 非 w3schools / javadoc / RDoc / ExDoc 来源：Chrome 扩展程序 Manifest V3 API 参考。
+CHROMEDOC_BOOKS = [
+    {
+        'slug': 'chrome',
+        'name': 'Chrome Extensions',
+        'home': 'https://developer.chrome.google.cn/docs/extensions/reference/api?hl=zh-cn',
+        'base': 'https://developer.chrome.google.cn/docs/extensions/reference/api/',
     },
 ]
 
@@ -2170,6 +2182,528 @@ def load_erlang_books(refresh: bool) -> list[dict]:
     }]
 
 
+# ---------------------------------------------------------------------------
+# Chrome 扩展程序 Manifest V3 API 参考（developer.chrome.google.cn）
+# ---------------------------------------------------------------------------
+_CHROME_BOOK = CHROMEDOC_BOOKS[0]
+_CHROME_BASE = _CHROME_BOOK['base']
+_CHROME_INDEX_URL = _CHROME_BOOK['home']
+_CHROME_SKIP_TAGS = {
+    'script', 'style', 'noscript', 'iframe', 'svg', 'button', 'form', 'input',
+    'h1', 'img', 'source', 'picture', 'video', 'audio', 'canvas', 'devsite-toc',
+}
+_CHROME_CONTAINERS = {
+    'div', 'section', 'article', 'main', 'center', 'device-selector',
+    'devsite-selector', 'web-tabs', 'web-tab',
+}
+
+
+def _chrome_code_lang(pre: Tag) -> str:
+    syntax = _clean(pre.get('syntax') or '').lower()
+    mapping = {
+        'javascript': 'javascript',
+        'typescript': 'typescript',
+        'json': 'json',
+        'html': 'html',
+        'xml': 'html',
+        'css': 'css',
+        'css+lasso': 'css',
+        'bash': 'bash',
+        'shell': 'bash',
+    }
+    if syntax in mapping:
+        return mapping[syntax]
+    if 'json' in syntax:
+        return 'json'
+    if 'javascript' in syntax:
+        return 'javascript'
+    if 'typescript' in syntax:
+        return 'typescript'
+    if 'html' in syntax:
+        return 'html'
+    if 'css' in syntax:
+        return 'css'
+    if 'bash' in syntax or 'shell' in syntax:
+        return 'bash'
+    return 'text'
+
+
+def _chrome_code_block(el: Tag) -> dict | None:
+    pre = el.find('pre') if el.name != 'pre' else el
+    if pre is None:
+        return None
+    code = _code_text(pre)
+    if not code.strip():
+        return None
+    return {'type': 'code', 'lang': _chrome_code_lang(pre), 'text': code}
+
+
+def _chrome_tags(el: Tag) -> list[str]:
+    titles: list[str] = []
+    for tab in el.find_all('web-tab'):
+        title = _clean(str(tab.get('title') or ''))
+        if title and title not in titles:
+            titles.append(title)
+    return titles
+
+
+def _chrome_note_kind(classes: set[str]) -> str:
+    if classes & {'warning', 'caution', 'important'}:
+        return 'warning'
+    if classes & {'success', 'key-point'}:
+        return 'tip'
+    return 'note'
+
+
+def _chrome_node(el: Tag, out: list[dict], *, skip_ref: Tag | None = None) -> None:
+    if not isinstance(el, Tag):
+        return
+    if el is skip_ref:
+        return
+    name = el.name
+    classes = set(el.get('class') or [])
+    if name in _CHROME_SKIP_TAGS:
+        return
+    if name in {'h2', 'h3', 'h4', 'h5', 'h6'}:
+        text = _clean(el.get_text(' ', strip=True))
+        if text:
+            out.append({'type': 'heading', 'level': int(name[1]), 'text': text})
+        return
+    if name == 'p':
+        text = _clean(el.get_text(' ', strip=True))
+        if text:
+            out.append({'type': 'p', 'text': text})
+        for wt in el.find_all('web-tabs'):
+            titles = _chrome_tags(wt)
+            if titles:
+                out.append({'type': 'p', 'text': ' / '.join(titles)})
+        return
+    if name in {'devsite-code', 'pre'}:
+        block = _chrome_code_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if name == 'table':
+        block = _table_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if name in {'ul', 'ol'}:
+        items: list[str] = []
+        for li in el.find_all('li', recursive=False):
+            text = _clean(li.get_text(' ', strip=True))
+            if text:
+                items.append(text)
+        if items:
+            out.append({'type': 'list', 'ordered': name == 'ol', 'items': items})
+        return
+    if name in {'aside', 'blockquote'}:
+        text = _clean(el.get_text(' ', strip=True))
+        if text:
+            out.append({'type': 'note', 'kind': _chrome_note_kind(classes), 'text': text})
+        return
+    if name == 'dl':
+        items: list[str] = []
+        terms = el.find_all('dt', recursive=False)
+        for dt in terms:
+            term = _clean(dt.get_text(' ', strip=True))
+            dd = dt.find_next_sibling('dd')
+            desc = _clean(dd.get_text(' ', strip=True)) if dd is not None else ''
+            if term and desc:
+                items.append(f'{term}：{desc}')
+            elif term or desc:
+                items.append(term or desc)
+        if items:
+            out.append({'type': 'list', 'ordered': False, 'items': items})
+        return
+    if name == 'figure':
+        cap = el.find('figcaption')
+        if cap is not None:
+            text = _clean(cap.get_text(' ', strip=True))
+            if text:
+                out.append({'type': 'p', 'text': text})
+        for child in el.children:
+            if isinstance(child, Tag) and child.name not in {'figcaption', 'img'}:
+                _chrome_node(child, out, skip_ref=skip_ref)
+        return
+    if name == 'span':
+        if classes & {'dcc-code-sections__callback'}:
+            for child in el.children:
+                _chrome_node(child, out, skip_ref=skip_ref)
+        return
+    if name in {'web-tabs', 'devsite-selector'}:
+        titles = _chrome_tags(el)
+        if titles:
+            out.append({'type': 'p', 'text': ' / '.join(titles)})
+        for child in el.children:
+            if isinstance(child, Tag) and child.name not in {'web-tab'}:
+                _chrome_node(child, out, skip_ref=skip_ref)
+        return
+    if name in _CHROME_CONTAINERS or name.startswith('web-') or '-' in name:
+        for child in el.children:
+            _chrome_node(child, out, skip_ref=skip_ref)
+
+
+def _chrome_walk(el: Tag, out: list[dict], *, skip_ref: Tag | None = None) -> None:
+    for child in el.children:
+        if isinstance(child, Tag):
+            _chrome_node(child, out, skip_ref=skip_ref)
+
+
+def _chrome_label_name(el: Tag) -> str:
+    ident = str(el.get('id') or '').strip()
+    for prefix in ('property-', 'type-', 'method-', 'event-'):
+        if ident.startswith(prefix):
+            tail = ident[len(prefix):]
+            if tail:
+                return tail.rsplit('-', 1)[-1]
+    return _clean(el.get_text(' ', strip=True))
+
+
+def _chrome_item_summary(li: Tag) -> str:
+    header = None
+    for child in li.children:
+        if not isinstance(child, Tag) or child.name != 'div':
+            continue
+        if 'dcc-code-sections' in (child.get('class') or []):
+            continue
+        if child.find(class_='dcc-code-sections__label') is not None or child.find(class_='dcc-type--xsmall') is not None:
+            header = child
+            break
+    name = ''
+    type_text = ''
+    if header is not None:
+        label = header.find(class_='dcc-code-sections__label')
+        if label is not None:
+            name = _chrome_label_name(label)
+        type_el = header.find(class_='dcc-type--xsmall')
+        if type_el is not None:
+            type_text = _clean(type_el.get_text(' ', strip=True))
+        if not name:
+            name = _clean(header.get_text(' ', strip=True))
+    parts: list[str] = []
+    for child in li.children:
+        if isinstance(child, Tag) and child.name == 'p':
+            if 'dcc-code-sections__deprecated' in (child.get('class') or []):
+                continue
+            text = _clean(child.get_text(' ', strip=True))
+            if text:
+                parts.append(text)
+    summary = name
+    if type_text:
+        summary = f'{summary}（{type_text}）' if summary else type_text
+    desc = ' '.join(parts)
+    if desc:
+        summary = f'{summary}：{desc}' if summary else desc
+    return summary
+
+
+def _chrome_code_list(ul: Tag, out: list[dict]) -> None:
+    items: list[str] = []
+
+    def flush() -> None:
+        if items:
+            out.append({'type': 'list', 'ordered': False, 'items': list(items)})
+            items.clear()
+
+    for li in ul.find_all('li', recursive=False):
+        summary = _chrome_item_summary(li)
+        extras: list[Tag] = []
+        for child in li.children:
+            if not isinstance(child, Tag):
+                continue
+            if child.name == 'devsite-code':
+                extras.append(child)
+            elif child.name == 'div' and 'dcc-code-sections' in (child.get('class') or []):
+                extras.append(child)
+            elif child.name == 'ul':
+                extras.append(child)
+            elif child.name == 'p' and 'dcc-code-sections__deprecated' in (child.get('class') or []):
+                extras.append(child)
+        if summary and not extras:
+            items.append(summary)
+            continue
+        if summary:
+            items.append(summary)
+        flush()
+        for extra in extras:
+            if extra.name == 'p':
+                text = _clean(extra.get_text(' ', strip=True))
+                if text:
+                    out.append({'type': 'note', 'kind': 'warning', 'text': text})
+            elif extra.name == 'ul':
+                _chrome_code_list(extra, out)
+            elif 'dcc-code-sections' in (extra.get('class') or []):
+                _chrome_code_sections(extra, out)
+            else:
+                block = _chrome_code_block(extra)
+                if block is not None:
+                    out.append(block)
+    flush()
+
+
+def _chrome_code_sections(section: Tag, out: list[dict]) -> None:
+    for child in section.children:
+        if not isinstance(child, Tag):
+            continue
+        name = child.name
+        classes = set(child.get('class') or [])
+        if name == 'h4':
+            text = _clean(child.get_text(' ', strip=True))
+            if text:
+                out.append({'type': 'heading', 'level': 4, 'text': text})
+        elif name == 'devsite-code':
+            block = _chrome_code_block(child)
+            if block is not None:
+                out.append(block)
+        elif name in {'ul', 'ol'}:
+            _chrome_code_list(child, out)
+        elif name == 'div' and 'dcc-code-sections' in classes:
+            _chrome_code_sections(child, out)
+        elif name == 'div' and 'dcc-code-sections__overline' in classes:
+            values = [
+                _clean(v.get_text(' ', strip=True))
+                for v in child.select('.dcc-code-sections__value')
+            ]
+            values = [v for v in values if v]
+            if len(values) > 1:
+                out.append({'type': 'list', 'ordered': False, 'items': values})
+            elif values:
+                out.append({'type': 'p', 'text': values[0]})
+            else:
+                text = _clean(child.get_text(' ', strip=True))
+                if text:
+                    out.append({'type': 'p', 'text': text})
+        elif name == 'p':
+            text = _clean(child.get_text(' ', strip=True))
+            if not text:
+                continue
+            if 'dcc-code-sections__deprecated' in classes:
+                out.append({'type': 'note', 'kind': 'warning', 'text': text})
+            else:
+                out.append({'type': 'p', 'text': text})
+        elif name == 'div' and 'pad-top-200' not in classes:
+            _chrome_code_sections(child, out)
+
+
+def _chrome_parse_reference(
+    ref: Tag,
+    blocks: list[dict],
+    methods: list[dict],
+) -> None:
+    group_titles = {
+        'type': '类型',
+        'property': '属性',
+        'method': '方法',
+        'event': '事件',
+    }
+    for group in ref.children:
+        if not isinstance(group, Tag):
+            continue
+        if group.name == 'h2':
+            gid = str(group.get('id') or '').strip()
+            text = _clean(group.get_text(' ', strip=True)) or group_titles.get(gid, gid)
+            if text:
+                blocks.append({'type': 'heading', 'level': 2, 'text': text})
+            continue
+        if group.name != 'div':
+            continue
+        children = list(group.children)
+        index = 0
+        while index < len(children):
+            child = children[index]
+            if not isinstance(child, Tag):
+                index += 1
+                continue
+            h3 = child.find('h3') if child.name == 'div' else None
+            if h3 is None:
+                index += 1
+                continue
+            entry_id = str(h3.get('id') or '').strip()
+            start = len(blocks)
+            title = _clean(h3.get_text(' ', strip=True))
+            if title:
+                blocks.append({'type': 'heading', 'level': 3, 'text': title})
+            for hc in child.children:
+                if not isinstance(hc, Tag):
+                    continue
+                if hc.find('h3') is not None:
+                    continue
+                _chrome_node(hc, blocks)
+            index += 1
+            while index < len(children):
+                nxt = children[index]
+                if not isinstance(nxt, Tag):
+                    index += 1
+                    continue
+                if nxt.name == 'div' and 'dcc-code-sections' in (nxt.get('class') or []):
+                    _chrome_code_sections(nxt, blocks)
+                    index += 1
+                    continue
+                break
+            end = len(blocks) - 1
+            if entry_id:
+                kind = entry_id.split('-', 1)[0]
+                methods.append({
+                    'id': entry_id,
+                    'start': start,
+                    'end': end,
+                    'kind': kind,
+                })
+
+
+def _chrome_title(soup: BeautifulSoup, fallback: str) -> str:
+    h1 = soup.find('h1', class_='devsite-page-title') or soup.find('h1')
+    if h1 is not None:
+        frag = BeautifulSoup(str(h1), 'html.parser').find('h1')
+        if frag is not None:
+            for node in frag.select(
+                '[data-nosnippet], devsite-actions, .devsite-heading-link, .devsite-snippet'
+            ):
+                node.decompose()
+            title = _clean(frag.get_text(' ', strip=True))
+            if title:
+                return title
+    return fallback
+
+
+def _chrome_description(body: Tag) -> str:
+    heading = body.find('h2', id='description') or body.find('h2', class_='dcc-api-title')
+    if heading is None:
+        return ''
+    for sibling in heading.next_siblings:
+        if not isinstance(sibling, Tag):
+            continue
+        if sibling.name == 'h2':
+            break
+        if sibling.name == 'p':
+            text = _clean(sibling.get_text(' ', strip=True))
+            if text:
+                return text[:240]
+        elif sibling.name == 'div':
+            if sibling.find('h2', recursive=False) is not None:
+                break
+            for p in sibling.find_all('p'):
+                text = _clean(p.get_text(' ', strip=True))
+                if text:
+                    return text[:240]
+    return ''
+
+
+def parse_chromedocs_page(
+    html_text: str,
+    fallback_title: str,
+) -> tuple[str, str, list[dict], int, list[dict]]:
+    """解析一页 Chrome 扩展 API 参考：说明 / 权限 / 示例 + 类型属性方法事件。"""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    body = soup.select_one('.devsite-article-body')
+    if body is None:
+        return fallback_title, '', [], 0, []
+    title = _chrome_title(soup, fallback_title)
+    ref = None
+    for candidate in body.find_all('div', class_='dcc-reference', recursive=False):
+        if candidate.find('h2', recursive=False) is not None:
+            ref = candidate
+            break
+    blocks: list[dict] = []
+    _chrome_walk(body, blocks, skip_ref=ref)
+    cleaned: list[dict] = []
+    for block in blocks:
+        if cleaned and block == cleaned[-1]:
+            continue
+        cleaned.append(block)
+    blocks = cleaned
+    description = _chrome_description(body)
+    if not description:
+        for block in blocks:
+            if block.get('type') == 'p' and str(block.get('text', '')).strip():
+                description = str(block['text'])[:200]
+                break
+    desc_len = len(blocks)
+    methods: list[dict] = []
+    if ref is not None:
+        _chrome_parse_reference(ref, blocks, methods)
+    return title, description, blocks, desc_len, methods
+
+
+def load_chromedocs_books(refresh: bool) -> list[dict]:
+    """抓取 Chrome 扩展程序官方 API 参考，按官方索引顺序组织为单分区手册。"""
+    config = _CHROME_BOOK
+    lang = config['slug']
+    print(f'读取 {config["name"]} 索引 {config["home"]}')
+    index_html = fetch(
+        _CHROME_INDEX_URL,
+        CHROME_CACHE / 'api_index.html',
+        refresh,
+        min_bytes=5000,
+    )
+    soup = BeautifulSoup(index_html, 'html.parser')
+    nav = soup.select_one('.devsite-book-nav') or soup
+    marker = '/docs/extensions/reference/api/'
+    paths: list[str] = []
+    seen: set[str] = set()
+    for link in nav.select('a[href]'):
+        href = urljoin(_CHROME_INDEX_URL, str(link.get('href') or ''))
+        parsed = urlparse(href)
+        if marker not in parsed.path:
+            continue
+        path = parsed.path.split(marker, 1)[1].strip('/')
+        if not path or path in seen:
+            continue
+        seen.add(path)
+        paths.append(path)
+    pages = []
+    for path in paths:
+        filename = path.replace('/', '__') + '.html'
+        pages.append({
+            'path': path,
+            'slug': f'{lang}-{path.replace("/", "-").lower()}',
+            'url': f'{_CHROME_BASE}{path}?hl=zh-cn',
+            'cache': CHROME_PAGES / filename,
+        })
+    total = len(pages)
+    print(f'  {config["name"]}: {total} 篇 API 参考')
+    results: dict[str, str] = {}
+    done = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {
+            pool.submit(fetch, page['url'], page['cache'], refresh, 3000): page['path']
+            for page in pages
+        }
+        for future in as_completed(futures):
+            results[futures[future]] = future.result()
+            done += 1
+            if done % 50 == 0 or done == total:
+                print(f'  抓取进度 {done}/{total}')
+
+    pages_out: list[dict] = []
+    for page in pages:
+        html = results[page['path']]
+        title, description, blocks, desc_len, methods = parse_chromedocs_page(
+            html, page['path']
+        )
+        if not blocks:
+            print(f'  ! {lang}/{page["path"]} 没有解析到正文', file=sys.stderr)
+        pages_out.append({
+            'slug': page['slug'],
+            'title': title or page['path'],
+            'url': page['url'],
+            'description': description,
+            'blocks': blocks,
+            'desc_len': desc_len,
+            'methods': methods,
+        })
+    entries = sum(len(page['methods']) for page in pages_out)
+    print(f'  {config["name"]}: {len(pages_out)} 篇 · {entries} 个类型/属性/方法/事件')
+    return [{
+        'slug': lang,
+        'name': config['name'],
+        'home': config['home'],
+        'style': 'chromedocs',
+        'sections': [('API', pages_out)],
+    }]
+
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -2223,6 +2757,7 @@ _EXAMPLE_LANG = {
     'swift': 'swift',
     'mongodb': 'mongodb',
     'ruby': 'ruby',
+    'chrome': 'javascript',
 }
 
 _EXAMPLE_METHOD_RE = re.compile(r'^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*(\(.*\))?$')
@@ -2297,8 +2832,12 @@ def apply_examples(books: list[dict], examples_path: Path | None = None) -> None
     added_pages = 0
     added_blocks = 0
     for book in books:
-        if book.get('style') in {'rdoc', 'exdoc'}:
-            code_lang = 'ruby' if book.get('style') == 'rdoc' else 'erlang'
+        if book.get('style') in {'rdoc', 'exdoc', 'chromedocs'}:
+            code_lang = {
+                'rdoc': 'ruby',
+                'exdoc': 'erlang',
+                'chromedocs': 'javascript',
+            }.get(book.get('style'), 'text')
             book_data = data.get(book['slug']) or {}
             for _section_title, pages in book['sections']:
                 for page in pages:
@@ -2413,7 +2952,7 @@ def build(books: list[dict], output: Path) -> None:
                     ),
                 )
     db.execute(
-        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org')"
+        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn')"
     )
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
@@ -2518,6 +3057,7 @@ def main() -> None:
     books.extend(load_javadoc_books(args.refresh))
     books.extend(load_rdoc_books(args.refresh))
     books.extend(load_erlang_books(args.refresh))
+    books.extend(load_chromedocs_books(args.refresh))
     apply_examples(books)
     build(books, Path(args.output))
 

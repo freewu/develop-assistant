@@ -78,7 +78,7 @@ class HandbookStore {
       (_db.select('SELECT COUNT(*) AS c FROM page').first['c'] as int);
 
   /// 全部手册（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular /
-  /// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart / Java 27），按展示顺序。
+  /// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart / Java 27 / Ruby / Erlang / Chrome Extensions），按展示顺序。
   List<Handbook> handbooks() {
     final rows = _db.select('''
       SELECT h.id, h.slug, h.name, h.home_url,

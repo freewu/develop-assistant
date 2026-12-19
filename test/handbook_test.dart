@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('28 部手册 · 5113 篇文章'), findsOneWidget);
+    expect(find.text('29 部手册 · 5198 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -87,6 +87,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-java27')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-ruby')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-erlang')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-chrome')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -122,6 +123,7 @@ void main() {
       'dart': 'assets/handbook/dart.png',
       'ruby': 'assets/handbook/ruby.png',
       'erlang': 'assets/handbook/erlang.png',
+      'chrome': 'assets/handbook/chrome.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -843,6 +845,36 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
       'Erlang · Core',
+    );
+    expect(codeBlockFinder(), findsWidgets);
+    expect(find.text('Usage Examples'), findsWidgets);
+  });
+
+  testWidgets('手册页：Chrome Extensions 手册可打开并展示 API 参考与使用示例', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-chrome'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-292')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'chrome.sessions API',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('handbook-hit-chrome-sessions')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'browser.sessions',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Chrome Extensions · API',
     );
     expect(codeBlockFinder(), findsWidgets);
     expect(find.text('Usage Examples'), findsWidgets);

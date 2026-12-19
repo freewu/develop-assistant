@@ -55,6 +55,7 @@ abstract class HandbookStrings {
   String get taglineJava27;
   String get taglineRuby;
   String get taglineErlang;
+  String get taglineChrome;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -84,6 +85,7 @@ abstract class HandbookStrings {
     'java27' => taglineJava27,
     'ruby' => taglineRuby,
     'erlang' => taglineErlang,
+    'chrome' => taglineChrome,
     _ => taglineJava,
   };
 
@@ -181,6 +183,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineRuby => 'Ruby 4.0 核心类与标准库 API 参考：类、模块与方法速查';
   @override
   String get taglineErlang => 'Erlang/OTP 29 模块 API 与系统参考：函数、类型与 OTP 设计指南';
+  @override
+  String get taglineChrome => 'Chrome 扩展程序 Manifest V3 API 参考：类型、属性、方法与事件速查';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -280,6 +284,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineRuby => 'Ruby 4.0 核心類別與標準函式庫 API 參考：類別、模組與方法速查';
   @override
   String get taglineErlang => 'Erlang/OTP 29 模組 API 與系統參考：函式、型別與 OTP 設計指南';
+  @override
+  String get taglineChrome => 'Chrome 擴充功能 Manifest V3 API 參考：型別、屬性、方法與事件速查';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -408,6 +414,9 @@ class _En extends HandbookStrings {
   String get taglineErlang =>
       'Erlang/OTP 29 module API and system reference: functions, types and OTP guides';
   @override
+  String get taglineChrome =>
+      'Chrome Extensions Manifest V3 API reference: types, properties, methods and events';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -509,6 +518,8 @@ class _Ja extends HandbookStrings {
   String get taglineRuby => 'Ruby 4.0 コアクラスと標準ライブラリ API リファレンス：クラス・モジュール・メソッド';
   @override
   String get taglineErlang => 'Erlang/OTP 29 モジュール API とシステムリファレンス：関数・型・OTP ガイド';
+  @override
+  String get taglineChrome => 'Chrome 拡張機能 Manifest V3 API リファレンス：型・プロパティ・メソッド・イベント';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -637,6 +648,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineErlang =>
       'Referencia de módulos y sistema de Erlang/OTP 29: funciones, tipos y guías OTP';
+  @override
+  String get taglineChrome =>
+      'Referencia de la API Manifest V3 de extensiones de Chrome: tipos, propiedades, métodos y eventos';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override
