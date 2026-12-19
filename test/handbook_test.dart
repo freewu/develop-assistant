@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('29 部手册 · 5198 篇文章'), findsOneWidget);
+    expect(find.text('30 部手册 · 5810 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -88,6 +88,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-ruby')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-erlang')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-chrome')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-vscode')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -124,6 +125,7 @@ void main() {
       'ruby': 'assets/handbook/ruby.png',
       'erlang': 'assets/handbook/erlang.png',
       'chrome': 'assets/handbook/chrome.png',
+      'vscode': 'assets/handbook/vscode.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -878,6 +880,38 @@ void main() {
     );
     expect(codeBlockFinder(), findsWidgets);
     expect(find.text('Usage Examples'), findsWidgets);
+  });
+
+  testWidgets('手册页：VS Code Extensions 手册可打开并展示指南与 Extension API', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-vscode'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-293')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-303')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-page-api-get-started-your-first-extension')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'Get all accounts that the user is logged in',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('handbook-hit-vscode-api-authentication')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'authentication',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'VS Code Extensions · API 命名空间',
+    );
+    expect(find.text('getAccounts'), findsWidgets);
+    expect(codeBlockFinder(), findsWidgets);
   });
 
   testWidgets('手册页：Ruby 手册可打开并展示类文档与使用示例', (tester) async {

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
 HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页，
-以及 Oracle Java SE 27 API 文档的模块 / 包摘要页，生成离线手册数据库。
+以及 Oracle Java SE 27 API 文档的模块 / 包摘要页、Chrome 扩展 API 与 VS Code Extension API 文档，
+生成离线手册数据库。
 
 用法::
 
@@ -13,6 +14,8 @@ HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / Postgre
     assets/db/handbook.db   # 供 Flutter 应用读取的离线手册数据
     tool/.cache/w3/         # w3schools 抓取到的原始 HTML（不入库，可删）
     tool/.cache/javadoc/    # Oracle Java 27 API 抓取到的原始 HTML（不入库，可删）
+    tool/.cache/chromedocs/ # Chrome Extensions API 抓取到的原始页面（不入库，可删）
+    tool/.cache/vscodedocs/ # VS Code Extension API 抓取到的原始页面（不入库，可删）
 
 侧栏 `#sidenav` 按 `<h2>` 分区，每个分区取标题匹配的页面链接（参考手册只取
 顶级页面，过滤掉 `ref_*` / `func_*` 之类的函数级页面）。正文 `#main` 解析成
@@ -27,6 +30,7 @@ import html
 import json
 import re
 import sqlite3
+import subprocess
 import sys
 import textwrap
 import threading
@@ -51,6 +55,8 @@ RDOC_CACHE = ROOT / 'tool' / '.cache' / 'rdoc'
 ERDOC_CACHE = ROOT / 'tool' / '.cache' / 'erlang'
 CHROME_CACHE = ROOT / 'tool' / '.cache' / 'chromedocs'
 CHROME_PAGES = CHROME_CACHE / 'pages'
+VSCODE_CACHE = ROOT / 'tool' / '.cache' / 'vscodedocs'
+VSCODE_PAGES = VSCODE_CACHE / 'pages'
 
 # 非 w3schools 来源：按模块 / 包组织的 API 参考文档。
 # `style: legacy` 是 javadoc 8 那套旧模板（frames + table.typeSummary，没有 module）。
@@ -91,6 +97,14 @@ ERDOC_BOOKS = [
         'base': 'https://www.erlang.org/doc/',
     },
 ]
+
+# 非 w3schools / javadoc / RDoc / ExDoc 来源：VS Code Extension API 文档（Markdown 来源）。
+VSCODE_BASE = 'https://code.visualstudio.com'
+VSCODE_BOOK = {
+    'slug': 'vscode',
+    'name': 'VS Code Extensions',
+    'home': 'https://code.visualstudio.com/api',
+}
 
 # 非 w3schools / javadoc / RDoc / ExDoc 来源：Chrome 扩展程序 Manifest V3 API 参考。
 CHROMEDOC_BOOKS = [
@@ -2704,6 +2718,1153 @@ def load_chromedocs_books(refresh: bool) -> list[dict]:
     }]
 
 
+# ---------------------------------------------------------------------------
+# VS Code Extension API 文档（Markdown 来源 + 单页 API 参考 HTML）
+# ---------------------------------------------------------------------------
+
+VSCODE_INDEX_URL = f'{VSCODE_BASE}/llms.txt'
+VSCODE_API_PAGE_URL = f'{VSCODE_BASE}/api/references/vscode-api'
+VSCODE_API_HTML_URL = f'{VSCODE_BASE}/api/references/vscode-api'
+VSCODE_CODE_MAP = {
+    'ts': 'typescript',
+    'tsx': 'typescript',
+    'typescript': 'typescript',
+    'js': 'javascript',
+    'jsx': 'javascript',
+    'javascript': 'javascript',
+    'node': 'javascript',
+    'shell': 'bash',
+    'sh': 'bash',
+    'bash': 'bash',
+    'zsh': 'bash',
+    'jsonc': 'json',
+    'json': 'json',
+    'yaml': 'yaml',
+    'yml': 'yaml',
+    'html': 'html',
+    'css': 'css',
+    'sql': 'sql',
+    'xml': 'xml',
+    'diff': 'diff',
+    'markdown': 'markdown',
+    'md': 'markdown',
+    'text': 'text',
+    'txt': 'text',
+    'plaintext': 'text',
+}
+
+
+def _vscode_fetch(url: str, cache: Path, refresh: bool, min_bytes: int = 200) -> str:
+    """读取 VS Code 文档的 Markdown / HTML（requests 失败时回退到 curl）。"""
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    if cache.exists() and not refresh:
+        text = cache.read_text(encoding='utf-8', errors='replace')
+        if len(text) >= min_bytes:
+            return text
+    headers = {
+        **HEADERS,
+        'Accept': 'text/markdown,text/html;q=0.9,*/*;q=0.8',
+    }
+    text = ''
+    for attempt in range(3):
+        try:
+            resp = requests.get(url, headers=headers, timeout=45)
+            resp.raise_for_status()
+            resp.encoding = resp.encoding or 'utf-8'
+            text = resp.text
+            if len(text) >= min_bytes:
+                break
+        except Exception:
+            time.sleep(1 + attempt)
+    if len(text) < min_bytes:
+        try:
+            proc = subprocess.run(
+                [
+                    'curl', '-fsSL', '-A', headers['User-Agent'], '--max-time', '90', url
+                ],
+                capture_output=True,
+                check=True,
+            )
+            decoded = proc.stdout.decode('utf-8', errors='replace')
+            if len(decoded) >= min_bytes:
+                text = decoded
+        except Exception:
+            pass
+    if len(text) < min_bytes:
+        raise RuntimeError(f'VS Code 文档抓取失败：{url}')
+    cache.write_text(text, encoding='utf-8')
+    return text
+
+
+def _vscode_normalize_lang(lang: str) -> str:
+    token = (lang or '').strip().strip('`').strip().lower()
+    if not token:
+        return 'text'
+    token = re.split(r'[\s,:{}]+', token)[0].strip('`"\'')
+    return VSCODE_CODE_MAP.get(token, 'text')
+
+
+def _vscode_parse_index(text: str) -> list[tuple[str, list[dict]]]:
+    """解析 llms.txt 的 Extension API 部分：分区 → 页面（Electron / VS Code API 文档入口）。"""
+    sections: list[tuple[str, list[dict]]] = []
+    in_api = False
+    current_title = ''
+    current_pages: list[dict] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith('## '):
+            if in_api:
+                break
+            if line[3:].strip() == 'Extension API':
+                in_api = True
+            continue
+        if not in_api:
+            continue
+        if line.startswith('### '):
+            if current_title:
+                sections.append((current_title, current_pages))
+            current_title = _clean(line[4:])
+            current_pages = []
+            continue
+        m = re.match(r'^-\s+\[(.+?)\]\(([^)]+)\)(?::\s*(.*))?$', line)
+        if not m or not current_title:
+            continue
+        title, url, desc = m.group(1), m.group(2).strip(), _clean(m.group(3) or '')
+        current_pages.append({'title': _md_inline(title), 'url': url, 'description': _md_inline(desc)})
+    if current_title:
+        sections.append((current_title, current_pages))
+    return sections
+
+
+_MD_HEADING_RE = re.compile(r'^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$')
+_MD_FENCE_RE = re.compile(r'^(\s*)(`{3,}|~{3,})(.*)$')
+_MD_LIST_RE = re.compile(r'^(\s*)([-*+]|\d+[.)])\s+(.*)$')
+_MD_HR_RE = re.compile(r'^\s{0,3}([-*_])(?:\s*\1){2,}\s*$')
+
+
+def _vscode_preprocess_markdown(text: str) -> str:
+    """去掉 AI agents 提示 / 注释 / video / details 标签，并把 summary 转成标题。"""
+    lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    out: list[str] = []
+    i = 0
+    in_comment = False
+    in_video = False
+    while i < len(lines):
+        line = lines[i]
+        m_fence = _MD_FENCE_RE.match(line)
+        if m_fence and not in_comment and not in_video:
+            out.append(line)
+            char = m_fence.group(2)[0]
+            count = len(m_fence.group(2))
+            i += 1
+            close_re = re.compile(r'^\s*' + re.escape(char) + '{' + str(count) + r',}\s*$')
+            while i < len(lines):
+                out.append(lines[i])
+                if close_re.match(lines[i]):
+                    i += 1
+                    break
+                i += 1
+            continue
+        stripped = line.strip()
+        if in_comment:
+            if '-->' in line:
+                in_comment = False
+                rest = line[line.index('-->') + 3 :]
+                if rest.strip():
+                    lines[i] = rest
+                    continue
+            i += 1
+            continue
+        if in_video:
+            if '</video>' in stripped:
+                in_video = False
+            i += 1
+            continue
+        if stripped.startswith('<!--'):
+            if '-->' not in stripped:
+                in_comment = True
+            else:
+                rest = stripped[stripped.index('-->') + 3 :]
+                if rest.strip():
+                    lines[i] = rest
+                    continue
+            i += 1
+            continue
+        if stripped.startswith('> AI agents:'):
+            i += 1
+            continue
+        if '<video' in stripped:
+            in_video = '</video>' not in stripped
+            i += 1
+            continue
+        if re.fullmatch(r'</?details(?:\s[^>]*)?>', stripped, flags=re.I):
+            i += 1
+            continue
+        m_summary = re.match(r'^(\s*)<summary>(.*?)</summary>\s*$', line, flags=re.I)
+        if m_summary:
+            title = _md_inline(m_summary.group(2))
+            if title:
+                out.append(f'{m_summary.group(1)}#### {title}')
+            i += 1
+            continue
+        if re.fullmatch(r'</?div(?:\s[^>]*)?>', stripped, flags=re.I):
+            i += 1
+            continue
+        if re.fullmatch(r'<br\s*/?>', stripped, flags=re.I):
+            i += 1
+            continue
+        if re.fullmatch(r'<a\b[^>]*>\s*<img\b[^>]*>\s*</a>', stripped, flags=re.I):
+            i += 1
+            continue
+        if re.fullmatch(r'<img\b[^>]*>', stripped, flags=re.I):
+            i += 1
+            continue
+        out.append(line)
+        i += 1
+    return '\n'.join(out)
+
+
+def _md_inline(text: str, *, keep_breaks: bool = False) -> str:
+    """Markdown 行内语法 → 纯文本（保留既有内联代码内容）。"""
+    if not text:
+        return ''
+    placeholders: list[str] = []
+
+    def stash(value: str) -> str:
+        placeholders.append(value)
+        return f'\x01{len(placeholders) - 1}\x02'
+
+    s = text.replace('\xa0', ' ')
+    s = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', s)
+    s = re.sub(r'\[\s*\]\([^)]*\)', '', s)
+    s = re.sub(
+        r'<i\b[^>]*\bcodicon-([a-z0-9-]+)[^>]*>\s*</i>',
+        lambda m: stash(f'$({m.group(1)})'),
+        s,
+        flags=re.I,
+    )
+    s = re.sub(
+        r'<(https?://[^>\s]+|mailto:[^>\s]+)>',
+        lambda m: stash(m.group(1)),
+        s,
+        flags=re.I,
+    )
+    s = re.sub(r'\bkb\(([^()\s]+)\)', lambda m: stash(m.group(1)), s)
+
+    def stash_raw_code(match: re.Match) -> str:
+        inner = match.group(1)
+        inner = re.sub(r'<[^>]+>', '', inner)
+        inner = html.unescape(inner)
+        inner = re.sub(r'\\([\\`*_{}\[\]()#+\-.!|>~])', r'\1', inner)
+        return stash(inner.strip())
+
+    s = re.sub(r'<code\b[^>]*>(.*?)</code>', stash_raw_code, s, flags=re.I | re.S)
+    s = re.sub(
+        r'(`+)(.+?)\1',
+        lambda m: stash(html.unescape(m.group(2)).strip()),
+        s,
+        flags=re.S,
+    )
+    s = re.sub(r'\[([^\]\n]+)\]\((?:[^()\n]|\([^()\n]*\))*\)', r'\1', s)
+    s = re.sub(r'<br\s*/?>', '\n', s, flags=re.I)
+    s = re.sub(r'</?wbr\s*/?>', '', s, flags=re.I)
+    s = re.sub(r'</?[A-Za-z][^>]*>', '', s, flags=re.S)
+    s = html.unescape(s)
+    s = re.sub(r'\*\*(.+?)\*\*', r'\1', s, flags=re.S)
+    s = re.sub(r'(?<![\w])__(.+?)__(?![\w])', r'\1', s, flags=re.S)
+    s = re.sub(r'~~(.+?)~~', r'\1', s, flags=re.S)
+    s = re.sub(r'(?<!\*)\*([^*\n]+)\*(?!\*)', r'\1', s)
+    s = re.sub(r'(?<![\w])_([^_\n]+)_(?![\w])', r'\1', s)
+    s = re.sub(r'\\([\\`*_{}\[\]()#+\-.!|>~])', r'\1', s)
+    for index in range(len(placeholders) - 1, -1, -1):
+        s = s.replace(f'\x01{index}\x02', placeholders[index])
+    lines = [re.sub(r'[ \t]+', ' ', ln).strip() for ln in s.split('\n')]
+    if keep_breaks:
+        return '\n'.join(ln for ln in lines if ln)
+    return ' '.join(ln for ln in lines if ln)
+
+
+def _md_split_row(line: str) -> list[str]:
+    """拆分 Markdown 表格行，跳过内联代码里的竖线（含 `\\|` 转义）。"""
+    text = line.strip()
+    if text.startswith('|'):
+        text = text[1:]
+    if text.endswith('|') and not text.endswith('\\|'):
+        text = text[:-1]
+    cells: list[str] = []
+    current: list[str] = []
+    i = 0
+    ticks = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == '`':
+            j = i
+            while j < len(text) and text[j] == '`':
+                j += 1
+            run = j - i
+            if ticks == 0:
+                ticks = run
+            elif ticks == run:
+                ticks = 0
+            current.append(text[i:j])
+            i = j
+            continue
+        if ch == '\\' and i + 1 < len(text) and text[i + 1] == '|':
+            current.append('\\|')
+            i += 2
+            continue
+        if ch == '|' and ticks == 0:
+            cells.append(''.join(current))
+            current = []
+            i += 1
+            continue
+        current.append(ch)
+        i += 1
+    cells.append(''.join(current))
+    return [cell.strip() for cell in cells]
+
+
+def _md_table_start(lines: list[str], index: int) -> bool:
+    if index + 1 >= len(lines):
+        return False
+    if '|' not in lines[index] or '|' not in lines[index + 1]:
+        return False
+    header = _md_split_row(lines[index])
+    sep = _md_split_row(lines[index + 1])
+    if not header or not sep or len(header) != len(sep):
+        return False
+    return all(re.fullmatch(r':?-+:?', cell.strip()) for cell in sep if cell.strip() != '') and any(
+        cell.strip() for cell in sep
+    )
+
+
+def _md_starts_block(lines: list[str], index: int) -> bool:
+    line = lines[index]
+    stripped = line.strip()
+    if not stripped:
+        return True
+    if _MD_HEADING_RE.match(line):
+        return True
+    if _MD_FENCE_RE.match(line):
+        return True
+    if _MD_LIST_RE.match(line):
+        return True
+    if stripped.startswith('>'):
+        return True
+    if _MD_HR_RE.match(line):
+        return True
+    if _md_table_start(lines, index):
+        return True
+    return False
+
+
+def _vscode_parse_markdown_blocks(text: str) -> list[dict]:
+    lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+
+    def parse_blocks(block_lines: list[str]) -> list[dict]:
+        out: list[dict] = []
+        i = 0
+        skip_until_section_end = False
+        while i < len(block_lines):
+            line = block_lines[i]
+            stripped = line.strip()
+            if not stripped:
+                i += 1
+                continue
+            # 文档末尾的 "Related content" / "Next steps" 等保留，仅跳过免责声明式链接区块? 保持原文。
+            if _MD_HR_RE.match(line) and not _md_table_start(block_lines, i):
+                i += 1
+                continue
+            m_heading = _MD_HEADING_RE.match(line)
+            if m_heading:
+                level = len(m_heading.group(1))
+                title = _md_inline(m_heading.group(2))
+                if title:
+                    out.append({'type': 'heading', 'level': level, 'text': title})
+                i += 1
+                continue
+            m_fence = _MD_FENCE_RE.match(line)
+            if m_fence:
+                indent = m_fence.group(1)
+                fence = m_fence.group(2)
+                char = fence[0]
+                count = len(fence)
+                lang = _vscode_normalize_lang(m_fence.group(3))
+                close_re = re.compile(r'^\s*' + re.escape(char) + '{' + str(count) + r',}\s*$')
+                code_lines: list[str] = []
+                i += 1
+                while i < len(block_lines):
+                    inner_line = block_lines[i]
+                    if close_re.match(inner_line):
+                        i += 1
+                        break
+                    if indent and inner_line.startswith(indent):
+                        inner_line = inner_line[len(indent) :]
+                    code_lines.append(inner_line)
+                    i += 1
+                code = '\n'.join(code_lines).rstrip('\n')
+                if code.strip():
+                    out.append({'type': 'code', 'lang': lang, 'text': code})
+                continue
+            if _md_table_start(block_lines, i):
+                header = [_md_inline(cell) for cell in _md_split_row(block_lines[i])]
+                i += 2
+                rows: list[list[str]] = []
+                while i < len(block_lines):
+                    row_line = block_lines[i]
+                    if not row_line.strip() or '|' not in row_line:
+                        break
+                    cells = _md_split_row(row_line)
+                    if not cells:
+                        break
+                    if len(cells) < len(header):
+                        cells = cells + [''] * (len(header) - len(cells))
+                    elif len(cells) > len(header):
+                        cells = cells[: len(header)]
+                    rows.append([_md_inline(cell, keep_breaks=True) for cell in cells])
+                    i += 1
+                if header or rows:
+                    out.append({'type': 'table', 'header': header, 'rows': rows})
+                continue
+            if stripped.startswith('>'):
+                quote_lines: list[str] = []
+                while i < len(block_lines):
+                    qline = block_lines[i]
+                    if qline.lstrip().startswith('>'):
+                        quote_lines.append(re.sub(r'^\s{0,3}>\s?', '', qline))
+                        i += 1
+                        continue
+                    if not qline.strip():
+                        # 引用中的空行：下一行仍以 > 开头则继续
+                        j = i + 1
+                        if j < len(block_lines) and block_lines[j].lstrip().startswith('>'):
+                            quote_lines.append('')
+                            i += 1
+                            continue
+                    break
+                inner = parse_blocks(quote_lines)
+                kind = 'note'
+                alert = re.match(
+                    r'^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$',
+                    quote_lines[0] if quote_lines else '',
+                    flags=re.I,
+                )
+                if alert:
+                    label = alert.group(1).upper()
+                    kind = 'warning' if label in ('WARNING', 'IMPORTANT', 'CAUTION') else 'note'
+                    if label == 'TIP':
+                        kind = 'tip'
+                    if alert.group(2).strip():
+                        quote_lines[0] = alert.group(2)
+                    else:
+                        quote_lines = quote_lines[1:]
+                    inner = parse_blocks(quote_lines)
+                parts: list[str] = []
+                for b in inner:
+                    if b['type'] in ('p', 'heading', 'note'):
+                        parts.append(b.get('text', ''))
+                    elif b['type'] == 'list':
+                        parts.append('\n'.join(f'• {item}' for item in b.get('items', [])))
+                    elif b['type'] == 'code':
+                        parts.append(b.get('text', ''))
+                note_text = '\n'.join(p for p in parts if p).strip()
+                if note_text and not alert:
+                    m_kind = re.match(r'^(Note|Tip|Warning|Important|Caution)\s*[:：]\s*', note_text, flags=re.I)
+                    if m_kind:
+                        word = m_kind.group(1).lower()
+                        if word == 'tip':
+                            kind = 'tip'
+                        elif word in ('warning', 'important', 'caution'):
+                            kind = 'warning'
+                        else:
+                            kind = 'note'
+                        note_text = note_text[m_kind.end() :].strip()
+                    elif note_text.lower().startswith('tip:'):
+                        kind = 'tip'
+                if note_text:
+                    out.append({'type': 'note', 'kind': kind, 'text': note_text})
+                continue
+            m_list = _MD_LIST_RE.match(line)
+            if m_list:
+                base_indent = len(m_list.group(1).replace('\t', '    '))
+                ordered = m_list.group(2)[0].isdigit()
+                pending: list[str] = []
+                while i < len(block_lines):
+                    m_item = _MD_LIST_RE.match(block_lines[i])
+                    if not m_item:
+                        break
+                    item_indent = len(m_item.group(1).replace('\t', '    '))
+                    if item_indent != base_indent:
+                        break
+                    item_lines = [m_item.group(3)]
+                    i += 1
+                    # 收集该列表项的续行（缩进大于列表起始列）
+                    while i < len(block_lines):
+                        nxt = block_lines[i]
+                        if not nxt.strip():
+                            j = i
+                            while j < len(block_lines) and not block_lines[j].strip():
+                                j += 1
+                            if j < len(block_lines):
+                                next_line = block_lines[j]
+                                next_indent = len(next_line) - len(next_line.lstrip(' '))
+                                next_marker = _MD_LIST_RE.match(next_line)
+                                if next_marker and len(next_marker.group(1).replace('\t', '    ')) == base_indent:
+                                    break
+                                if next_indent > base_indent:
+                                    item_lines.append('')
+                                    i += 1
+                                    continue
+                            break
+                        nxt_indent = len(nxt) - len(nxt.lstrip(' '))
+                        if nxt_indent <= base_indent:
+                            break
+                        item_lines.append(nxt)
+                        i += 1
+                    # 去掉列表项续行的公共缩进
+                    continuation = [ln for ln in item_lines[1:] if ln.strip()]
+                    if continuation:
+                        min_indent = min(len(ln) - len(ln.lstrip(' ')) for ln in continuation)
+                        if min_indent > 0:
+                            item_lines = [item_lines[0]] + [
+                                ln[min_indent:] if len(ln) >= min_indent else ln.lstrip()
+                                for ln in item_lines[1:]
+                            ]
+                    item_blocks = parse_blocks(item_lines)
+                    texts: list[str] = []
+                    heavy: list[dict] = []
+                    for b in item_blocks:
+                        if b['type'] == 'p':
+                            texts.append(b['text'])
+                        else:
+                            heavy.append(b)
+                    text_part = ' '.join(t for t in texts if t).strip()
+                    if text_part:
+                        pending.append(text_part)
+                    if heavy:
+                        if pending:
+                            out.append({'type': 'list', 'ordered': ordered, 'items': pending})
+                            pending = []
+                        out.extend(heavy)
+                    # 列表项之间可能隔着空行，或直接就是同缩进的下一个列表项
+                    j = i
+                    while j < len(block_lines) and not block_lines[j].strip():
+                        j += 1
+                    if j < len(block_lines):
+                        next_marker = _MD_LIST_RE.match(block_lines[j])
+                        if next_marker and len(next_marker.group(1).replace('\t', '    ')) == base_indent:
+                            i = j
+                            continue
+                    # 结束当前列表
+                    break
+                if pending:
+                    out.append({'type': 'list', 'ordered': ordered, 'items': pending})
+                continue
+            # 普通段落：直到空行或下一个块开始
+            para_lines = [stripped]
+            i += 1
+            while i < len(block_lines):
+                nxt = block_lines[i]
+                if not nxt.strip():
+                    break
+                if _md_starts_block(block_lines, i):
+                    break
+                para_lines.append(nxt.strip())
+                i += 1
+            para = _md_inline(' '.join(para_lines))
+            if para:
+                out.append({'type': 'p', 'text': para})
+        return out
+
+    return parse_blocks(lines)
+
+
+def _vscode_parse_markdown_page(text: str, fallback_title: str) -> tuple[str, list[dict]]:
+    text = _vscode_preprocess_markdown(text)
+    lines = text.replace('\r\n', '\n').split('\n')
+    title = fallback_title
+    for idx, line in enumerate(lines):
+        m = _MD_HEADING_RE.match(line)
+        if m and len(m.group(1)) == 1:
+            found = _md_inline(m.group(2))
+            if found:
+                title = found
+            lines = lines[:idx] + lines[idx + 1 :]
+            break
+    blocks = _vscode_parse_markdown_blocks('\n'.join(lines))
+    return title, blocks
+
+
+def _vscode_html_text(el: Tag) -> str:
+    """HTML 注释正文转纯文本：保留 <code> 内字面量，其余位置去掉 Markdown 链接外壳。"""
+    chunks: list[str] = []
+    code_values: list[str] = []
+
+    def collect(node) -> None:
+        if isinstance(node, NavigableString):
+            chunks.append(str(node))
+            return
+        if not isinstance(node, Tag):
+            return
+        if node.name in ('script', 'style'):
+            return
+        if node.name == 'br':
+            chunks.append('\n')
+            return
+        if node.name in ('code', 'kbd'):
+            value = node.get_text('', strip=False).replace('\xa0', ' ')
+            code_values.append(value)
+            chunks.append(f'\x03{len(code_values) - 1}\x04')
+            return
+        for child in node.children:
+            collect(child)
+
+    collect(el)
+    text = ''.join(chunks).replace('\xa0', ' ')
+    # 注释正文里偶尔残留 Markdown 链接（如 [ChatCommand command](#ChatCommand command)）
+    text = re.sub(r'\[([^\]\n]+)\]\((?:[^()\n]|\([^()\n]*\))*\)', r'\1', text)
+    for index in range(len(code_values) - 1, -1, -1):
+        text = text.replace(f'\x03{index}\x04', code_values[index])
+    text = _clean(text)
+    text = re.sub(r'\s+([,.;:!?])', r'\1', text)
+    text = re.sub(r'([([])\s+', r'\1', text)
+    return _clean(text)
+
+
+def _vscode_pre_text(pre: Tag) -> str:
+    line_spans = pre.select('span.line')
+    if line_spans:
+        code = '\n'.join(span.get_text('') for span in line_spans)
+    else:
+        code = pre.get_text('')
+    return code.replace('\xa0', ' ').rstrip()
+
+
+def _vscode_html_blocks(el: Tag) -> list[dict]:
+    out: list[dict] = []
+
+    def walk(node) -> None:
+        if not isinstance(node, Tag):
+            return
+        name = node.name
+        classes = set(node.get('class') or [])
+        if name in ('script', 'style', 'button', 'svg', 'nav', 'footer', 'header', 'form'):
+            return
+        if 'feedback' in classes or 'signature' in classes or 'docs-markdown-actions' in classes:
+            return
+        if name in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
+            lvl = min(6, max(2, int(name[1]) + 1))
+            text = _vscode_html_text(node)
+            if text:
+                out.append({'type': 'heading', 'level': lvl, 'text': text})
+            return
+        if name == 'p':
+            text = _vscode_html_text(node)
+            if text:
+                out.append({'type': 'p', 'text': text})
+            return
+        if name in ('ul', 'ol'):
+            items: list[str] = []
+            for li in node.find_all('li', recursive=False):
+                text = _vscode_html_text(li)
+                if text:
+                    items.append(text)
+            if items:
+                out.append({'type': 'list', 'ordered': name == 'ol', 'items': items})
+            return
+        if name == 'pre':
+            code = _vscode_pre_text(node)
+            if code.strip():
+                lang = _vscode_normalize_lang(node.get('data-lang') or '')
+                if lang == 'text':
+                    lang = _vscode_normalize_lang(
+                        next((c for c in classes if c.startswith('language-')), '').replace('language-', '')
+                    )
+                out.append({'type': 'code', 'lang': lang, 'text': code})
+            return
+        if name == 'blockquote':
+            text = _vscode_html_text(node)
+            if text:
+                out.append({'type': 'note', 'kind': 'note', 'text': text})
+            return
+        if name == 'table':
+            rows: list[list[str]] = []
+            header: list[str] = []
+            for tr in node.find_all('tr'):
+                ths = tr.find_all('th', recursive=False)
+                tds = tr.find_all('td', recursive=False)
+                if ths and not rows and not header:
+                    header = [_vscode_html_text(th) for th in ths]
+                elif tds:
+                    rows.append([_vscode_html_text(td) for td in tds])
+            if header or rows:
+                out.append({'type': 'table', 'header': header, 'rows': rows})
+            return
+        if name == 'hr':
+            return
+        if name in ('div', 'section', 'article', 'main'):
+            has_block = node.find(
+                ['p', 'ul', 'ol', 'pre', 'table', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'blockquote']
+            ) is not None
+            if has_block:
+                for child in node.children:
+                    walk(child)
+            else:
+                text = _vscode_html_text(node)
+                if text:
+                    out.append({'type': 'p', 'text': text})
+            return
+        # 其他内联 / 未识别标签：若含块级子节点则下钻，否则按文本段落输出
+        if node.find(['p', 'ul', 'ol', 'pre', 'table', 'div']) is not None:
+            for child in node.children:
+                walk(child)
+        else:
+            text = _vscode_html_text(node)
+            if text:
+                out.append({'type': 'p', 'text': text})
+
+    walk(el)
+    return out
+
+
+def _vscode_signature_blocks(details: Tag) -> list[dict]:
+    sig = details.find('div', class_='signature', recursive=False)
+    if sig is None:
+        sig = details.find('div', class_='signature')
+    if sig is None:
+        return []
+    table = sig.find('table')
+    if table is None:
+        return []
+    out: list[dict] = []
+    section = ''
+    params: list[str] = []
+    returns: list[str] = []
+
+    def flush_params() -> None:
+        if params:
+            out.append({'type': 'heading', 'level': 4, 'text': '参数'})
+            out.append({'type': 'list', 'ordered': False, 'items': list(params)})
+            params.clear()
+
+    def flush_returns() -> None:
+        if returns:
+            out.append({'type': 'heading', 'level': 4, 'text': '返回值'})
+            out.append({'type': 'list', 'ordered': False, 'items': list(returns)})
+            returns.clear()
+
+    for tr in table.find_all('tr'):
+        ths = tr.find_all('th', recursive=False)
+        tds = tr.find_all('td', recursive=False)
+        if ths:
+            section = _vscode_html_text(ths[0])
+            continue
+        if len(tds) < 2:
+            continue
+        left = _clean(tds[0].get_text('')).replace('\xa0', ' ')
+        right = _vscode_html_text(tds[1])
+        if section.lower().startswith('return'):
+            flush_params()
+            if left and right:
+                returns.append(f'{left}：{right}')
+            elif left or right:
+                returns.append(left or right)
+        else:
+            flush_returns()
+            if left and right:
+                params.append(f'{left}：{right}')
+            elif left or right:
+                params.append(left or right)
+    flush_params()
+    flush_returns()
+    return out
+
+
+def _vscode_is_signature_p(node: Tag) -> bool:
+    return node.name == 'p' and node.select_one('span.ts') is not None
+
+
+def _vscode_member_info(sig_p: Tag) -> tuple[str, str]:
+    sig_span = sig_p.select_one('span.ts')
+    signature = _clean(sig_span.get_text('') if sig_span else sig_p.get_text('')) if sig_span else ''
+    signature = signature.replace('\xa0', ' ').strip()
+    anchor = sig_p.find('a', attrs={'name': True})
+    ident = anchor.get('name') if anchor and anchor.get('name') else ''
+    if ident:
+        name = ident.split('.')[-1]
+    else:
+        m = re.match(r'^([A-Za-z_$][\w$]*)', signature)
+        name = m.group(1) if m else signature[:32]
+    return name, signature
+
+
+def _vscode_member_blocks(children: list[Tag], class_title: str) -> list[dict]:
+    out: list[dict] = []
+    group: str | None = None
+    j = 0
+    while j < len(children):
+        node = children[j]
+        if not isinstance(node, Tag):
+            j += 1
+            continue
+        if node.name == 'h4':
+            group = _vscode_html_text(node)
+            if group:
+                out.append({'type': 'heading', 'level': 2, 'text': group})
+            j += 1
+            continue
+        if _vscode_is_signature_p(node):
+            entries: list[dict] = []
+            member_ident = ''
+            while j < len(children):
+                cur = children[j]
+                if not isinstance(cur, Tag) or not _vscode_is_signature_p(cur):
+                    break
+                anchor = cur.find('a', attrs={'name': True})
+                ident = anchor.get('name') if anchor and anchor.get('name') else ''
+                if entries and ident and member_ident and ident != member_ident:
+                    break
+                details = None
+                if (
+                    j + 1 < len(children)
+                    and isinstance(children[j + 1], Tag)
+                    and children[j + 1].name == 'div'
+                    and 'details' in (children[j + 1].get('class') or [])
+                ):
+                    details = children[j + 1]
+                member_name, signature = _vscode_member_info(cur)
+                if not entries:
+                    member_ident = ident
+                entries.append(
+                    {
+                        'name': member_name,
+                        'signature': signature,
+                        'details': details,
+                    }
+                )
+                j += 1
+                if details is not None:
+                    j += 1
+            if not entries:
+                continue
+            name = entries[0]['name']
+            skip_heading = group is None and name == class_title
+            if not skip_heading:
+                out.append({'type': 'heading', 'level': 3, 'text': name})
+            for entry in entries:
+                if entry['signature']:
+                    out.append({'type': 'code', 'lang': 'typescript', 'text': entry['signature']})
+                details = entry['details']
+                if details is not None:
+                    out.extend(_vscode_html_blocks(details))
+                    out.extend(_vscode_signature_blocks(details))
+            continue
+        if node.name == 'div' and 'comment' in (node.get('class') or []):
+            out.extend(_vscode_html_blocks(node))
+            j += 1
+            continue
+        if node.name == 'pre':
+            out.extend(_vscode_html_blocks(node))
+            j += 1
+            continue
+        if node.name in ('p', 'ul', 'ol', 'blockquote', 'table'):
+            out.extend(_vscode_html_blocks(node))
+            j += 1
+            continue
+        j += 1
+    return out
+
+
+def _vscode_comment_text(el: Tag | None) -> str:
+    if el is None:
+        return ''
+    first_p = el.find('p')
+    if first_p is not None:
+        text = _vscode_html_text(first_p)
+        if text:
+            return text
+    return _vscode_html_text(el)
+
+
+def _vscode_trim_desc(text: str, limit: int = 220) -> str:
+    text = _clean(text)
+    if len(text) <= limit:
+        return text
+    return text[: limit - 1].rstrip() + '…'
+
+
+def _parse_vscode_api_html(html_text: str) -> dict[str, list[dict]]:
+    """拆分单页 vscode-api 参考：总览 / 16 个命名空间 / 514 个类与接口 / API 模式。"""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    main = soup.select_one('main.docs-main-content') or soup.body or soup
+    kids = [child for child in main.children if isinstance(child, Tag)]
+    h2_positions = [
+        (idx, _vscode_html_text(child)) for idx, child in enumerate(kids) if child.name == 'h2'
+    ]
+    pattern_idx = next((idx for idx, text in h2_positions if text == 'API Patterns'), len(kids))
+    ns_positions = [
+        (idx, text)
+        for idx, text in h2_positions
+        if idx > 4 and text and text not in ('API namespaces and classes', 'API Patterns')
+    ]
+    overview_blocks: list[dict] = []
+    for child in kids:
+        if child.name == 'h1':
+            continue
+        if child.name == 'hr':
+            continue
+        if child.name == 'h2':
+            text = _vscode_html_text(child)
+            if text in ('API namespaces and classes',):
+                overview_blocks.append({'type': 'heading', 'level': 2, 'text': text})
+            elif text:
+                break
+            continue
+        if child.name in ('p', 'pre') or child.name in ('ul', 'ol', 'div'):
+            if child.name == 'div' and 'docs-markdown-actions' in (child.get('class') or []):
+                continue
+            overview_blocks.extend(_vscode_html_blocks(child))
+        if len(overview_blocks) > 12:
+            break
+    overview_blocks = [
+        b
+        for b in overview_blocks
+        if not (b['type'] == 'p' and not b.get('text', '').strip())
+    ]
+
+    namespaces: list[dict] = []
+    for ns_i, (start, ns_title) in enumerate(ns_positions):
+        next_h2 = ns_positions[ns_i + 1][0] if ns_i + 1 < len(ns_positions) else pattern_idx
+        end = next_h2
+        for idx in range(start + 1, next_h2):
+            if kids[idx].name == 'h3':
+                end = idx
+                break
+        page_slug = 'vscode-api-' + re.sub(r'[^a-z0-9]+', '-', ns_title.lower()).strip('-')
+        children = kids[start + 1 : end]
+        first_comment = next(
+            (c for c in children if c.name == 'div' and 'comment' in (c.get('class') or [])), None
+        )
+        description = _vscode_trim_desc(_vscode_comment_text(first_comment) or f'{ns_title} 命名空间。')
+        blocks = _vscode_member_blocks(children, ns_title)
+        namespaces.append(
+            {
+                'slug': page_slug,
+                'title': ns_title,
+                'url': f'{VSCODE_API_PAGE_URL}#{ns_title}',
+                'description': description,
+                'blocks': blocks,
+            }
+        )
+
+    class_start = None
+    if ns_positions:
+        for idx in range(ns_positions[-1][0] + 1, pattern_idx):
+            if kids[idx].name == 'h3':
+                class_start = idx
+                break
+    if class_start is None:
+        class_start = pattern_idx
+    class_positions = [
+        (idx, kids[idx])
+        for idx in range(class_start, pattern_idx)
+        if kids[idx].name == 'h3'
+    ]
+    classes: list[dict] = []
+    used_slugs: set[str] = set()
+    for pos_i, (start, h3) in enumerate(class_positions):
+        end = class_positions[pos_i + 1][0] if pos_i + 1 < len(class_positions) else pattern_idx
+        raw_title = _clean(h3.get_text('')) or _vscode_html_text(h3)
+        title = raw_title
+        base_slug = re.sub(r'[^a-z0-9]+', '-', re.sub(r'<.*?>', '', title).lower()).strip('-') or 'class'
+        slug = 'vscode-api-' + base_slug
+        suffix = 2
+        while slug in used_slugs:
+            slug = f'vscode-api-{base_slug}-{suffix}'
+            suffix += 1
+        used_slugs.add(slug)
+        children = kids[start + 1 : end]
+        first_comment = next(
+            (c for c in children if c.name == 'div' and 'comment' in (c.get('class') or [])), None
+        )
+        description = (
+            _vscode_trim_desc(_vscode_comment_text(first_comment))
+            if first_comment is not None
+            else f'VS Code API {title} 参考。'
+        )
+        anchor_id = h3.get('id') or title
+        blocks = _vscode_member_blocks(children, title)
+        classes.append(
+            {
+                'slug': slug,
+                'title': title,
+                'url': f'{VSCODE_API_PAGE_URL}#{anchor_id}',
+                'description': description,
+                'blocks': blocks,
+            }
+        )
+
+    patterns: list[dict] = []
+    pattern_h3 = [
+        (idx, kids[idx]) for idx in range(pattern_idx + 1, len(kids)) if kids[idx].name == 'h3'
+    ]
+    for pos_i, (start, h3) in enumerate(pattern_h3):
+        end = pattern_h3[pos_i + 1][0] if pos_i + 1 < len(pattern_h3) else len(kids)
+        title = _vscode_html_text(h3)
+        if not title:
+            continue
+        slug = 'vscode-api-pattern-' + re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
+        blocks: list[dict] = []
+        for node in kids[start + 1 : end]:
+            if not isinstance(node, Tag):
+                continue
+            if node.name == 'div' and ('feedback' in (node.get('class') or [])):
+                continue
+            if node.name == 'p':
+                # 跳过返回顶部的反馈组件文本
+                text = _vscode_html_text(node)
+                if text:
+                    blocks.append({'type': 'p', 'text': text})
+            elif node.name in ('pre', 'ul', 'ol', 'blockquote', 'table'):
+                blocks.extend(_vscode_html_blocks(node))
+            elif node.name in ('h4', 'h5'):
+                text = _vscode_html_text(node)
+                if text:
+                    blocks.append({'type': 'heading', 'level': 4, 'text': text})
+        first_p = next((b['text'] for b in blocks if b['type'] == 'p'), '')
+        patterns.append(
+            {
+                'slug': slug,
+                'title': title,
+                'url': VSCODE_API_PAGE_URL,
+                'description': _vscode_trim_desc(first_p or f'VS Code API {title} 模式。'),
+                'blocks': blocks,
+            }
+        )
+    return {
+        'overview': [
+            {
+                'slug': 'vscode-api',
+                'title': 'VS Code API',
+                'url': VSCODE_API_PAGE_URL,
+                'description': '',
+                'blocks': overview_blocks,
+            }
+        ],
+        'namespaces': namespaces,
+        'classes': classes,
+        'patterns': patterns,
+    }
+
+
+def load_vscodedocs_books(refresh: bool) -> list[dict]:
+    """加载 VS Code Extension API 文档：Markdown 指南 + 拆分的 API 参考页。"""
+    index_text = _vscode_fetch(VSCODE_INDEX_URL, VSCODE_CACHE / 'llms.txt', refresh, min_bytes=1000)
+    index_sections = _vscode_parse_index(index_text)
+
+    regular_jobs: dict[str, tuple[str, Path, str]] = {}
+    for section_title, entries in index_sections:
+        for entry in entries:
+            if entry['url'].rstrip('/').endswith('/api/references/vscode-api.md') or entry['url'].rstrip('/').endswith('/api/references/vscode-api'):
+                continue
+            parsed = urlparse(entry['url'])
+            path = parsed.path.strip('/')
+            if path.startswith('api/') and path.endswith('.md'):
+                cache_name = path.replace('/', '__')
+                display_url = f"{VSCODE_BASE}/{path[:-3]}"
+            elif path.endswith('.md'):
+                cache_name = path.replace('/', '__')
+                display_url = f"{VSCODE_BASE}/{path[:-3]}"
+            else:
+                cache_name = path.replace('/', '__') + '.md'
+                display_url = f"{VSCODE_BASE}/{path}"
+            regular_jobs[entry['url']] = (display_url, VSCODE_PAGES / cache_name, entry['title'])
+
+    page_texts: dict[str, str] = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {
+            pool.submit(_vscode_fetch, url, cache, refresh, 200): url
+            for url, (_display, cache, _title) in regular_jobs.items()
+        }
+        for future in as_completed(futures):
+            url = futures[future]
+            try:
+                page_texts[url] = future.result()
+            except Exception as exc:
+                print(f'  ! VS Code 页面抓取失败 {url}: {exc}', file=sys.stderr)
+
+    api_html = _vscode_fetch(
+        VSCODE_API_HTML_URL,
+        VSCODE_CACHE / 'vscode-api.html',
+        refresh,
+        min_bytes=10000,
+    )
+    api_pages = _parse_vscode_api_html(api_html)
+    overview = api_pages['overview'][0]
+    # 总览页描述取自 llms.txt 中 vscode-api 条目的说明
+    for _section, entries in index_sections:
+        for entry in entries:
+            if '/references/vscode-api' in entry['url']:
+                overview['description'] = _vscode_trim_desc(entry['description']) or 'VS Code Extension API 参考。'
+                break
+        if overview['description']:
+            break
+    if not overview['description']:
+        overview['description'] = 'VS Code Extension API 参考：命名空间、类与模式。'
+
+    sections_out: list[tuple[str, list[dict]]] = []
+    for section_title, entries in index_sections:
+        pages_out: list[dict] = []
+        for entry in entries:
+            url = entry['url']
+            if '/references/vscode-api' in url:
+                pages_out.append(overview)
+                continue
+            raw = page_texts.get(url)
+            if raw is None:
+                continue
+            title, blocks = _vscode_parse_markdown_page(raw, entry['title'])
+            description = entry['description']
+            if not description:
+                first_p = next((b['text'] for b in blocks if b['type'] == 'p'), '')
+                description = _vscode_trim_desc(first_p)
+            display_url = regular_jobs[url][0]
+            slug_base = urlparse(display_url).path.strip('/').replace('/', '-').replace('.html', '')
+            slug = re.sub(r'[^a-zA-Z0-9]+', '-', slug_base).strip('-').lower() or 'page'
+            pages_out.append(
+                {
+                    'slug': slug,
+                    'title': title,
+                    'url': display_url,
+                    'description': description,
+                    'blocks': blocks,
+                }
+            )
+        if pages_out:
+            sections_out.append((section_title, pages_out))
+
+    sections_out.append(('API 命名空间', api_pages['namespaces']))
+    sections_out.append(('API 类与接口', api_pages['classes']))
+    sections_out.append(('API 模式', api_pages['patterns']))
+
+    all_pages = sum(len(pages) for _title, pages in sections_out)
+    print(
+        f'  VS Code Extensions: {len(sections_out)} 个分区 · {all_pages} 篇'
+        f'（API 命名空间 {len(api_pages["namespaces"])} · 类 {len(api_pages["classes"])}'
+        f' · 模式 {len(api_pages["patterns"])}）'
+    )
+    return [
+        {
+            'slug': VSCODE_BOOK['slug'],
+            'name': VSCODE_BOOK['name'],
+            'home': VSCODE_BOOK['home'],
+            'style': 'vscodedocs',
+            'sections': sections_out,
+        }
+    ]
+
+
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -2952,7 +4113,7 @@ def build(books: list[dict], output: Path) -> None:
                     ),
                 )
     db.execute(
-        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn')"
+        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn + code.visualstudio.com')"
     )
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
@@ -3058,6 +4219,7 @@ def main() -> None:
     books.extend(load_rdoc_books(args.refresh))
     books.extend(load_erlang_books(args.refresh))
     books.extend(load_chromedocs_books(args.refresh))
+    books.extend(load_vscodedocs_books(args.refresh))
     apply_examples(books)
     build(books, Path(args.output))
 
