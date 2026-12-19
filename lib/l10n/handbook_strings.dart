@@ -54,6 +54,7 @@ abstract class HandbookStrings {
   String get taglineJava8;
   String get taglineJava27;
   String get taglineRuby;
+  String get taglineErlang;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -82,6 +83,7 @@ abstract class HandbookStrings {
     'java8' => taglineJava8,
     'java27' => taglineJava27,
     'ruby' => taglineRuby,
+    'erlang' => taglineErlang,
     _ => taglineJava,
   };
 
@@ -177,6 +179,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineJava27 => 'Java SE 27 标准库 API 参考：模块、包、类与接口速查';
   @override
   String get taglineRuby => 'Ruby 4.0 核心类与标准库 API 参考：类、模块与方法速查';
+  @override
+  String get taglineErlang => 'Erlang/OTP 29 模块 API 与系统参考：函数、类型与 OTP 设计指南';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -274,6 +278,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineJava27 => 'Java SE 27 標準函式庫 API 參考：模組、套件、類別與介面速查';
   @override
   String get taglineRuby => 'Ruby 4.0 核心類別與標準函式庫 API 參考：類別、模組與方法速查';
+  @override
+  String get taglineErlang => 'Erlang/OTP 29 模組 API 與系統參考：函式、型別與 OTP 設計指南';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -399,6 +405,9 @@ class _En extends HandbookStrings {
   String get taglineRuby =>
       'Ruby 4.0 core and standard library API reference: classes, modules and methods';
   @override
+  String get taglineErlang =>
+      'Erlang/OTP 29 module API and system reference: functions, types and OTP guides';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -498,6 +507,8 @@ class _Ja extends HandbookStrings {
   String get taglineJava27 => 'Java SE 27 標準ライブラリ API リファレンス：モジュール、パッケージ、クラス';
   @override
   String get taglineRuby => 'Ruby 4.0 コアクラスと標準ライブラリ API リファレンス：クラス・モジュール・メソッド';
+  @override
+  String get taglineErlang => 'Erlang/OTP 29 モジュール API とシステムリファレンス：関数・型・OTP ガイド';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -623,6 +634,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineRuby =>
       'Referencia de la API de Ruby 4.0: clases, módulos y métodos';
+  @override
+  String get taglineErlang =>
+      'Referencia de módulos y sistema de Erlang/OTP 29: funciones, tipos y guías OTP';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('27 部手册 · 4491 篇文章'), findsOneWidget);
+    expect(find.text('28 部手册 · 5113 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -86,6 +86,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-java8')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java27')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-ruby')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-erlang')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -120,6 +121,7 @@ void main() {
       'sqlite': 'assets/handbook/sqlite.png',
       'dart': 'assets/handbook/dart.png',
       'ruby': 'assets/handbook/ruby.png',
+      'erlang': 'assets/handbook/erlang.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -814,6 +816,36 @@ void main() {
     expect(find.byType(Table), findsWidgets);
     expect(find.text('Usage Examples'), findsWidgets);
     expect(codeBlockFinder(), findsWidgets);
+  });
+
+  testWidgets('手册页：Erlang 手册可打开并展示模块文档与使用示例', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-erlang'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-285')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'Maps processing functions',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('handbook-hit-erlang-maps')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'maps',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Erlang · Core',
+    );
+    expect(codeBlockFinder(), findsWidgets);
+    expect(find.text('Usage Examples'), findsWidgets);
   });
 
   testWidgets('手册页：Ruby 手册可打开并展示类文档与使用示例', (tester) async {

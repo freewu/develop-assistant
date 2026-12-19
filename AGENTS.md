@@ -119,13 +119,13 @@ lib/
   ui/widgets/result_row.dart    结果行与卡片容器
   ui/settings_page.dart         设置页
 assets/db/commands.db           构建期生成，勿手改
-assets/db/handbook.db           手册数据库（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular，抓取生成，勿手改）
-assets/handbook/                手册语言品牌图标（96px PNG，Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular）
+assets/db/handbook.db           手册数据库（w3schools + Java 8 / Java 27 + Ruby RDoc + Erlang ExDoc，抓取生成，勿手改）
+assets/handbook/                手册语言品牌图标（96px PNG，Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular / Dart / Ruby / Erlang）
 assets/tray/tray_icon.png       桌面端托盘图标
 assets/tray/menu/               托盘右键菜单项图标（32px 透明底 PNG）
 third_party/sqlite/             SQLite amalgamation（构建期编译，离线可构建）
 tool/fetch_commands.py          生成 commands.db 的抓取脚本
-tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools + Oracle Java 8 / Java SE 27 API + docs.ruby-lang.org RDoc）
+tool/fetch_handbook.py          生成 handbook.db 的抓取脚本（w3schools + Oracle Java 8 / Java SE 27 API + docs.ruby-lang.org RDoc + erlang.org ExDoc）
 tool/handbook_examples.json     手册参考条目（类 / 方法 / 函数 / 属性）的使用示例代码，抓取时注入
 tool/pick_target.py             从 flutter --machine 输出里挑设备 / AVD（Justfile 用）
 tool/screenshots/capture_test.dart  官网截图生成器（flutter test 跑，写入 docs/assets/screenshots/）

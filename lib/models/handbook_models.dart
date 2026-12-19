@@ -8,7 +8,7 @@
 library;
 
 /// 一部手册（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular /
-/// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart / Java 27）。
+/// HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart / Java 27 / Ruby / Erlang）。
 class Handbook {
   const Handbook({
     required this.id,
@@ -22,7 +22,7 @@ class Handbook {
   final int id;
 
   /// 稳定标识：`java` / `php` / `python` / `cpp` / `c` / `cs` / `go` / `rust` / `react` / `nodejs` /
-  /// `vue` / `angular` / `html` / `css` / `js` / `typescript` / `kotlin` / `bash` / `swift` / `mongodb` / `postgresql` / `mysql` / `sqlite` / `dart` / `java8` / `java27` / `ruby`。
+  /// `vue` / `angular` / `html` / `css` / `js` / `typescript` / `kotlin` / `bash` / `swift` / `mongodb` / `postgresql` / `mysql` / `sqlite` / `dart` / `java8` / `java27` / `ruby` / `erlang`。
   final String slug;
 
   final String name;

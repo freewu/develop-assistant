@@ -33,6 +33,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -47,6 +48,7 @@ BASE = 'https://www.w3schools.com'
 
 JAVADOC_CACHE = ROOT / 'tool' / '.cache' / 'javadoc'
 RDOC_CACHE = ROOT / 'tool' / '.cache' / 'rdoc'
+ERDOC_CACHE = ROOT / 'tool' / '.cache' / 'erlang'
 
 # 非 w3schools 来源：按模块 / 包组织的 API 参考文档。
 # `style: legacy` 是 javadoc 8 那套旧模板（frames + table.typeSummary，没有 module）。
@@ -75,6 +77,16 @@ RDOC_BOOKS = [
         'name': 'Ruby',
         'home': 'https://docs.ruby-lang.org/en/4.0/index.html',
         'base': 'https://docs.ruby-lang.org/en/4.0/',
+    },
+]
+
+# 非 w3schools / javadoc / RDoc 来源：Erlang/OTP ExDoc 在线文档（模块参考 + 系统指南）。
+ERDOC_BOOKS = [
+    {
+        'slug': 'erlang',
+        'name': 'Erlang',
+        'home': 'https://www.erlang.org/doc/readme.html',
+        'base': 'https://www.erlang.org/doc/',
     },
 ]
 
@@ -1707,6 +1719,457 @@ def load_rdoc_books(refresh: bool) -> list[dict]:
     return books
 
 
+# ---------------------------------------------------------------------------
+# ExDoc（www.erlang.org/doc）模块参考与系统指南
+# ---------------------------------------------------------------------------
+_EXDOC_BOOK = ERDOC_BOOKS[0]
+_EXDOC_BASE = _EXDOC_BOOK['base']
+
+
+def _exdoc_cache(href: str) -> Path:
+    return ERDOC_CACHE / href.replace('/', '__')
+
+
+def _exdoc_fetch(href: str, refresh: bool, min_bytes: int = 1000) -> str:
+    return fetch(f'{_EXDOC_BASE}{href}', _exdoc_cache(href), refresh, min_bytes)
+
+
+def _exdoc_sidebar(page_href: str, page_html: str, refresh: bool) -> dict:
+    """读取 ExDoc 页面引用的 sidebar_items-*.js，返回 sidebarNodes 数据。"""
+    match = re.search(r'src="([^"]*dist/sidebar_items-[^"]+\.js)"', page_html)
+    if not match:
+        return {}
+    src = match.group(1)
+    url = urljoin(f'{_EXDOC_BASE}{page_href}', src)
+    js_name = src.rsplit('/', 1)[-1]
+    cache = ERDOC_CACHE / ('dist__' + js_name)
+    js = fetch(url, cache, refresh, min_bytes=1000)
+    match = re.search(r'sidebarNodes\s*=\s*(\{.*\})', js, re.S)
+    if not match:
+        return {}
+    try:
+        return json.loads(match.group(1))
+    except Exception:
+        return {}
+
+
+def _exdoc_code_lang(pre: Tag) -> str:
+    classes: list[str] = []
+    code = pre.find('code')
+    if code is not None:
+        classes.extend(code.get('class') or [])
+    classes.extend(pre.get('class') or [])
+    for cls in classes:
+        if cls in {'erlang', 'erl'}:
+            return 'erlang'
+        if cls.startswith('language-'):
+            lang = cls[len('language-'):].lower()
+            if lang in {'erl', 'erlang'}:
+                return 'erlang'
+            return lang
+        if cls in {'text', 'console', 'shell', 'sh', 'bash'}:
+            return 'shell'
+        if cls in {'c++', 'cpp'}:
+            return 'cpp'
+        if cls in {'js', 'javascript', 'json', 'xml', 'html', 'css', 'sql', 'python', 'c'}:
+            return cls
+    return 'erlang'
+
+
+def _exdoc_code_block(pre: Tag, default_lang: str = 'erlang') -> dict | None:
+    code = _code_text(pre)
+    if not code.strip():
+        return None
+    lang = _exdoc_code_lang(pre) if pre.find('code') is not None else default_lang
+    return {'type': 'code', 'lang': lang, 'text': code}
+
+
+_EXDOC_SKIP_CLASSES = {
+    'detail-header',
+    'detail-link',
+    'heading-with-actions',
+    'hover-link',
+    'icon-action',
+    'sr-only',
+    'bottom-actions',
+    'footer',
+    'top-search',
+}
+
+
+def _exdoc_blocks(
+    el: Tag,
+    out: list[dict],
+    *,
+    detail: bool = False,
+    title_level: int = 2,
+) -> None:
+    """把 ExDoc 的内容节点转成手册内容块。"""
+    for child in el.children:
+        if not isinstance(child, Tag):
+            continue
+        name = child.name
+        classes = set(child.get('class') or [])
+        if classes & _EXDOC_SKIP_CLASSES:
+            continue
+        if name in {'script', 'style', 'noscript', 'svg', 'button', 'form', 'input', 'h1'}:
+            continue
+        if name == 'section' and 'admonition' in classes:
+            title_el = child.find('h4', class_='admonition-title')
+            title = _clean(title_el.get_text(' ', strip=True)) if title_el else ''
+            body_blocks: list[dict] = []
+            for part in child.children:
+                if isinstance(part, Tag) and part is title_el:
+                    continue
+                if isinstance(part, Tag):
+                    wrapper = BeautifulSoup('', 'html.parser')
+                    wrapper.append(part)
+                    _exdoc_blocks(wrapper, body_blocks, detail=detail, title_level=title_level)
+            body = '\n'.join(
+                str(b.get('text', '')).strip()
+                for b in body_blocks
+                if str(b.get('text', '')).strip()
+            )
+            if not body:
+                body = _clean(child.get_text(' ', strip=True))
+                if title and body.startswith(title):
+                    body = body[len(title):].strip()
+            if title and body:
+                body = f'{title}: {body}'
+            if body:
+                raw_cls = ' '.join(child.get('class') or [])
+                kind = 'note'
+                if 'warning' in raw_cls or 'danger' in raw_cls or 'error' in raw_cls:
+                    kind = 'warning'
+                elif 'tip' in raw_cls or 'success' in raw_cls:
+                    kind = 'tip'
+                out.append({'type': 'note', 'kind': kind, 'text': body})
+            continue
+        if name == 'div' and 'specs' in classes:
+            for pre in child.find_all('pre'):
+                block = _exdoc_code_block(pre, 'erlang')
+                if block is not None:
+                    block['spec'] = True
+                    out.append(block)
+            continue
+        if name in {'h2', 'h3', 'h4', 'h5', 'h6'}:
+            text = _clean(child.get_text(' ', strip=True))
+            if not text:
+                continue
+            raw_level = int(name[1])
+            if detail:
+                level = 4
+            else:
+                level = max(title_level, min(raw_level, 4))
+            out.append({'type': 'heading', 'level': level, 'text': text})
+            continue
+        if name == 'p':
+            text = _clean(child.get_text(' ', strip=True))
+            if text:
+                out.append({'type': 'p', 'text': text})
+            continue
+        if name == 'pre':
+            block = _exdoc_code_block(child, 'erlang')
+            if block is not None:
+                out.append(block)
+            continue
+        if name in {'ul', 'ol'}:
+            items: list[str] = []
+            for li in child.find_all('li', recursive=False):
+                if li.find(['pre', 'ul', 'ol', 'table']) is not None:
+                    if items:
+                        out.append({
+                            'type': 'list',
+                            'ordered': name == 'ol',
+                            'items': items,
+                        })
+                        items = []
+                    _exdoc_blocks(li, out, detail=detail, title_level=title_level)
+                    continue
+                text = _clean(li.get_text(' ', strip=True))
+                if text:
+                    items.append(text)
+            if items:
+                out.append({'type': 'list', 'ordered': name == 'ol', 'items': items})
+            continue
+        if name == 'dl':
+            for part in child.children:
+                if not isinstance(part, Tag):
+                    continue
+                if part.name == 'dt':
+                    text = _clean(part.get_text(' ', strip=True))
+                    if text:
+                        out.append({'type': 'heading', 'level': 4, 'text': text})
+                elif part.name == 'dd':
+                    _exdoc_blocks(part, out, detail=detail, title_level=title_level)
+            continue
+        if name == 'table':
+            block = _table_block(child)
+            if block is not None:
+                out.append(block)
+            continue
+        if name == 'blockquote':
+            _exdoc_blocks(child, out, detail=detail, title_level=title_level)
+            continue
+        if name in {'div', 'section', 'article', 'aside', 'details'}:
+            _exdoc_blocks(child, out, detail=detail, title_level=title_level)
+            continue
+
+
+def parse_exdoc_module_page(
+    html_text: str,
+    fallback_title: str,
+) -> tuple[str, str, list[dict], int, list[dict]]:
+    """解析一页 ExDoc 模块文档：模块说明 + 各分组下的函数 / 类型 / 回调。"""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    main = soup.find('div', id='content') or soup.find('main')
+    if main is None:
+        return fallback_title, '', [], 0, []
+    top = main.find('div', id='top-content') or main
+    heading = top.find('h1')
+    title = ''
+    if heading is not None:
+        span = heading.find('span', attrs={'translate': 'no'})
+        title = _clean(span.get_text(' ', strip=True)) if span is not None else ''
+        if not title:
+            title = re.sub(r'\s*\([^)]*v\d[^)]*\)\s*$', '', _clean(heading.get_text(' ', strip=True)))
+    title = title or fallback_title
+    blocks: list[dict] = []
+    methods: list[dict] = []
+    desc_el = top.find('section', id='moduledoc')
+    if desc_el is not None:
+        _exdoc_blocks(desc_el, blocks)
+    desc_len = len(blocks)
+    for section in main.find_all('section', class_='details-list'):
+        sid = section.get('id') or ''
+        if sid == 'summary':
+            continue
+        h2 = section.find('h2', class_='section-heading')
+        group_title = _clean(h2.get_text(' ', strip=True)) if h2 is not None else ''
+        if group_title:
+            blocks.append({'type': 'heading', 'level': 2, 'text': group_title})
+        for detail in section.find_all('section', class_='detail'):
+            anchor = str(detail.get('id') or '').strip()
+            signature_el = detail.find('h1', class_='signature')
+            signature = _clean(signature_el.get_text(' ', strip=True)) if signature_el is not None else ''
+            start = len(blocks)
+            if signature:
+                blocks.append({'type': 'heading', 'level': 3, 'text': signature})
+            doc = detail.find('section', class_='docstring')
+            if doc is not None:
+                _exdoc_blocks(doc, blocks, detail=True)
+            end = len(blocks) - 1
+            if anchor:
+                kind = 'function'
+                kind_title = 'function'
+                if anchor.startswith('t:'):
+                    kind = 'type'
+                    kind_title = 'type'
+                elif anchor.startswith('c:'):
+                    kind = 'callback'
+                    kind_title = 'callback'
+                methods.append({
+                    'id': anchor,
+                    'start': start,
+                    'end': end,
+                    'signature': signature,
+                    'kind': kind,
+                    'kind_title': kind_title,
+                })
+    description = ''
+    for block in blocks[:desc_len] or blocks:
+        if block.get('type') == 'p' and block.get('text'):
+            description = str(block['text'])[:200]
+            break
+    return title, description, blocks, desc_len, methods
+
+
+def parse_exdoc_guide_page(html_text: str) -> tuple[str, str, list[dict]]:
+    """解析 ExDoc 系统指南 / 说明页：顶层标题 + 正文内容块。"""
+    soup = BeautifulSoup(html_text, 'html.parser')
+    main = soup.find('div', id='content') or soup.find('main')
+    if main is None:
+        return '', '', []
+    top = main.find('div', id='top-content') or main
+    blocks: list[dict] = []
+    _exdoc_blocks(top, blocks, title_level=2)
+    description = ''
+    for block in blocks:
+        if block.get('type') == 'p' and block.get('text'):
+            description = str(block['text'])[:200]
+            break
+    return '', description, blocks
+
+
+def load_erlang_books(refresh: bool) -> list[dict]:
+    """抓取 Erlang/OTP 官方 ExDoc 文档：模块按 OTP 应用分组，系统指南按官方分组。"""
+    config = _EXDOC_BOOK
+    lang = config['slug']
+    print(f'读取 {config["name"]} 索引 {config["home"]}')
+    readme_html = _exdoc_fetch('readme.html', refresh, min_bytes=2000)
+    main_sidebar = _exdoc_sidebar('readme.html', readme_html, refresh)
+    main_extras = [e for e in main_sidebar.get('extras', []) if isinstance(e, dict)]
+
+    # 应用 → 官方分组（Core / Database / ...）。
+    app_group: dict[str, str] = {}
+    group_order: list[str] = []
+    for extra in main_extras:
+        group = str(extra.get('group') or '').strip()
+        eid = str(extra.get('id') or '').strip()
+        if not group or not eid:
+            continue
+        if group not in group_order:
+            group_order.append(group)
+        app_group[eid] = group
+
+    system_html = _exdoc_fetch('system/getting_started.html', refresh, min_bytes=2000)
+    system_sidebar = _exdoc_sidebar('system/getting_started.html', system_html, refresh)
+    system_extras = [e for e in system_sidebar.get('extras', []) if isinstance(e, dict)]
+
+    # 规划页面：Overview（readme / deprecations 等）+ 系统指南 + 各 OTP 应用模块。
+    sections: list[tuple[str, list[dict]]] = []
+    overview_titles = {
+        'readme': 'Erlang/OTP 29.2',
+        'deprecations': 'Deprecations',
+        'removed': 'Removed Functionality',
+        'scheduled_for_removal': 'Scheduled for Removal',
+        'upcoming_incompatibilities': 'Upcoming Potential Incompatibilities',
+    }
+    overview_items: list[dict] = []
+    for extra in main_extras:
+        eid = str(extra.get('id') or '').strip()
+        if eid not in overview_titles:
+            continue
+        overview_items.append({
+            'href': f'{eid}.html',
+            'title': str(extra.get('title') or overview_titles[eid]).strip(),
+            'slug': f'{lang}-{eid}',
+            'url': f'{_EXDOC_BASE}{eid}.html',
+            'style': 'guide',
+        })
+    if overview_items:
+        sections.append(('Overview', overview_items))
+
+    guide_groups: dict[str, list[dict]] = {}
+    guide_order: list[str] = []
+    for extra in system_extras:
+        eid = str(extra.get('id') or '').strip()
+        group = str(extra.get('group') or '').strip()
+        if not eid or not group or eid == 'readme':
+            continue
+        if group not in guide_groups:
+            guide_groups[group] = []
+            guide_order.append(group)
+        guide_groups[group].append({
+            'href': f'system/{eid}.html',
+            'title': str(extra.get('title') or eid).strip(),
+            'slug': f'{lang}-guide-{eid}',
+            'url': f'{_EXDOC_BASE}system/{eid}.html',
+            'style': 'guide',
+        })
+    for group in guide_order:
+        sections.append((group, guide_groups[group]))
+
+    # 模块索引（man_index.html）：模块名 / 描述 / 所属应用。
+    man_html = _exdoc_fetch('man_index.html', refresh, min_bytes=2000)
+    man_soup = BeautifulSoup(man_html, 'html.parser')
+    table = man_soup.find('div', id='content')
+    table = table.find('table') if table is not None else None
+    modules: list[dict] = []
+    if table is not None:
+        for tr in table.find_all('tr')[1:]:
+            tds = tr.find_all('td')
+            if len(tds) < 3:
+                continue
+            link = tds[0].find('a', href=True)
+            if link is None:
+                continue
+            href = str(link.get('href', '')).strip()
+            if not href.endswith('.html'):
+                continue
+            name = _clean(link.get_text(' ', strip=True))
+            parts = href.split('/')
+            app = parts[1] if len(parts) >= 3 and parts[0] == 'apps' else ''
+            desc = _clean(tds[1].get_text(' ', strip=True))
+            group = app_group.get(app, 'Other Applications')
+            modules.append({
+                'name': name,
+                'href': href,
+                'app': app,
+                'group': group,
+                'description': desc,
+                'slug': f'{lang}-{name.lower()}',
+                'url': f'{_EXDOC_BASE}{href}',
+                'style': 'module',
+                'title': name,
+            })
+    # 官方分组顺序：sidebar 里的应用分组（Core → Database → ...）。
+    sidebar_groups = [g for g in group_order if any(m['group'] == g for m in modules)]
+    other_groups = sorted({m['group'] for m in modules} - set(sidebar_groups))
+    for group in [*sidebar_groups, *other_groups]:
+        pages = sorted(
+            (m for m in modules if m['group'] == group),
+            key=lambda m: (m['name'].lower(), m['href']),
+        )
+        sections.append((group, pages))
+
+    jobs = [page for _title, pages in sections for page in pages]
+    total = len(jobs)
+    print(f'  {config["name"]}: {len(sections)} 个分区 · {total} 篇（模块 {len(modules)}）')
+    results: dict[str, str] = {}
+    done = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {
+            pool.submit(_exdoc_fetch, page['href'], refresh, 1000): page['href']
+            for page in jobs
+        }
+        for future in as_completed(futures):
+            results[futures[future]] = future.result()
+            done += 1
+            if done % 50 == 0 or done == total:
+                print(f'  抓取进度 {done}/{total}')
+
+    out_sections: list[tuple[str, list[dict]]] = []
+    for sec_title, pages in sections:
+        pages_out: list[dict] = []
+        for page in pages:
+            page_html = results[page['href']]
+            if page['style'] == 'module':
+                title, description, blocks, desc_len, methods = parse_exdoc_module_page(
+                    page_html, page['title']
+                )
+                if not blocks:
+                    print(f'  ! {lang}/{page["href"]} 没有解析到正文', file=sys.stderr)
+                pages_out.append({
+                    'slug': page['slug'],
+                    'title': title or page['title'],
+                    'url': page['url'],
+                    'description': description,
+                    'blocks': blocks,
+                    'desc_len': desc_len,
+                    'methods': methods,
+                })
+            else:
+                _title, description, blocks = parse_exdoc_guide_page(page_html)
+                if not blocks:
+                    print(f'  ! {lang}/{page["href"]} 没有解析到正文', file=sys.stderr)
+                pages_out.append({
+                    'slug': page['slug'],
+                    'title': page['title'],
+                    'url': page['url'],
+                    'description': description,
+                    'blocks': blocks,
+                })
+        out_sections.append((sec_title, pages_out))
+    return [{
+        'slug': lang,
+        'name': config['name'],
+        'home': config['home'],
+        'style': 'exdoc',
+        'sections': out_sections,
+    }]
+
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -1788,8 +2251,8 @@ def _example_row_ok(handbook_slug: str, kind: str, name: str) -> bool:
     return False
 
 
-def _apply_rdoc_examples(page: dict, page_data: dict) -> int:
-    """把 RDoc 页面的示例插入：类示例接在描述区之后，方法示例接在方法说明之后。"""
+def _apply_rdoc_examples(page: dict, page_data: dict, code_lang: str = 'ruby') -> int:
+    """把 RDoc / ExDoc 页面的示例插入：类 / 模块示例接在描述区之后，方法示例接在方法说明之后。"""
     blocks = page.get('blocks') or []
     desc_len = int(page.get('desc_len') or 0)
     method_ends = {m['id']: int(m['end']) for m in page.get('methods') or []}
@@ -1800,7 +2263,7 @@ def _apply_rdoc_examples(page: dict, page_data: dict) -> int:
         inserts.setdefault(desc_len, []).append(
             {'type': 'heading', 'level': 2, 'text': 'Usage Examples'}
         )
-        inserts[desc_len].append({'type': 'code', 'lang': 'ruby', 'text': class_code})
+        inserts[desc_len].append({'type': 'code', 'lang': code_lang, 'text': class_code})
         count += 1
     for method_id, code in (page_data.get('methods') or {}).items():
         code = str(code or '').strip()
@@ -1810,7 +2273,7 @@ def _apply_rdoc_examples(page: dict, page_data: dict) -> int:
         if end is None:
             continue
         inserts.setdefault(end + 1, []).append(
-            {'type': 'code', 'lang': 'ruby', 'text': code}
+            {'type': 'code', 'lang': code_lang, 'text': code}
         )
         count += 1
     if not inserts:
@@ -1834,12 +2297,17 @@ def apply_examples(books: list[dict], examples_path: Path | None = None) -> None
     added_pages = 0
     added_blocks = 0
     for book in books:
-        if book.get('style') == 'rdoc':
+        if book.get('style') in {'rdoc', 'exdoc'}:
+            code_lang = 'ruby' if book.get('style') == 'rdoc' else 'erlang'
             book_data = data.get(book['slug']) or {}
             for _section_title, pages in book['sections']:
                 for page in pages:
                     page_data = book_data.get(page['slug']) or {}
-                    added = _apply_rdoc_examples(page, page_data) if page_data else 0
+                    added = (
+                        _apply_rdoc_examples(page, page_data, code_lang)
+                        if page_data
+                        else 0
+                    )
                     page.pop('desc_len', None)
                     page.pop('methods', None)
                     if added:
@@ -1945,7 +2413,7 @@ def build(books: list[dict], output: Path) -> None:
                     ),
                 )
     db.execute(
-        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org')"
+        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org')"
     )
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
@@ -2049,6 +2517,7 @@ def main() -> None:
         )
     books.extend(load_javadoc_books(args.refresh))
     books.extend(load_rdoc_books(args.refresh))
+    books.extend(load_erlang_books(args.refresh))
     apply_examples(books)
     build(books, Path(args.output))
 

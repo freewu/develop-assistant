@@ -38,6 +38,7 @@ String normalizeHandbookLanguage(String lang) {
     'htm' || 'xhtml' || 'xml' || 'vue' => 'html',
     'shell' || 'sh' || 'zsh' || 'bash' || 'console' => 'bash',
     'kt' || 'kotlin' => 'kotlin',
+    'erl' => 'erlang',
     '' => 'plain',
     _ => value,
   };
@@ -59,6 +60,7 @@ class _LangRules {
     this.hashComments = false,
     this.slashComments = true,
     this.dashComments = false,
+    this.percentComments = false,
     this.dollarVariables = false,
     this.preprocessor = false,
     this.caseInsensitive = false,
@@ -69,6 +71,7 @@ class _LangRules {
   final bool hashComments;
   final bool slashComments;
   final bool dashComments;
+  final bool percentComments;
   final bool dollarVariables;
   final bool preprocessor;
   final bool caseInsensitive;
@@ -1332,6 +1335,94 @@ const Set<String> _builtinTypes = <String>{
   'False',
 };
 
+
+const Set<String> _erlangKeywords = <String>{
+  'after',
+  'and',
+  'andalso',
+  'band',
+  'begin',
+  'bnot',
+  'bor',
+  'bsl',
+  'bsr',
+  'bxor',
+  'case',
+  'catch',
+  'div',
+  'else',
+  'end',
+  'fun',
+  'if',
+  'let',
+  'maybe',
+  'not',
+  'of',
+  'or',
+  'orelse',
+  'receive',
+  'rem',
+  'try',
+  'when',
+  'xor',
+  'true',
+  'false',
+  'spec',
+  'type',
+  'callback',
+  'opaque',
+  'module',
+  'export',
+  'import',
+  'record',
+  'define',
+  'include',
+  'include_lib',
+  'ifdef',
+  'ifndef',
+  'endif',
+  'undef',
+  'behaviour',
+};
+const Set<String> _erlangTypes = <String>{
+  'any',
+  'atom',
+  'binary',
+  'bitstring',
+  'boolean',
+  'byte',
+  'char',
+  'float',
+  'fun',
+  'iodata',
+  'iolist',
+  'integer',
+  'list',
+  'map',
+  'maybe_improper_list',
+  'mfa',
+  'module',
+  'neg_integer',
+  'nil',
+  'no_return',
+  'node',
+  'non_neg_integer',
+  'none',
+  'nonempty_binary',
+  'nonempty_list',
+  'nonempty_maybe_improper_list',
+  'nonempty_string',
+  'number',
+  'pid',
+  'port',
+  'pos_integer',
+  'reference',
+  'string',
+  'term',
+  'timeout',
+  'tuple',
+};
+
 const Set<String> _rubyKeywords = <String>{
   'BEGIN',
   'END',
@@ -1475,6 +1566,12 @@ _LangRules _rulesFor(String language) => switch (language) {
     slashComments: false,
     dollarVariables: true,
   ),
+  'erlang' => const _LangRules(
+    keywords: _erlangKeywords,
+    types: _erlangTypes,
+    slashComments: false,
+    percentComments: true,
+  ),
   'sql' => const _LangRules(
     keywords: _sqlKeywords,
     types: _sqlTypes,
@@ -1542,6 +1639,12 @@ List<HandbookToken> _scan(String code, _LangRules rules, String language) {
       continue;
     }
     if (rules.hashComments && char == '#') {
+      final end = _lineEnd(code, i);
+      add(code.substring(i, end), HandbookTokenKind.comment);
+      i = end;
+      continue;
+    }
+    if (rules.percentComments && char == '%') {
       final end = _lineEnd(code, i);
       add(code.substring(i, end), HandbookTokenKind.comment);
       i = end;

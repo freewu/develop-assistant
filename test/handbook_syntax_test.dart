@@ -359,6 +359,27 @@ ECHO $name;
     expect(kindsOf(tokens, '# note'), contains(HandbookTokenKind.comment));
   });
 
+  test('Erlang：关键字、内建类型、百分号注释与原子字符串', () {
+    const code =
+        '-module(greet).\n'
+        '-export([hello/1]).\n'
+        '-spec hello(atom()) -> {ok, list()} | error.\n'
+        'hello(Name) when is_list(Name) ->\n'
+        '  % note\n'
+        '  io:format("Hello, ~s!~n", [Name]),\n'
+        '  {ok, Name};\n'
+        'hello(_) -> error.';
+    final tokens = highlightHandbookCode(code, 'erlang');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'module'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'when'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'atom'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, 'list'), contains(HandbookTokenKind.type));
+    expect(kindsOf(tokens, '"Hello, ~s!~n"'), contains(HandbookTokenKind.string));
+    expect(kindsOf(tokens, '% note'), contains(HandbookTokenKind.comment));
+    expect(kindsOf(tokens, 'ok'), isNot(contains(HandbookTokenKind.type)));
+  });
+
   test('空文本与未知语言不报错', () {
     expect(highlightHandbookCode('', 'java'), isEmpty);
     const code = 'x = 1;';

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Develop Assistant · Offline command cheatsheets, developer tools & programming handbooks",
-    "description": "Develop Assistant: a cross-platform app bundling 13,836 commands, 111 offline developer tools and 27 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
+    "description": "Develop Assistant: a cross-platform app bundling 13,836 commands, 111 offline developer tools and 28 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
   },
   "nav": {
     "features": "Features",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 platforms · fully offline",
     "title": "Develop Assistant",
     "tagline": "Command cheatsheets · developer tools · programming handbooks — all offline in one app",
-    "desc": "Ships with 13,836 commands, 111 developer tools and 27 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
+    "desc": "Ships with 13,836 commands, 111 developer tools and 28 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
     "download": "Download",
     "source": "View source",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -48,10 +48,10 @@
     },
     "handbook": {
       "title": "Offline handbooks",
-      "desc": "27 books · 3,491 tutorials and API references, from Java to Ruby, readable completely offline.",
+      "desc": "28 books · 5,113 tutorials and API references, from Java to Erlang, readable completely offline.",
       "b1": "Java (including Oracle Java 8 and Java SE 27 API), PHP, Python, C++, C, C#, Go, Rust",
       "b2": "React, Node.js, Vue, Angular, HTML, CSS, JavaScript, TypeScript",
-      "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart, Ruby",
+      "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart, Ruby, Erlang",
       "b4": "Tree on the left, article on the right, full-text search, syntax highlighting, and a usage example for every reference entry"
     },
     "experience": {
@@ -70,7 +70,7 @@
     "tools": "Tools: a wall of eight categories",
     "base64": "Base64 encoder / decoder",
     "hash": "Hash calculator",
-    "handbook": "Offline handbooks: 27 books",
+    "handbook": "Offline handbooks: 28 books",
     "handbookReading": "Reading view: tree + syntax highlighting",
     "settings": "Settings: theme, language and tray",
     "light": "Light theme",
