@@ -4535,6 +4535,55 @@ def _apply_rdoc_examples(page: dict, page_data: dict, code_lang: str = 'ruby') -
     return count
 
 
+def _apply_ebpfdocs_examples(page: dict, entries: list[dict]) -> int:
+    """把 eBPF 手册示例插入到页尾的 Example(s) 小节；没有该小节则追加新的「示例」。"""
+    blocks = page.get('blocks') or []
+    # 找到最后一个 Example/Examples 标题，且该小节为空（只有占位提示或空子标题）
+    target = None
+    for index, block in enumerate(blocks):
+        if block.get('type') != 'heading':
+            continue
+        if str(block.get('text') or '').strip() not in {'Example', 'Examples'}:
+            continue
+        level = int(block.get('level') or 2)
+        end = len(blocks)
+        for j in range(index + 1, len(blocks)):
+            nb = blocks[j]
+            if nb.get('type') == 'heading' and int(nb.get('level') or 2) <= level:
+                end = j
+                break
+        tail = blocks[index + 1:end]
+        if any(b.get('type') == 'code' for b in tail):
+            continue
+        if any(b.get('type') not in {'heading', 'note'} for b in tail):
+            continue
+        target = (index, end)
+    code_blocks: list[dict] = []
+    for entry in entries:
+        code = str(entry.get('code') or '').strip()
+        if not code:
+            continue
+        block = {
+            'type': 'code',
+            'lang': str(entry.get('lang') or 'c'),
+            'text': code,
+        }
+        title = str(entry.get('title') or '').strip()
+        if title:
+            block['title'] = title
+        code_blocks.append(block)
+    if not code_blocks:
+        return 0
+    if target is None:
+        blocks.append({'type': 'heading', 'level': 2, 'text': '示例'})
+        blocks.extend(code_blocks)
+    else:
+        index, end = target
+        blocks[index + 1:end] = code_blocks
+    page['blocks'] = blocks
+    return len(code_blocks)
+
+
 def apply_examples(books: list[dict], examples_path: Path | None = None) -> None:
     """把 tool/handbook_examples.json 里的示例代码块插入到对应参考表格之后 / RDoc 方法说明之后。"""
     path = examples_path or EXAMPLES
@@ -4545,6 +4594,16 @@ def apply_examples(books: list[dict], examples_path: Path | None = None) -> None
     added_pages = 0
     added_blocks = 0
     for book in books:
+        if book.get('style') == 'ebpfdocs':
+            book_data = data.get(book['slug']) or {}
+            for _section_title, pages in book['sections']:
+                for page in pages:
+                    entries = book_data.get(page['slug']) or []
+                    added = _apply_ebpfdocs_examples(page, entries) if entries else 0
+                    if added:
+                        added_pages += 1
+                        added_blocks += added
+            continue
         if book.get('style') in {'rdoc', 'exdoc', 'chromedocs'}:
             code_lang = {
                 'rdoc': 'ruby',

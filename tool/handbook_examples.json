@@ -46985,5 +46985,1874 @@
     "event-onUninstallLanguageRequest": "chrome.ttsEngine.onUninstallLanguageRequest.addListener((requestor, lang, uninstallOptions) => {\n  console.log(requestor.id, 'no longer needs', lang, '- immediate:', uninstallOptions.uninstallImmediately);\n  chrome.ttsEngine.updateLanguage({ lang, installStatus: 'notInstalled' });\n});"
    }
   }
+ },
+ "ebpf": {
+  "ebpf-library-libbpf-ebpf-array": [
+   {
+    "title": "__array：声明 map-in-map 的内层映射",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct inner_map {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __uint(max_entries, 16);\n    __type(key, __u32);\n    __type(value, __u64);\n} inner SEC(\".maps\");\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY_OF_MAPS);\n    __uint(max_entries, 4);\n    __type(key, __u32);\n    __array(values, struct inner_map);\n} outer SEC(\".maps\");\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-core-cast": [
+   {
+    "title": "bpf_core_cast：把指针转换为内核 BTF 类型",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    struct task_struct *task =\n        bpf_core_cast((void *)bpf_get_current_task(), struct task_struct);\n    if (task)\n        bpf_printk(\"pid=%d\\n\", task->pid);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-core-enum-value-exists": [
+   {
+    "title": "bpf_core_enum_value_exists：探测枚举值是否存在",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    if (bpf_core_enum_value_exists(enum bpf_func_id, BPF_FUNC_ringbuf_output))\n        bpf_printk(\"ringbuf_output helper available\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-core-field-exists": [
+   {
+    "title": "bpf_core_field_exists：探测字段是否存在",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    if (bpf_core_field_exists(struct task_struct, comm))\n        bpf_printk(\"task_struct has comm field\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-core-read": [
+   {
+    "title": "BPF_CORE_READ：CO-RE 读取嵌套字段",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    struct task_struct *task = (struct task_struct *)bpf_get_current_task();\n    unsigned long start_brk = BPF_CORE_READ(task, mm, start_brk);\n    bpf_printk(\"start_brk=%lx\\n\", start_brk);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-core-read-into": [
+   {
+    "title": "BPF_CORE_READ_INTO：读取嵌套字段到局部变量",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    struct task_struct *task = (struct task_struct *)bpf_get_current_task();\n    unsigned long start_brk = 0;\n    BPF_CORE_READ_INTO(&start_brk, task, mm, start_brk);\n    bpf_printk(\"start_brk=%lx\\n\", start_brk);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-core-type-exists": [
+   {
+    "title": "bpf_core_type_exists：探测内核类型是否存在",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    if (bpf_core_type_exists(struct bpf_cpumask))\n        bpf_printk(\"bpf_cpumask is available\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-for": [
+   {
+    "title": "bpf_for：编译期可展开的区间循环",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    int i;\n    bpf_for(i, 0, 5)\n        bpf_printk(\"i=%d\\n\", i);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-htons": [
+   {
+    "title": "bpf_htons：主机字节序转网络字节序",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"xdp\")\nint check_port(struct xdp_md *ctx)\n{\n    __be16 port = bpf_htons(80);\n    bpf_printk(\"network order port=0x%x\\n\", port);\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-kprobe": [
+   {
+    "title": "BPF_KPROBE：自动解析 kprobe 参数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/vfs_read\")\nint BPF_KPROBE(on_read, struct file *file, char *buf, size_t count)\n{\n    bpf_printk(\"vfs_read count=%lu\\n\", count);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-kretprobe": [
+   {
+    "title": "BPF_KRETPROBE：读取 kretprobe 返回值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kretprobe/vfs_read\")\nint BPF_KRETPROBE(on_read_ret, ssize_t ret)\n{\n    bpf_printk(\"vfs_read returned %ld\\n\", ret);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-ksym-exists": [
+   {
+    "title": "bpf_ksym_exists：探测弱符号 kfunc 是否存在",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_dynptr_from_xdp(struct xdp_md *x, u64 flags,\n                               struct bpf_dynptr *ptr__uninit) __weak __ksym;\n\nSEC(\"xdp\")\nint check_dynptr(struct xdp_md *ctx)\n{\n    if (bpf_ksym_exists(bpf_dynptr_from_xdp))\n        bpf_printk(\"dynptr_from_xdp available\\n\");\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-ksyscall": [
+   {
+    "title": "BPF_KSYSCALL：自动适配 syscall 包装函数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"ksyscall/openat\")\nint BPF_KSYSCALL(on_openat, int dfd, const char *filename, int flags)\n{\n    bpf_printk(\"openat dfd=%d flags=0x%x\\n\", dfd, flags);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-printk": [
+   {
+    "title": "bpf_printk：向 trace_pipe 打印日志",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    char comm[16];\n    bpf_get_current_comm(comm, sizeof(comm));\n    bpf_printk(\"pid=%d comm=%s\\n\", pid, comm);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-prog": [
+   {
+    "title": "BPF_PROG：普通 fentry/fexit 程序模板",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_sys_openat2\")\nint BPF_PROG(on_open, int dfd, struct filename *name)\n{\n    bpf_printk(\"open dfd=%d\\n\", dfd);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-seq-printf": [
+   {
+    "title": "BPF_SEQ_PRINTF：iterator 中输出任务信息",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"iter/task\")\nint dump_tasks(struct bpf_iter__task *ctx)\n{\n    struct seq_file *seq = ctx->meta->seq;\n    if (ctx->task)\n        BPF_SEQ_PRINTF(seq, \"pid=%d comm=%s\\n\",\n                       ctx->task->pid, ctx->task->comm);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-snprintf": [
+   {
+    "title": "BPF_SNPRINTF：格式化到字符数组",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    char buf[64];\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    BPF_SNPRINTF(buf, sizeof(buf), \"pid=%d\", pid);\n    bpf_printk(\"out=%s\\n\", buf);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-tail-call-static": [
+   {
+    "title": "bpf_tail_call_static：常量槽位 tail call",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PROG_ARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} progs SEC(\".maps\");\n\nSEC(\"xdp\")\nint tail_entry(struct xdp_md *ctx)\n{\n    bpf_tail_call_static(ctx, &progs, 0);\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-bpf-uprobe": [
+   {
+    "title": "BPF_UPROBE：解析 uprobe 参数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"uprobe//proc/self/exe:main\")\nint BPF_UPROBE(on_main, int argc, char **argv)\n{\n    bpf_printk(\"main argc=%d\\n\", argc);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-container-of": [
+   {
+    "title": "container_of：由成员指针反推外层结构体",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct elem {\n    __u64 value;\n    struct bpf_list_node node;\n};\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    struct elem e = {};\n    struct elem *p = container_of(&e.node, struct elem, node);\n    bpf_printk(\"container=%p\\n\", p);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-kconfig": [
+   {
+    "title": "__kconfig：在加载时读取内核配置",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern enum libbpf_tristate CONFIG_BPF_SYSCALL __kconfig;\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    if (CONFIG_BPF_SYSCALL == TRI_YES)\n        bpf_printk(\"CONFIG_BPF_SYSCALL=y\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-sec": [
+   {
+    "title": "SEC：声明程序段与映射定义",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} stats SEC(\".maps\");\n\nSEC(\"xdp\")\nint xdp_pass(struct xdp_md *ctx)\n{\n    __u32 key = 0;\n    __u64 *v = bpf_map_lookup_elem(&stats, &key);\n    if (v) (*v)++;\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-type": [
+   {
+    "title": "__type：声明映射键值类型",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct value {\n    __u64 count;\n    __u32 last_pid;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_HASH);\n    __uint(max_entries, 256);\n    __type(key, __u32);\n    __type(value, struct value);\n} map SEC(\".maps\");\n"
+   }
+  ],
+  "ebpf-library-libbpf-ebpf-uint": [
+   {
+    "title": "__uint：声明 BTF 风格的映射属性",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_HASH);\n    __uint(max_entries, 1024);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, __u32);\n    __type(value, __u64);\n} map SEC(\".maps\");\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-link-destroy": [
+   {
+    "title": "bpf_link__destroy：销毁链接并分离程序",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_link *link = NULL; /* 由 attach 返回 */\n    if (link) {\n        bpf_link__destroy(link);\n        link = NULL;\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-create": [
+   {
+    "title": "bpf_map_create：直接调用 bpf 系统调用创建映射",
+    "lang": "c",
+    "code": "#include <bpf/bpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    int fd = bpf_map_create(BPF_MAP_TYPE_HASH, \"counts\",\n                            sizeof(__u32), sizeof(__u64), 1024, NULL);\n    if (fd < 0) {\n        fprintf(stderr, \"bpf_map_create failed\\n\");\n        return 1;\n    }\n    printf(\"map fd=%d\\n\", fd);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-delete-elem": [
+   {
+    "title": "bpf_map__delete_elem：删除 map 中的键",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    bpf_object__load(obj);\n    struct bpf_map *map = bpf_object__find_map_by_name(obj, \"counts\");\n    __u32 key = 0;\n    if (map)\n        bpf_map__delete_elem(map, &key, sizeof(key), 0);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-delete-elem-2": [
+   {
+    "title": "bpf_map_delete_elem：用 fd 删除映射项",
+    "lang": "c",
+    "code": "#include <bpf/bpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    int map_fd = 0; /* 替换为有效 map fd */\n    __u32 key = 0;\n    if (bpf_map_delete_elem(map_fd, &key) == 0)\n        printf(\"deleted\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-lookup-elem": [
+   {
+    "title": "bpf_map__lookup_elem：按映射对象查询值",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    bpf_object__load(obj);\n    struct bpf_map *map = bpf_object__find_map_by_name(obj, \"counts\");\n    __u32 key = 0;\n    __u64 value = 0;\n    if (map && bpf_map__lookup_elem(map, &key, sizeof(key),\n                                   &value, sizeof(value), 0) == 0)\n        printf(\"value=%llu\\n\", value);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-lookup-elem-2": [
+   {
+    "title": "bpf_map_lookup_elem：用 fd 直接查询映射",
+    "lang": "c",
+    "code": "#include <bpf/bpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    int map_fd = 0; /* 替换为有效 map fd */\n    __u32 key = 0;\n    __u64 value = 0;\n    if (bpf_map_lookup_elem(map_fd, &key, &value) == 0)\n        printf(\"value=%llu\\n\", value);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-pin": [
+   {
+    "title": "bpf_map__pin：把映射固定到 bpffs",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    bpf_object__load(obj);\n    struct bpf_map *map = bpf_object__find_map_by_name(obj, \"counts\");\n    int err = map ? bpf_map__pin(map, \"/sys/fs/bpf/counts\") : -1;\n    if (err)\n        fprintf(stderr, \"pin failed\\n\");\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-unpin": [
+   {
+    "title": "bpf_map__unpin：取消映射 pin",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_map *map = NULL; /* 来自已加载的 bpf_object */\n    if (map && bpf_map__unpin(map, \"/sys/fs/bpf/counts\"))\n        fprintf(stderr, \"unpin failed\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-update-elem": [
+   {
+    "title": "bpf_map__update_elem：更新 map 中的键值",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    bpf_object__load(obj);\n    struct bpf_map *map = bpf_object__find_map_by_name(obj, \"counts\");\n    __u32 key = 0;\n    __u64 value = 100;\n    if (map)\n        bpf_map__update_elem(map, &key, sizeof(key),\n                             &value, sizeof(value), BPF_ANY);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-map-update-elem-2": [
+   {
+    "title": "bpf_map_update_elem：用 fd 更新映射项",
+    "lang": "c",
+    "code": "#include <bpf/bpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    int map_fd = 0; /* 替换为有效 map fd */\n    __u32 key = 0;\n    __u64 value = 1;\n    if (bpf_map_update_elem(map_fd, &key, &value, BPF_ANY) == 0)\n        printf(\"updated\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-attach-skeleton": [
+   {
+    "title": "bpf_object__attach_skeleton：挂载 skeleton 内全部程序",
+    "lang": "c",
+    "code": "#include \"prog.skel.h\"\n#include <stdio.h>\n\nint main(void)\n{\n    struct prog_bpf *skel = prog_bpf__open_and_load();\n    if (!skel)\n        return 1;\n    int err = prog_bpf__attach(skel);\n    if (err) {\n        fprintf(stderr, \"attach skeleton failed: %d\\n\", err);\n        prog_bpf__destroy(skel);\n        return 1;\n    }\n    prog_bpf__destroy(skel);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-close": [
+   {
+    "title": "bpf_object__close：关闭并卸载 BPF 目标",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    bpf_object__load(obj);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-destroy-skeleton": [
+   {
+    "title": "bpf_object__destroy_skeleton：销毁 skeleton 资源",
+    "lang": "c",
+    "code": "#include \"prog.skel.h\"\n#include <stdio.h>\n\nint main(void)\n{\n    struct prog_bpf *skel = prog_bpf__open_and_load();\n    if (skel)\n        prog_bpf__destroy(skel);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-find-map-fd-by-name": [
+   {
+    "title": "bpf_object__find_map_fd_by_name：按名称获取映射 fd",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    bpf_object__load(obj);\n    int fd = bpf_object__find_map_fd_by_name(obj, \"counts\");\n    if (fd >= 0)\n        printf(\"map fd=%d\\n\", fd);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-find-program-by-name": [
+   {
+    "title": "bpf_object__find_program_by_name：按函数名查找程序",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"handle_open\");\n    if (prog)\n        printf(\"section=%s\\n\", bpf_program__section_name(prog));\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-load": [
+   {
+    "title": "bpf_object__load：验证并加载 BPF 目标",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    int err = bpf_object__load(obj);\n    if (err) {\n        fprintf(stderr, \"load failed: %d\\n\", err);\n        bpf_object__close(obj);\n        return 1;\n    }\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-load-skeleton": [
+   {
+    "title": "bpf_object__load_skeleton：加载 skeleton",
+    "lang": "c",
+    "code": "#include \"prog.skel.h\"\n#include <stdio.h>\n\nint main(void)\n{\n    struct prog_bpf *skel = prog_bpf__open();\n    if (!skel)\n        return 1;\n    int err = prog_bpf__load(skel);\n    if (err) {\n        fprintf(stderr, \"load skeleton failed: %d\\n\", err);\n        prog_bpf__destroy(skel);\n        return 1;\n    }\n    prog_bpf__destroy(skel);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-open-file": [
+   {
+    "title": "bpf_object__open_file：打开 BPF 目标文件",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    long err = libbpf_get_error(obj);\n    if (err) {\n        fprintf(stderr, \"open failed: %ld\\n\", err);\n        return 1;\n    }\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-object-open-skeleton": [
+   {
+    "title": "bpf_object__open_skeleton：打开生成器生成的 skeleton",
+    "lang": "c",
+    "code": "#include \"prog.skel.h\"\n#include <stdio.h>\n\nint main(void)\n{\n    struct prog_bpf *skel = prog_bpf__open();\n    if (!skel) {\n        fprintf(stderr, \"open skeleton failed\\n\");\n        return 1;\n    }\n    prog_bpf__destroy(skel);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach": [
+   {
+    "title": "bpf_program__attach：自动按程序类型挂载",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"handle_open\");\n    struct bpf_link *link = prog ? bpf_program__attach(prog) : NULL;\n    if (libbpf_get_error(link))\n        fprintf(stderr, \"attach failed\\n\");\n    else\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-cgroup": [
+   {
+    "title": "bpf_program__attach_cgroup：挂载到 cgroup",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <fcntl.h>\n#include <stdio.h>\n#include <unistd.h>\n\nint main(void)\n{\n    int cgroup_fd = open(\"/sys/fs/cgroup\", O_RDONLY | O_DIRECTORY);\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (cgroup_fd < 0 || libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"egress_filter\");\n    struct bpf_link *link = bpf_program__attach_cgroup(prog, cgroup_fd);\n    if (!libbpf_get_error(link))\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    close(cgroup_fd);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-freplace": [
+   {
+    "title": "bpf_program__attach_freplace：扩展替换已有程序",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"replace_prog\");\n    struct bpf_link *link = bpf_program__attach_freplace(\n        prog, 0, \"target_prog\");\n    if (!libbpf_get_error(link))\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-kprobe-opts": [
+   {
+    "title": "bpf_program__attach_kprobe_opts：挂载 kprobe 并带选项",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"handle_open\");\n    struct bpf_kprobe_opts opts = {\n        .retprobe = false,\n    };\n    struct bpf_link *link = bpf_program__attach_kprobe_opts(\n        prog, \"do_sys_openat2\", &opts);\n    if (libbpf_get_error(link))\n        fprintf(stderr, \"attach kprobe failed\\n\");\n    else\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-lsm": [
+   {
+    "title": "bpf_program__attach_lsm：挂载 LSM 程序",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"on_file_open\");\n    struct bpf_link *link = bpf_program__attach_lsm(prog);\n    if (!libbpf_get_error(link))\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-raw-tracepoint": [
+   {
+    "title": "bpf_program__attach_raw_tracepoint：挂载 raw tracepoint",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"on_sys_enter\");\n    struct bpf_link *link = bpf_program__attach_raw_tracepoint(\n        prog, \"sys_enter\");\n    if (!libbpf_get_error(link))\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-tcx": [
+   {
+    "title": "bpf_program__attach_tcx：把 TCX 程序挂到网卡",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"tc_ingress\");\n    struct bpf_link *link = bpf_program__attach_tcx(\n        prog, 2, BPF_TCX_INGRESS);\n    if (!libbpf_get_error(link))\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-tracepoint": [
+   {
+    "title": "bpf_program__attach_tracepoint：挂载 tracepoint",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"on_sys_enter\");\n    struct bpf_link *link = bpf_program__attach_tracepoint(\n        prog, \"syscalls\", \"sys_enter_openat\");\n    if (!libbpf_get_error(link))\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-uprobe-opts": [
+   {
+    "title": "bpf_program__attach_uprobe_opts：带选项挂载 uprobe",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"on_main\");\n    struct bpf_uprobe_opts opts = {\n        .func_name = \"main\",\n        .retprobe = false,\n    };\n    struct bpf_link *link = bpf_program__attach_uprobe_opts(\n        prog, -1, \"/proc/self/exe\", 0, &opts);\n    if (!libbpf_get_error(link))\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-attach-xdp": [
+   {
+    "title": "bpf_program__attach_xdp：把程序挂到网卡",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj) || bpf_object__load(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"xdp_drop\");\n    struct bpf_link *link = bpf_program__attach_xdp(prog, 2); /* ifindex=2 */\n    if (libbpf_get_error(link))\n        fprintf(stderr, \"attach xdp failed\\n\");\n    else\n        bpf_link__destroy(link);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-bpf-program-set-autoload": [
+   {
+    "title": "bpf_program__set_autoload：按需禁用程序自动加载",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct bpf_object *obj = bpf_object__open_file(\"prog.bpf.o\", NULL);\n    if (libbpf_get_error(obj))\n        return 1;\n    struct bpf_program *prog =\n        bpf_object__find_program_by_name(obj, \"optional_prog\");\n    if (prog)\n        bpf_program__set_autoload(prog, false);\n    bpf_object__load(obj);\n    bpf_object__close(obj);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-libbpf-num-possible-cpus": [
+   {
+    "title": "libbpf_num_possible_cpus：读取每 CPU map 值",
+    "lang": "c",
+    "code": "#include <bpf/bpf.h>\n#include <bpf/libbpf.h>\n#include <stdio.h>\n#include <stdlib.h>\n\nint main(void)\n{\n    int map_fd = 0; /* 每 CPU map fd */\n    int ncpu = libbpf_num_possible_cpus();\n    if (ncpu < 0)\n        return 1;\n    __u64 *values = calloc(ncpu, sizeof(__u64));\n    __u32 key = 0;\n    if (values && bpf_map_lookup_elem(map_fd, &key, values) == 0) {\n        __u64 total = 0;\n        for (int i = 0; i < ncpu; i++)\n            total += values[i];\n        printf(\"total=%llu\\n\", total);\n    }\n    free(values);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libbpf-userspace-libbpf-probe-bpf-helper": [
+   {
+    "title": "libbpf_probe_bpf_helper：探测内核是否支持 helper",
+    "lang": "c",
+    "code": "#include <bpf/libbpf.h>\n#include <stdio.h>\n\nint main(void)\n{\n    int supported = libbpf_probe_bpf_helper(\n        BPF_PROG_TYPE_SOCKET_FILTER, BPF_FUNC_map_lookup_elem, NULL);\n    printf(\"map_lookup_elem supported=%d\\n\", supported);\n    return supported < 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libxdp-functions-xdp-multiprog-get-from-ifindex": [
+   {
+    "title": "xdp_multiprog__get_from_ifindex：列出一张网卡上的 XDP 程序",
+    "lang": "c",
+    "code": "#include <xdp/libxdp.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct xdp_multiprog *mp = xdp_multiprog__get_from_ifindex(2);\n    if (libxdp_get_error(mp)) {\n        fprintf(stderr, \"no xdp program on ifindex 2\\n\");\n        return 1;\n    }\n    struct xdp_program *p = NULL;\n    while ((p = xdp_multiprog__next_prog(p, mp)))\n        printf(\"prog=%s run_prio=%u\\n\",\n               xdp_program__name(p), xdp_program__run_prio(p));\n    xdp_multiprog__close(mp);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libxdp-functions-xdp-program-open-file": [
+   {
+    "title": "xdp_program__open_file：打开 XDP 程序文件",
+    "lang": "c",
+    "code": "#include <xdp/libxdp.h>\n#include <stdio.h>\n\nint main(void)\n{\n    struct xdp_program *prog = xdp_program__open_file(\n        \"prog.bpf.o\", \"xdp_prog\", NULL);\n    if (libxdp_get_error(prog)) {\n        fprintf(stderr, \"open xdp program failed\\n\");\n        return 1;\n    }\n    printf(\"run prio=%u\\n\", xdp_program__run_prio(prog));\n    xdp_program__close(prog);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libxdp-functions-xsk-ring-cons-peek": [
+   {
+    "title": "xsk_ring_cons__peek：查看 RX/完成环是否有数据",
+    "lang": "c",
+    "code": "#include <xdp/xsk.h>\n#include <stdio.h>\n\nvoid recv_packets(struct xsk_socket *xsk, struct xsk_ring_prod *fill,\n                  struct xsk_ring_cons *comp, struct xsk_ring_cons *rx)\n{\n    __u32 idx;\n    __u32 count = xsk_ring_cons__peek(comp, 64, &idx);\n    if (count)\n        xsk_ring_cons__release(comp, count);\n    count = xsk_ring_cons__peek(rx, 64, &idx);\n    if (count) {\n        /* 处理接收到的描述符后归还到 fill 环 */\n        xsk_ring_cons__release(rx, count);\n    }\n}\n"
+   }
+  ],
+  "ebpf-library-libxdp-functions-xsk-ring-prod-reserve": [
+   {
+    "title": "xsk_ring_prod__reserve：向 TX/填充环预留槽位",
+    "lang": "c",
+    "code": "#include <xdp/xsk.h>\n#include <stdio.h>\n\nint send_packet(struct xsk_socket *xsk, struct xsk_ring_prod *ring,\n                struct xsk_ring_cons *comp)\n{\n    __u32 idx;\n    if (xsk_ring_prod__reserve(ring, 1, &idx) != 1)\n        return 0;\n    /* 填充 desc 后调用 xsk_ring_prod__submit(ring, 1) */\n    return 1;\n}\n"
+   }
+  ],
+  "ebpf-library-libxdp-functions-xsk-socket-create": [
+   {
+    "title": "xsk_socket__create：把 AF_XDP socket 绑定到网卡队列",
+    "lang": "c",
+    "code": "#include <xdp/xsk.h>\n#include <stdio.h>\n\nint create_xsk(const char *ifname, __u32 queue_id)\n{\n    struct xsk_umem *umem = NULL; /* 由 xsk_umem__create 创建 */\n    struct xsk_socket *xsk = NULL;\n    struct xsk_ring_cons rx;\n    struct xsk_ring_prod tx;\n    struct xsk_socket_config cfg = {\n        .rx_size = 2048,\n        .tx_size = 2048,\n        .libbpf_flags = XSK_LIBBPF_FLAGS__INHIBIT_PROG_LOAD,\n    };\n    int ret = xsk_socket__create(&xsk, ifname, queue_id, umem,\n                                 &rx, &tx, &cfg);\n    if (ret) {\n        fprintf(stderr, \"xsk_socket__create failed: %d\\n\", ret);\n        return ret;\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-libxdp-functions-xsk-umem-create": [
+   {
+    "title": "xsk_umem__create：创建 AF_XDP UMEM",
+    "lang": "c",
+    "code": "#include <xdp/xsk.h>\n#include <stdio.h>\n#include <sys/mman.h>\n\n#define NUM_FRAMES 4096\n#define FRAME_SIZE 4096\n\nint main(void)\n{\n    void *buffer = mmap(NULL, NUM_FRAMES * FRAME_SIZE,\n                        PROT_READ | PROT_WRITE,\n                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);\n    if (buffer == MAP_FAILED)\n        return 1;\n    struct xsk_umem *umem;\n    struct xsk_ring_prod fill;\n    struct xsk_ring_cons comp;\n    struct xsk_umem_config cfg = {\n        .fill_size = 2048,\n        .comp_size = 2048,\n        .frame_size = FRAME_SIZE,\n        .frame_headroom = 0,\n    };\n    int ret = xsk_umem__create(&umem, buffer,\n        (__u64)NUM_FRAMES * FRAME_SIZE, &fill, &comp, &cfg);\n    if (ret) {\n        fprintf(stderr, \"xsk_umem__create failed: %d\\n\", ret);\n        return 1;\n    }\n    xsk_umem__delete(umem);\n    return 0;\n}\n"
+   }
+  ],
+  "ebpf-library-scx-bpf-struct-ops": [
+   {
+    "title": "BPF_STRUCT_OPS：定义 struct_ops 回调函数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <scx/common.bpf.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\ns32 BPF_STRUCT_OPS(my_select_cpu, struct task_struct *p,\n                   s32 prev_cpu, u64 wake_flags)\n{\n    return prev_cpu;\n}\n\nSCX_OPS_DEFINE(my_ops,\n    .select_cpu = (void *)my_select_cpu,\n    .name = \"my_ops\",\n);\n"
+   }
+  ],
+  "ebpf-library-scx-scx-bpf-dsq-insert": [
+   {
+    "title": "scx_bpf_dsq_insert：把任务插入本地 DSQ",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <scx/common.bpf.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nvoid BPF_STRUCT_OPS(demo_enqueue, struct task_struct *p, u64 enq_flags)\n{\n    scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL, SCX_SLICE_DFL, enq_flags);\n}\n"
+   }
+  ],
+  "ebpf-library-scx-scx-bpf-dsq-insert-vtime": [
+   {
+    "title": "scx_bpf_dsq_insert_vtime：按 vtime 插入任务",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <scx/common.bpf.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nvoid BPF_STRUCT_OPS(demo_enqueue_vtime, struct task_struct *p, u64 enq_flags)\n{\n    u64 vtime = p->scx.dsq_vtime;\n    scx_bpf_dsq_insert_vtime(p, SCX_DSQ_LOCAL, SCX_SLICE_DFL,\n                             vtime, enq_flags);\n}\n"
+   }
+  ],
+  "ebpf-library-scx-scx-bpf-dsq-move-to-local": [
+   {
+    "title": "scx_bpf_dsq_move_to_local：把本地 DSQ 任务交给 CPU",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <scx/common.bpf.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nvoid BPF_STRUCT_OPS(demo_dispatch, s32 cpu, struct task_struct *prev)\n{\n    scx_bpf_dsq_move_to_local(SCX_DSQ_LOCAL, 0);\n}\n"
+   }
+  ],
+  "ebpf-library-scx-scx-bpf-reenqueue-local": [
+   {
+    "title": "scx_bpf_reenqueue_local：把本地任务重新入队",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <scx/common.bpf.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nvoid BPF_STRUCT_OPS(demo_running, struct task_struct *p)\n{\n    scx_bpf_reenqueue_local();\n}\n"
+   }
+  ],
+  "ebpf-library-scx-scx-ops-define": [
+   {
+    "title": "SCX_OPS_DEFINE：定义并注册 sched_ext 调度器",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <scx/common.bpf.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\ns32 BPF_STRUCT_OPS(demo_select_cpu, struct task_struct *p, s32 prev_cpu, u64 wake_flags)\n{\n    return scx_bpf_select_cpu_dfl(p, prev_cpu, wake_flags, &p->scx.slice);\n}\n\nvoid BPF_STRUCT_OPS(demo_enqueue, struct task_struct *p, u64 enq_flags)\n{\n    scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL, SCX_SLICE_DFL, enq_flags);\n}\n\nvoid BPF_STRUCT_OPS(demo_dispatch, s32 cpu, struct task_struct *prev)\n{\n    scx_bpf_dsq_move_to_local(SCX_DSQ_LOCAL, 0);\n}\n\nSCX_OPS_DEFINE(demo_ops,\n    .select_cpu = (void *)demo_select_cpu,\n    .enqueue = (void *)demo_enqueue,\n    .dispatch = (void *)demo_dispatch,\n    .name = \"demo\",\n);\n"
+   }
+  ],
+  "linux-concepts-maps": [
+   {
+    "title": "Maps：定义、更新并读取一个计数 map",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} counts SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint count_open(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    __u64 *v = bpf_map_lookup_elem(&counts, &pid);\n    if (v)\n        __sync_fetch_and_add(v, 1);\n    else {\n        __u64 one = 1;\n        bpf_map_update_elem(&counts, &pid, &one, BPF_NOEXIST);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-concepts-pinning": [
+   {
+    "title": "Pinning：用 bpftool 创建并查看 pinned map",
+    "lang": "bash",
+    "code": "bpftool map create /sys/fs/bpf/counts type hash key 4 value 8 entries 1024 name counts\nbpftool map show pinned /sys/fs/bpf/counts\nls -l /sys/fs/bpf/\nrm /sys/fs/bpf/counts\n"
+   }
+  ],
+  "linux-concepts-tail-calls": [
+   {
+    "title": "Tail calls：通过 prog_array 跳转到第二段 XDP 程序",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PROG_ARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} progs SEC(\".maps\");\n\nSEC(\"xdp\")\nint tail_entry(struct xdp_md *ctx)\n{\n    bpf_tail_call(ctx, &progs, 0);\n    return XDP_PASS;\n}\n\nSEC(\"xdp\")\nint tail_target(struct xdp_md *ctx)\n{\n    bpf_printk(\"reached tail target\\n\");\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-check-mtu": [
+   {
+    "title": "bpf_check_mtu：检查路径 MTU",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"xdp\")\nint check_mtu(struct xdp_md *ctx)\n{\n    __u32 mtu = 0;\n    long ret = bpf_check_mtu(ctx, 0, &mtu, 0, 0);\n    if (ret == 0)\n        bpf_printk(\"mtu=%u\\n\", mtu);\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-copy-from-user": [
+   {
+    "title": "bpf_copy_from_user：从用户态拷贝数据",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    char buf[32] = {};\n    /* 在可睡眠上下文中读取用户态地址 */\n    bpf_copy_from_user(buf, sizeof(buf), (const void *)0);\n    bpf_printk(\"len=%d\\n\", buf[0]);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-copy-from-user-task": [
+   {
+    "title": "bpf_copy_from_user_task：从指定任务拷贝用户内存",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    char buf[32] = {};\n    bpf_copy_from_user_task(buf, sizeof(buf), (const void *)0, task, 0);\n    bpf_printk(\"len=%d\\n\", buf[0]);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-csum-diff": [
+   {
+    "title": "bpf_csum_diff：增量计算校验和",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint update_csum(struct __sk_buff *skb)\n{\n    __be32 from = bpf_htons(0x1234);\n    __wsum sum = bpf_csum_diff(0, 0, &from, sizeof(from), 0);\n    bpf_printk(\"csum=%x\\n\", sum);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-current-task-under-cgroup": [
+   {
+    "title": "bpf_current_task_under_cgroup：判断任务是否属于目标 cgroup",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CGROUP_ARRAY);\n    __uint(max_entries, 2);\n    __type(key, __u32);\n    __type(value, __u32);\n} cgroups SEC(\".maps\");\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    if (bpf_current_task_under_cgroup(&cgroups, 0))\n        bpf_printk(\"task is in target cgroup\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-d-path": [
+   {
+    "title": "bpf_d_path：取得文件路径字符串",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"lsm/file_open\")\nint BPF_PROG(on_open, struct file *file)\n{\n    char buf[256];\n    long len = bpf_d_path(&file->f_path, buf, sizeof(buf));\n    if (len > 0)\n        bpf_printk(\"path=%s\\n\", buf);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-fib-lookup": [
+   {
+    "title": "bpf_fib_lookup：XDP 中查询路由并重定向",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"xdp\")\nint fib_redirect(struct xdp_md *ctx)\n{\n    struct bpf_fib_lookup params = {\n        .family = AF_INET,\n        .l4_protocol = IPPROTO_TCP,\n    };\n    /* 从报文解析出源/目的 IP、端口后填入 params.ipv4_src 等字段 */\n    long ret = bpf_fib_lookup(ctx, &params, sizeof(params), 0);\n    if (ret == BPF_FIB_LKUP_RET_SUCCESS)\n        return bpf_redirect(params.ifindex, 0);\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-find-vma": [
+   {
+    "title": "bpf_find_vma：查找任务地址对应的 VMA",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstatic long vma_cb(struct task_struct *task, struct vm_area_struct *vma, void *ctx)\n{\n    bpf_printk(\"vma start=%lx end=%lx\\n\", vma->vm_start, vma->vm_end);\n    return 1;\n}\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    bpf_find_vma(task, 0x400000, vma_cb, NULL, 0);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-branch-snapshot": [
+   {
+    "title": "bpf_get_branch_snapshot：读取 LBR 分支记录",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"perf_event\")\nint branch_snapshot(struct bpf_perf_event_data *ctx)\n{\n    struct perf_branch_entry entries[16];\n    long n = bpf_get_branch_snapshot(entries, sizeof(entries), 0);\n    if (n > 0)\n        bpf_printk(\"branch entries=%ld\\n\", n);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-cgroup-classid": [
+   {
+    "title": "bpf_get_cgroup_classid：读取 skb 的 net_cls classid",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint tc_classid(struct __sk_buff *skb)\n{\n    __u32 classid = bpf_get_cgroup_classid(skb);\n    bpf_printk(\"classid=%u\\n\", classid);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-current-ancestor-cgroup-id": [
+   {
+    "title": "bpf_get_current_ancestor_cgroup_id：读取祖先 cgroup ID",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    __u64 id = bpf_get_current_ancestor_cgroup_id(1);\n    bpf_printk(\"ancestor cgroup id=%llu\\n\", id);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-current-cgroup-id": [
+   {
+    "title": "bpf_get_cgroup_id：打印当前任务的 cgroup ID",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    __u64 id = bpf_get_current_cgroup_id();\n    bpf_printk(\"current cgroup id=%llu\\n\", id);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-current-comm": [
+   {
+    "title": "bpf_get_current_comm：读取当前进程名",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    char comm[16];\n    bpf_get_current_comm(comm, sizeof(comm));\n    bpf_printk(\"comm=%s\\n\", comm);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-current-pid-tgid": [
+   {
+    "title": "bpf_get_current_pid_tgid：读取当前 pid 与 tgid",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u64 id = bpf_get_current_pid_tgid();\n    __u32 pid = id >> 32;\n    __u32 tgid = (__u32)id;\n    bpf_printk(\"pid=%u tgid=%u\\n\", pid, tgid);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-current-task": [
+   {
+    "title": "bpf_get_current_task：取得当前 task 指针",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    struct task_struct *task = (struct task_struct *)bpf_get_current_task();\n    bpf_printk(\"task=%p\\n\", task);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-current-task-btf": [
+   {
+    "title": "bpf_get_current_task_btf：获取当前 task 的 BTF 指针",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    if (task)\n        bpf_printk(\"pid=%d comm=%s\\n\", task->pid, task->comm);\n    return 0;\n}\n"
+   },
+   {
+    "title": "bpf_get_current_task_btf：取得 BTF 类型化的 task 指针",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    bpf_printk(\"pid=%d comm=%s\\n\", task->pid, task->comm);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-current-uid-gid": [
+   {
+    "title": "bpf_get_current_uid_gid：读取当前 uid 与 gid",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u64 uid = bpf_get_current_uid_gid() >> 32;\n    __u32 gid = (__u32)bpf_get_current_uid_gid();\n    bpf_printk(\"uid=%llu gid=%u\\n\", uid, gid);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-func-arg": [
+   {
+    "title": "bpf_get_func_arg：通过寄存器序号读取参数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_sys_openat2\")\nint BPF_PROG(on_open, int dfd, struct filename *name)\n{\n    __u64 arg = 0;\n    if (bpf_get_func_arg(ctx, 0, &arg) == 0)\n        bpf_printk(\"dfd register=%llu\\n\", arg);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-func-arg-cnt": [
+   {
+    "title": "bpf_get_func_arg_cnt：获取被追踪函数参数个数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_sys_openat2\")\nint BPF_PROG(on_open, int dfd, struct filename *name)\n{\n    long cnt = bpf_get_func_arg_cnt(ctx);\n    bpf_printk(\"arg count=%ld\\n\", cnt);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-func-ip": [
+   {
+    "title": "bpf_get_func_ip：fentry 中获取被追踪函数地址",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_sys_openat2\")\nint BPF_PROG(on_open, int dfd, struct filename *name)\n{\n    __u64 ip = bpf_get_func_ip(ctx);\n    bpf_printk(\"func ip=%llx dfd=%d\\n\", ip, dfd);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-func-ret": [
+   {
+    "title": "bpf_get_func_ret：fexit 中读取返回值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fexit/do_sys_openat2\")\nint BPF_PROG(on_open_exit, int dfd, struct filename *name, long ret)\n{\n    __u64 value = 0;\n    if (bpf_get_func_ret(ctx, &value) == 0)\n        bpf_printk(\"ret=%lld\\n\", (long)value);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-hash-recalc": [
+   {
+    "title": "bpf_get_hash_recalc：获取 skb 哈希",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint print_hash(struct __sk_buff *skb)\n{\n    __u32 hash = bpf_get_hash_recalc(skb);\n    bpf_printk(\"skb hash=0x%x\\n\", hash);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-local-storage": [
+   {
+    "title": "bpf_get_local_storage：获取 cgroup 本地存储",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CGROUP_STORAGE);\n    __type(key, struct bpf_cgroup_storage_key);\n    __type(value, __u64);\n} cgrp_storage SEC(\".maps\");\n\nSEC(\"cgroup_skb/egress\")\nint count_egress(struct __sk_buff *skb)\n{\n    __u64 *cnt = bpf_get_local_storage(&cgrp_storage, 0);\n    if (cnt)\n        __sync_fetch_and_add(cnt, 1);\n    return 1;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-netns-cookie": [
+   {
+    "title": "bpf_get_netns_cookie：获取网络命名空间 cookie",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"xdp\")\nint netns_cookie(struct xdp_md *ctx)\n{\n    __u64 cookie = bpf_get_netns_cookie(ctx);\n    bpf_printk(\"netns cookie=%llu\\n\", cookie);\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-ns-current-pid-tgid": [
+   {
+    "title": "bpf_get_ns_current_pid_tgid：转换到指定命名空间 PID",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint ns_pid(void *ctx)\n{\n    struct bpf_pidns_info info = {};\n    /* dev/ino 可由用户态 stat(\"/proc/self/ns/pid\") 后通过 map 传入 */\n    if (bpf_get_ns_current_pid_tgid(0, 0, &info, sizeof(info)) == 0)\n        bpf_printk(\"ns pid=%u tgid=%u\\n\", info.pid, info.tgid);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-numa-node-id": [
+   {
+    "title": "bpf_get_numa_node_id：读取当前 CPU 所在 NUMA 节点",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    long node = bpf_get_numa_node_id();\n    bpf_printk(\"numa node=%ld\\n\", node);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-prandom-u32": [
+   {
+    "title": "bpf_get_prandom_u32：生成伪随机数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u32 r = bpf_get_prandom_u32();\n    bpf_printk(\"random=%u\\n\", r);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-retval": [
+   {
+    "title": "bpf_get_retval：读取 cgroup 程序当前返回值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup/sysctl\")\nint log_retval(struct bpf_sysctl *ctx)\n{\n    int ret = bpf_get_retval();\n    bpf_printk(\"current retval=%d write=%d\\n\", ret, ctx->write);\n    return 1;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-route-realm": [
+   {
+    "title": "bpf_get_route_realm：读取路由 realm",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint tc_realm(struct __sk_buff *skb)\n{\n    __u32 realm = bpf_get_route_realm(skb);\n    bpf_printk(\"realm=%u\\n\", realm);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-smp-processor-id": [
+   {
+    "title": "bpf_get_smp_processor_id：读取当前 CPU 编号",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u32 cpu = bpf_get_smp_processor_id();\n    bpf_printk(\"cpu=%u\\n\", cpu);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-socket-cookie": [
+   {
+    "title": "bpf_get_socket_cookie：记录连接的 cookie",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup_skb/egress\")\nint print_cookie(struct __sk_buff *skb)\n{\n    __u64 cookie = bpf_get_socket_cookie(skb);\n    bpf_printk(\"socket cookie=%llu\\n\", cookie);\n    return 1;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-socket-uid": [
+   {
+    "title": "bpf_get_socket_uid：按 socket UID 过滤",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup_skb/egress\")\nint filter_uid(struct __sk_buff *skb)\n{\n    __u32 uid = bpf_get_socket_uid(skb);\n    if (uid == 1000)\n        return 0; /* 丢弃 uid=1000 的出包 */\n    return 1;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-stack": [
+   {
+    "title": "bpf_get_stack：perf_event 中读取内核栈",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"perf_event\")\nint sample_stack(struct bpf_perf_event_data *ctx)\n{\n    __u64 ips[16];\n    long n = bpf_get_stack(ctx, ips, sizeof(ips), 0);\n    if (n > 0)\n        bpf_printk(\"stack bytes=%ld top=%llx\\n\", n, ips[0]);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-stackid": [
+   {
+    "title": "bpf_get_stackid：获取栈 ID",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_STACK_TRACE);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} stacks SEC(\".maps\");\n\nSEC(\"perf_event\")\nint sample_stack(void *ctx)\n{\n    int id = bpf_get_stackid(ctx, &stacks, 0);\n    if (id >= 0)\n        bpf_printk(\"stackid=%d\\n\", id);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-get-task-stack": [
+   {
+    "title": "bpf_get_task_stack：采集指定 task 的调用栈",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint BPF_KPROBE(on_exit, long code)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    __u64 ips[16];\n    long n = bpf_get_task_stack(task, ips, sizeof(ips), 0);\n    if (n > 0)\n        bpf_printk(\"bytes=%ld top=%llx\\n\", n, ips[0]);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-inode-storage-delete": [
+   {
+    "title": "bpf_inode_storage_delete：删除 inode 存储",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_INODE_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, __u64);\n} inode_storage SEC(\".maps\");\n\nSEC(\"lsm/inode_unlink\")\nint BPF_PROG(on_unlink, struct inode *dir, struct dentry *dentry)\n{\n    if (dentry->d_inode)\n        bpf_inode_storage_delete(&inode_storage, dentry->d_inode);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-inode-storage-get": [
+   {
+    "title": "bpf_inode_storage_get：为 inode 创建计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_INODE_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, __u64);\n} inode_storage SEC(\".maps\");\n\nSEC(\"lsm/file_open\")\nint BPF_PROG(on_open, struct file *file)\n{\n    __u64 one = 1;\n    bpf_inode_storage_get(&inode_storage, file->f_inode, &one,\n                          BPF_LOCAL_STORAGE_GET_F_CREATE);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-ktime-get-ns": [
+   {
+    "title": "bpf_ktime_get_ns：读取单调时钟纳秒",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u64 now = bpf_ktime_get_ns();\n    bpf_printk(\"now=%llu\\n\", now);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-ktime-get-tai-ns": [
+   {
+    "title": "bpf_ktime_get_tai_ns：打印 TAI 时间戳",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    __u64 ts = bpf_ktime_get_tai_ns();\n    bpf_printk(\"TAI ns=%llu\\n\", ts);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-l3-csum-replace": [
+   {
+    "title": "bpf_l3_csum_replace：重写三层校验和",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint fix_ip_csum(struct __sk_buff *skb)\n{\n    /* 假设修改了 IP 头中的某个字段，需要同步更新校验和 */\n    bpf_l3_csum_replace(skb, 10, 0, 1, 2);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-l4-csum-replace": [
+   {
+    "title": "bpf_l4_csum_replace：重写四层校验和",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint fix_tcp_csum(struct __sk_buff *skb)\n{\n    bpf_l4_csum_replace(skb, 16, 0, 1, 2);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-map-delete-elem": [
+   {
+    "title": "bpf_map_delete_elem：删除映射项",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} counts SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    bpf_map_delete_elem(&counts, &pid);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-map-lookup-elem": [
+   {
+    "title": "bpf_map_lookup_elem：查询映射值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} counts SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    __u64 *v = bpf_map_lookup_elem(&counts, &pid);\n    if (v)\n        bpf_printk(\"pid=%u count=%llu\\n\", pid, *v);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-map-update-elem": [
+   {
+    "title": "bpf_map_update_elem：插入或更新映射项",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} counts SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    __u64 one = 1;\n    bpf_map_update_elem(&counts, &pid, &one, BPF_NOEXIST);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-msg-apply-bytes": [
+   {
+    "title": "bpf_msg_apply_bytes：限制每次重定向的字节数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_SOCKMAP);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 16);\n} sock_map SEC(\".maps\");\n\nSEC(\"sk_msg\")\nint apply_limit(struct sk_msg_md *msg)\n{\n    bpf_msg_apply_bytes(msg, 8);\n    return bpf_msg_redirect_map(msg, &sock_map, 0, 0);\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-msg-cork-bytes": [
+   {
+    "title": "bpf_msg_cork_bytes：攒够 4096 字节再继续",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"sk_msg\")\nint cork_msg(struct sk_msg_md *msg)\n{\n    bpf_msg_cork_bytes(msg, 4096);\n    return SK_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-msg-pull-data": [
+   {
+    "title": "bpf_msg_pull_data：把消息头部拉取为线性数据",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"sk_msg\")\nint pull_msg(struct sk_msg_md *msg)\n{\n    if (msg->size < 16)\n        return SK_PASS;\n    bpf_msg_pull_data(msg, 0, 16, 0);\n    return SK_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-msg-push-data": [
+   {
+    "title": "bpf_msg_push_data：在消息开头插入 4 字节",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"sk_msg\")\nint push_msg(struct sk_msg_md *msg)\n{\n    char hdr[4] = { 1, 2, 3, 4 };\n    bpf_msg_push_data(msg, 0, sizeof(hdr), 0);\n    return SK_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-override-return": [
+   {
+    "title": "bpf_override_return：kprobe 错误注入",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_unlinkat\")\nint on_unlink(struct pt_regs *ctx)\n{\n    bpf_override_return(ctx, -13); /* -EACCES */\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-per-cpu-ptr": [
+   {
+    "title": "bpf_per_cpu_ptr：读取指定 CPU 的每 CPU 值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct pcpu_val {\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);\n    __type(key, __u32);\n    __type(value, struct pcpu_val);\n    __uint(max_entries, 1);\n} pcpu_map SEC(\".maps\");\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    __u32 key = 0;\n    struct pcpu_val *val = bpf_map_lookup_elem(&pcpu_map, &key);\n    if (!val)\n        return 0;\n    struct pcpu_val *cpu0 = bpf_per_cpu_ptr(val, 0);\n    if (cpu0)\n        bpf_printk(\"cpu0 count=%llu\\n\", cpu0->count);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-perf-event-output": [
+   {
+    "title": "bpf_perf_event_output：向 perf 事件缓冲区输出数据",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PERF_EVENT_ARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n} perf_output SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    bpf_perf_event_output(ctx, &perf_output, BPF_F_CURRENT_CPU, &pid, sizeof(pid));\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-probe-read": [
+   {
+    "title": "bpf_probe_read：读取当前进程 comm",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint BPF_KPROBE(on_exit, long code)\n{\n    struct task_struct *task = (struct task_struct *)bpf_get_current_task();\n    char comm[16];\n    if (bpf_probe_read(comm, sizeof(comm), task->comm) == 0)\n        bpf_printk(\"exit comm=%s\\n\", comm);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-probe-read-str": [
+   {
+    "title": "bpf_probe_read_str：读取内核字符串",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_sys_openat2\")\nint BPF_KPROBE(on_open, int dfd, struct filename *name)\n{\n    char buf[64];\n    if (bpf_probe_read_str(buf, sizeof(buf), name->name) > 0)\n        bpf_printk(\"open name=%s\\n\", buf);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-probe-read-user": [
+   {
+    "title": "bpf_probe_read_user：读取用户态指针",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"uprobe//proc/self/exe:main\")\nint BPF_UPROBE(on_main, int argc, char **argv)\n{\n    int value = 0;\n    if (bpf_probe_read_user(&value, sizeof(value), &argc) == 0)\n        bpf_printk(\"argc=%d\\n\", value);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-redirect-map": [
+   {
+    "title": "bpf_redirect_map：XDP 重定向到 CPUMAP",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CPUMAP);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} cpus SEC(\".maps\");\n\nSEC(\"xdp\")\nint redirect_to_cpu(struct xdp_md *ctx)\n{\n    return bpf_redirect_map(&cpus, 0, XDP_PASS);\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-redirect-neigh": [
+   {
+    "title": "bpf_redirect_neigh：TC 重定向到邻居子系统",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint redirect_neigh(struct __sk_buff *skb)\n{\n    return bpf_redirect_neigh(skb->ifindex, NULL, 0, 0);\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-ringbuf-discard": [
+   {
+    "title": "bpf_ringbuf_discard：丢弃预留的 ringbuf 记录",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct event {\n    __u32 pid;\n    char comm[16];\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_RINGBUF);\n    __uint(max_entries, 1 << 12);\n} events SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);\n    if (e)\n        bpf_ringbuf_discard(e, 0);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-ringbuf-output": [
+   {
+    "title": "bpf_ringbuf_output：把事件写入 ringbuf",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct event {\n    __u32 pid;\n    char comm[16];\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_RINGBUF);\n    __uint(max_entries, 1 << 12);\n} events SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    struct event e = { .pid = (__u32)(bpf_get_current_pid_tgid() >> 32) };\n    bpf_get_current_comm(e.comm, sizeof(e.comm));\n    bpf_ringbuf_output(&events, &e, sizeof(e), 0);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-ringbuf-reserve": [
+   {
+    "title": "bpf_ringbuf_reserve：预留一段 ringbuf 空间",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct event {\n    __u32 pid;\n    char comm[16];\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_RINGBUF);\n    __uint(max_entries, 1 << 12);\n} events SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);\n    if (!e)\n        return 0;\n    e->pid = (__u32)(bpf_get_current_pid_tgid() >> 32);\n    bpf_get_current_comm(e->comm, sizeof(e->comm));\n    bpf_ringbuf_submit(e, 0);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-ringbuf-submit": [
+   {
+    "title": "bpf_ringbuf_submit：提交预留的 ringbuf 记录",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct event {\n    __u32 pid;\n    char comm[16];\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_RINGBUF);\n    __uint(max_entries, 1 << 12);\n} events SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint on_open(void *ctx)\n{\n    struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);\n    if (e) {\n        e->pid = 1;\n        bpf_ringbuf_submit(e, 0);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-send-signal": [
+   {
+    "title": "bpf_send_signal：向当前任务发送 SIGKILL",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_reboot\")\nint on_reboot(struct pt_regs *ctx)\n{\n    bpf_send_signal(9); /* SIGKILL */\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-send-signal-thread": [
+   {
+    "title": "bpf_send_signal_thread：只向当前线程发送信号",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_reboot\")\nint on_reboot(struct pt_regs *ctx)\n{\n    bpf_send_signal_thread(15); /* SIGTERM */\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-seq-printf": [
+   {
+    "title": "bpf_seq_printf：BPF iterator 中打印任务",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"iter/task\")\nint dump_tasks(struct bpf_iter__task *ctx)\n{\n    struct seq_file *seq = ctx->meta->seq;\n    struct task_struct *task = ctx->task;\n    if (!task)\n        return 0;\n    const char fmt[] = \"pid=%d comm=%s\\n\";\n    __u64 data[] = { task->pid, (__u64)task->comm };\n    bpf_seq_printf(seq, fmt, sizeof(fmt), data, sizeof(data));\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-seq-write": [
+   {
+    "title": "bpf_seq_write：向 seq_file 写入原始文本",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"iter/task\")\nint write_tasks(struct bpf_iter__task *ctx)\n{\n    struct seq_file *seq = ctx->meta->seq;\n    bpf_seq_write(seq, \"hello\\n\", 6);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-set-hash": [
+   {
+    "title": "bpf_set_hash：设置 skb 哈希值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint set_skb_hash(struct __sk_buff *skb)\n{\n    bpf_set_hash(skb, 0x12345678);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-set-retval": [
+   {
+    "title": "bpf_set_retval：设置返回给用户的错误码",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup/sysctl\")\nint deny_write(struct bpf_sysctl *ctx)\n{\n    if (ctx->write) {\n        bpf_set_retval(-1); /* -EPERM */\n        return 1;\n    }\n    return 1;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sk-lookup-tcp": [
+   {
+    "title": "bpf_sk_lookup_tcp：查找 TCP socket",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint lookup_tcp(struct __sk_buff *skb)\n{\n    struct bpf_sock_tuple tuple = {\n        .ipv4.daddr = bpf_htonl(0x7f000001),\n        .ipv4.dport = bpf_htons(80),\n    };\n    struct bpf_sock *sk = bpf_sk_lookup_tcp(skb, &tuple,\n        sizeof(tuple.ipv4), 0, 0);\n    if (sk) {\n        bpf_printk(\"found tcp sock\\n\");\n        bpf_sk_release(sk);\n    }\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sk-lookup-udp": [
+   {
+    "title": "bpf_sk_lookup_udp：查找 UDP socket",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint lookup_udp(struct __sk_buff *skb)\n{\n    struct bpf_sock_tuple tuple = {\n        .ipv4.daddr = bpf_htonl(0x7f000001),\n        .ipv4.dport = bpf_htons(53),\n    };\n    struct bpf_sock *sk = bpf_sk_lookup_udp(skb, &tuple,\n        sizeof(tuple.ipv4), 0, 0);\n    if (sk) {\n        bpf_printk(\"found udp sock\\n\");\n        bpf_sk_release(sk);\n    }\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sk-release": [
+   {
+    "title": "bpf_sk_release：释放 socket 引用",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint lookup_and_release(struct __sk_buff *skb)\n{\n    struct bpf_sock_tuple tuple = {\n        .ipv4.daddr = bpf_htonl(0x7f000001),\n        .ipv4.dport = bpf_htons(80),\n    };\n    struct bpf_sock *sk = bpf_sk_lookup_tcp(skb, &tuple,\n        sizeof(tuple.ipv4), 0, 0);\n    if (sk)\n        bpf_sk_release(sk);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sk-select-reuseport": [
+   {
+    "title": "bpf_sk_select_reuseport：从 sockarray 选择 socket",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_REUSEPORT_SOCKARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} reuseport_map SEC(\".maps\");\n\nSEC(\"sk_reuseport\")\nint select_sock(struct sk_reuseport_md *ctx)\n{\n    __u32 key = ctx->hash % 2;\n    if (bpf_sk_select_reuseport(ctx, &reuseport_map, &key, 0))\n        return SK_DROP;\n    return SK_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sk-storage-delete": [
+   {
+    "title": "bpf_sk_storage_delete：释放 socket 存储",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct sock_val {\n    __u64 packets;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_SK_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, struct sock_val);\n} sock_storage SEC(\".maps\");\n\nSEC(\"cgroup/sock_release\")\nint release_socket(struct bpf_sock *sk)\n{\n    bpf_sk_storage_delete(&sock_storage, sk);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sk-storage-get": [
+   {
+    "title": "bpf_sk_storage_get：创建或读取 socket 存储",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct sock_val {\n    __u64 packets;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_SK_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, struct sock_val);\n} sock_storage SEC(\".maps\");\n\nSEC(\"cgroup/connect4\")\nint track_socket(struct bpf_sock_addr *ctx)\n{\n    struct sock_val *val = bpf_sk_storage_get(&sock_storage, ctx->sk, NULL, 0);\n    if (!val) {\n        struct sock_val init = { .packets = 1 };\n        val = bpf_sk_storage_get(&sock_storage, ctx->sk, &init,\n                                 BPF_SK_STORAGE_GET_F_CREATE);\n    } else {\n        __sync_fetch_and_add(&val->packets, 1);\n    }\n    return 1;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-adjust-room": [
+   {
+    "title": "bpf_skb_adjust_room：在 L3 与 L4 间插入 4 字节",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint add_room(struct __sk_buff *skb)\n{\n    if (bpf_skb_adjust_room(skb, 4, BPF_ADJ_ROOM_NET, 0) < 0)\n        return TC_ACT_SHOT;\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-change-head": [
+   {
+    "title": "bpf_skb_change_head：为包补上以太网头",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"lwt_xmit\")\nint push_eth_header(struct __sk_buff *skb)\n{\n    if (bpf_skb_change_head(skb, sizeof(struct ethhdr), 0) < 0)\n        return BPF_OK;\n    struct ethhdr eth = { .h_proto = bpf_htons(ETH_P_IP) };\n    bpf_skb_store_bytes(skb, 0, &eth, sizeof(eth), 0);\n    return BPF_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-change-tail": [
+   {
+    "title": "bpf_skb_change_tail：截断过长的包",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint trim_packet(struct __sk_buff *skb)\n{\n    if (skb->len > 128)\n        bpf_skb_change_tail(skb, 128, 0);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-change-type": [
+   {
+    "title": "bpf_skb_change_type：设置 skb 包类型",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint mark_packet_host(struct __sk_buff *skb)\n{\n    bpf_skb_change_type(skb, PACKET_HOST);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-ecn-set-ce": [
+   {
+    "title": "bpf_skb_ecn_set_ce：为拥塞包设置 ECN CE",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint mark_ce(struct __sk_buff *skb)\n{\n    bpf_skb_ecn_set_ce(skb);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-get-tunnel-key": [
+   {
+    "title": "bpf_skb_get_tunnel_key：读取隧道元数据",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint read_tunnel(struct __sk_buff *skb)\n{\n    struct bpf_tunnel_key key = {};\n    if (bpf_skb_get_tunnel_key(skb, &key, sizeof(key), 0) == 0)\n        bpf_printk(\"tunnel id=%u\\n\", key.tunnel_id);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-load-bytes": [
+   {
+    "title": "bpf_skb_load_bytes：TC 中读取以太网头",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint tc_load_eth(struct __sk_buff *skb)\n{\n    struct ethhdr eth;\n    if (bpf_skb_load_bytes(skb, 0, &eth, sizeof(eth)) < 0)\n        return TC_ACT_OK;\n    bpf_printk(\"proto=0x%x\\n\", bpf_ntohs(eth.h_proto));\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-pull-data": [
+   {
+    "title": "bpf_skb_pull_data：确保整个包线性可读",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint tc_pull(struct __sk_buff *skb)\n{\n    bpf_skb_pull_data(skb, skb->len);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-set-tunnel-key": [
+   {
+    "title": "bpf_skb_set_tunnel_key：写入隧道元数据",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint set_tunnel(struct __sk_buff *skb)\n{\n    struct bpf_tunnel_key key = {\n        .tunnel_id = 42,\n        .family = AF_INET,\n    };\n    bpf_skb_set_tunnel_key(skb, &key, sizeof(key), 0);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-store-bytes": [
+   {
+    "title": "bpf_skb_store_bytes：改写 IPv4 目的地址",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint rewrite_dst(struct __sk_buff *skb)\n{\n    if (skb->protocol != bpf_htons(ETH_P_IP))\n        return TC_ACT_OK;\n    __be32 new_addr = bpf_htonl(0x0a000001); /* 10.0.0.1 */\n    /* 以太网头 14 字节 + IPv4 目的地址偏移 16 字节 */\n    bpf_skb_store_bytes(skb, 14 + 16, &new_addr, sizeof(new_addr),\n                        BPF_F_RECOMPUTE_CSUM);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-under-cgroup": [
+   {
+    "title": "bpf_skb_under_cgroup：按 cgroup 丢弃出包",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CGROUP_ARRAY);\n    __uint(max_entries, 2);\n    __type(key, __u32);\n    __type(value, __u32);\n} cgroups SEC(\".maps\");\n\nSEC(\"cgroup_skb/egress\")\nint filter_cgroup(struct __sk_buff *skb)\n{\n    if (bpf_skb_under_cgroup(skb, &cgroups, 0))\n        return 0;\n    return 1;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-vlan-pop": [
+   {
+    "title": "bpf_skb_vlan_pop：去掉 skb 的 VLAN 标签",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint pop_vlan(struct __sk_buff *skb)\n{\n    bpf_skb_vlan_pop(skb);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-skb-vlan-push": [
+   {
+    "title": "bpf_skb_vlan_push：给 skb 添加 VLAN 标签",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint push_vlan(struct __sk_buff *skb)\n{\n    bpf_skb_vlan_push(skb, 0x8100, 100);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-snprintf": [
+   {
+    "title": "bpf_snprintf：格式化字符串到缓冲区",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    char buf[64];\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    const char *comm = (const char *)bpf_get_current_comm();\n    __u64 args[] = { pid, (__u64)comm };\n    long n = bpf_snprintf(buf, sizeof(buf), \"pid=%d comm=%s\",\n                          args, sizeof(args));\n    if (n > 0)\n        bpf_printk(\"snprintf=%s\\n\", buf);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sock-from-file": [
+   {
+    "title": "bpf_sock_from_file：由文件指针取得 socket",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/vfs_read\")\nint BPF_PROG(on_vfs_read, struct file *file, char *buf,\n                                        size_t count, loff_t *pos)\n{\n    struct socket *sock = bpf_sock_from_file(file);\n    if (sock)\n        bpf_printk(\"vfs_read on socket\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-sock-ops-cb-flags-set": [
+   {
+    "title": "bpf_sock_ops_cb_flags_set：开启 RTT 回调",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"sockops\")\nint enable_rtt_cb(struct bpf_sock_ops *skops)\n{\n    if (skops->op == BPF_SOCK_OPS_TCP_CONNECT_CB)\n        bpf_sock_ops_cb_flags_set(skops,\n            skops->bpf_sock_ops_cb_flags | BPF_SOCK_OPS_RTT_CB_FLAG);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-tail-call": [
+   {
+    "title": "bpf_tail_call：跳转到程序数组中的下一段",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PROG_ARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} progs SEC(\".maps\");\n\nSEC(\"xdp\")\nint entry_prog(struct xdp_md *ctx)\n{\n    bpf_tail_call(ctx, &progs, 0);\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-task-pt-regs": [
+   {
+    "title": "bpf_task_pt_regs：读取当前任务的 pt_regs",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    struct pt_regs *regs = (struct pt_regs *)bpf_task_pt_regs(task);\n    if (regs)\n        bpf_printk(\"ip=%llx\\n\", PT_REGS_IP(regs));\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-task-storage-delete": [
+   {
+    "title": "bpf_task_storage_delete：task 退出时清理存储",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct task_val {\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_TASK_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, struct task_val);\n} task_storage SEC(\".maps\");\n\nSEC(\"lsm/task_free\")\nint BPF_PROG(on_task_free, struct task_struct *task)\n{\n    bpf_task_storage_delete(&task_storage, task);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-task-storage-get": [
+   {
+    "title": "bpf_task_storage_get：为 task 创建存储",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct task_val {\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_TASK_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, struct task_val);\n} task_storage SEC(\".maps\");\n\nSEC(\"lsm/task_alloc\")\nint BPF_PROG(on_task_alloc, struct task_struct *task, gfp_t gfp)\n{\n    struct task_val init = { .count = 0 };\n    bpf_task_storage_get(&task_storage, task, &init,\n                         BPF_LOCAL_STORAGE_GET_F_CREATE);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-tcp-sock": [
+   {
+    "title": "bpf_tcp_sock：读取 TCP 拥塞窗口",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"tc\")\nint read_cwnd(struct __sk_buff *skb)\n{\n    struct bpf_sock_tuple tuple = {\n        .ipv4.daddr = bpf_htonl(0x7f000001),\n        .ipv4.dport = bpf_htons(80),\n    };\n    struct bpf_sock *sk = bpf_sk_lookup_tcp(skb, &tuple,\n        sizeof(tuple.ipv4), 0, 0);\n    if (!sk)\n        return TC_ACT_OK;\n    struct bpf_tcp_sock *tp = bpf_tcp_sock(sk);\n    if (tp)\n        bpf_printk(\"snd_cwnd=%u\\n\", tp->snd_cwnd);\n    bpf_sk_release(sk);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-this-cpu-ptr": [
+   {
+    "title": "bpf_this_cpu_ptr：读取当前 CPU 的每 CPU 值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct pcpu_val {\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);\n    __type(key, __u32);\n    __type(value, struct pcpu_val);\n    __uint(max_entries, 1);\n} pcpu_map SEC(\".maps\");\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    __u32 key = 0;\n    struct pcpu_val *val = bpf_map_lookup_elem(&pcpu_map, &key);\n    if (!val)\n        return 0;\n    struct pcpu_val *cur = bpf_this_cpu_ptr(val);\n    if (cur)\n        bpf_printk(\"this cpu count=%llu\\n\", cur->count);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-trace-vprintk": [
+   {
+    "title": "bpf_trace_vprintk：变长参数格式化输出",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"kprobe/do_exit\")\nint on_exit(struct pt_regs *ctx)\n{\n    char fmt[] = \"pid=%d comm=%s\\n\";\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    char comm[16];\n    bpf_get_current_comm(comm, sizeof(comm));\n    __u64 args[] = { pid, (__u64)comm };\n    bpf_trace_vprintk(fmt, sizeof(fmt), args, sizeof(args));\n    return 0;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-user-ringbuf-drain": [
+   {
+    "title": "bpf_user_ringbuf_drain：系统调用程序中排空事件",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_USER_RINGBUF);\n    __uint(max_entries, 4096);\n} user_rb SEC(\".maps\");\n\nstruct event {\n    __u64 value;\n};\n\nstatic long drain_cb(struct bpf_dynptr *dynptr, void *ctx)\n{\n    const struct event *e = bpf_dynptr_slice(dynptr, 0, NULL, sizeof(*e));\n    if (e)\n        bpf_printk(\"event=%llu\\n\", e->value);\n    return 0;\n}\n\nSEC(\"syscall\")\nint drain_events(void *ctx)\n{\n    return bpf_user_ringbuf_drain(&user_rb, drain_cb, NULL, 0);\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-xdp-load-bytes": [
+   {
+    "title": "bpf_xdp_load_bytes：XDP 中读取以太类型",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"xdp\")\nint xdp_read_etype(struct xdp_md *ctx)\n{\n    __be16 proto = 0;\n    if (bpf_xdp_load_bytes(ctx, 12, &proto, sizeof(proto)) < 0)\n        return XDP_PASS;\n    bpf_printk(\"ethertype=0x%x\\n\", bpf_ntohs(proto));\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-helper-function-bpf-xdp-store-bytes": [
+   {
+    "title": "bpf_xdp_store_bytes：XDP 中改写 IPv4 TTL",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"xdp\")\nint xdp_rewrite_ttl(struct xdp_md *ctx)\n{\n    __u8 ttl = 64;\n    /* 以太网头 14 字节 + IPv4 TTL 偏移 8 字节 */\n    if (bpf_xdp_store_bytes(ctx, 14 + 8, &ttl, sizeof(ttl), 0) < 0)\n        return XDP_PASS;\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-arena-alloc-pages": [
+   {
+    "title": "bpf_arena_alloc_pages：从 arena 分配一页",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern __arena void *bpf_arena_alloc_pages(void *p__map, __arena void *addr__ign,\n                                            u32 page_cnt, int node_id, u64 flags) __ksym;\nextern void bpf_arena_free_pages(void *p__map, __arena void *ptr__ign, u32 page_cnt) __ksym;\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARENA);\n    __uint(map_flags, BPF_F_MMAPABLE);\n    __uint(max_entries, 1000);\n    __ulong(map_extra, 0x1ull << 32);\n} arena SEC(\".maps\");\n\nSEC(\"syscall\")\nint alloc_arena_page(void *ctx)\n{\n    void *page = bpf_arena_alloc_pages(&arena, NULL, 1, -1, 0);\n    if (page) {\n        *(__u64 *)page = 0xdead;\n        bpf_printk(\"allocated arena page=%p\\n\", page);\n        bpf_arena_free_pages(&arena, page, 1);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-arena-free-pages": [
+   {
+    "title": "bpf_arena_free_pages：归还 arena 页面",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern __arena void *bpf_arena_alloc_pages(void *p__map, __arena void *addr__ign,\n                                            u32 page_cnt, int node_id, u64 flags) __ksym;\nextern void bpf_arena_free_pages(void *p__map, __arena void *ptr__ign, u32 page_cnt) __ksym;\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARENA);\n    __uint(map_flags, BPF_F_MMAPABLE);\n    __uint(max_entries, 1000);\n    __ulong(map_extra, 0x1ull << 32);\n} arena SEC(\".maps\");\n\nSEC(\"syscall\")\nint free_arena_page(void *ctx)\n{\n    void *page = bpf_arena_alloc_pages(&arena, NULL, 1, -1, 0);\n    if (page)\n        bpf_arena_free_pages(&arena, page, 1);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-cpumask-create": [
+   {
+    "title": "bpf_cpumask_create：创建一个 CPU 掩码",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct bpf_cpumask *bpf_cpumask_create(void) __ksym;\nextern void bpf_cpumask_release(struct bpf_cpumask *cpumask) __ksym;\n\nSEC(\"syscall\")\nint make_mask(void *ctx)\n{\n    struct bpf_cpumask *mask = bpf_cpumask_create();\n    if (!mask)\n        return 0;\n    bpf_printk(\"cpumask=%p\\n\", mask);\n    bpf_cpumask_release(mask);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-cpumask-release": [
+   {
+    "title": "bpf_cpumask_release：释放 CPU 掩码对象",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct bpf_cpumask *bpf_cpumask_create(void) __ksym;\nextern void bpf_cpumask_release(struct bpf_cpumask *cpumask) __ksym;\n\nSEC(\"syscall\")\nint release_mask(void *ctx)\n{\n    struct bpf_cpumask *mask = bpf_cpumask_create();\n    if (mask)\n        bpf_cpumask_release(mask);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-cpumask-set-cpu": [
+   {
+    "title": "bpf_cpumask_set_cpu：在掩码中设置 CPU",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct bpf_cpumask *bpf_cpumask_create(void) __ksym;\nextern void bpf_cpumask_set_cpu(u32 cpu, struct bpf_cpumask *cpumask) __ksym;\nextern void bpf_cpumask_release(struct bpf_cpumask *cpumask) __ksym;\n\nSEC(\"syscall\")\nint set_cpu_mask(void *ctx)\n{\n    struct bpf_cpumask *mask = bpf_cpumask_create();\n    if (!mask)\n        return 0;\n    bpf_cpumask_set_cpu(0, mask);\n    bpf_printk(\"set cpu0 in mask\\n\");\n    bpf_cpumask_release(mask);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-dynptr-from-skb": [
+   {
+    "title": "bpf_dynptr_from_skb：从 skb 创建 dynptr",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_dynptr_from_skb(struct __sk_buff *s, u64 flags,\n                               struct bpf_dynptr *ptr__uninit) __ksym;\n\nSEC(\"tc\")\nint read_first_bytes(struct __sk_buff *skb)\n{\n    struct bpf_dynptr ptr;\n    if (bpf_dynptr_from_skb(skb, 0, &ptr))\n        return TC_ACT_OK;\n    char buf[16];\n    void *data = bpf_dynptr_slice(&ptr, 0, buf, sizeof(buf));\n    if (data)\n        bpf_printk(\"first bytes available\\n\");\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-dynptr-slice": [
+   {
+    "title": "bpf_dynptr_slice：从 dynptr 获取只读切片",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct event {\n    __u64 value;\n};\n\nstatic long drain_cb(struct bpf_dynptr *dynptr, void *ctx)\n{\n    const struct event *e = bpf_dynptr_slice(dynptr, 0, NULL, sizeof(*e));\n    if (e)\n        bpf_printk(\"event=%llu\\n\", e->value);\n    return 0;\n}\n\nSEC(\"syscall\")\nint drain(void *ctx)\n{\n    /* 由用户态向 user ringbuf 写入事件后触发 */\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-get-task-exe-file": [
+   {
+    "title": "bpf_get_task_exe_file：获取进程可执行文件",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct file *bpf_get_task_exe_file(struct task_struct *task) __ksym;\nextern void bpf_put_file(struct file *file) __ksym;\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    struct file *file = bpf_get_task_exe_file(task);\n    if (file) {\n        bpf_printk(\"exe file=%p\\n\", file);\n        bpf_put_file(file);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-iter-num-destroy": [
+   {
+    "title": "bpf_iter_num_destroy：销毁数字迭代器",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_iter_num_new(struct bpf_iter_num *it, int start, int end) __ksym;\nextern void bpf_iter_num_destroy(struct bpf_iter_num *it) __ksym;\n\nSEC(\"syscall\")\nint destroy_iter(void *ctx)\n{\n    struct bpf_iter_num it;\n    if (bpf_iter_num_new(&it, 0, 1) == 0)\n        bpf_iter_num_destroy(&it);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-iter-num-new": [
+   {
+    "title": "bpf_iter_num_new：初始化数字迭代器",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_iter_num_new(struct bpf_iter_num *it, int start, int end) __ksym;\nextern int *bpf_iter_num_next(struct bpf_iter_num *it) __ksym;\nextern void bpf_iter_num_destroy(struct bpf_iter_num *it) __ksym;\n\nSEC(\"syscall\")\nint init_iter(void *ctx)\n{\n    struct bpf_iter_num it;\n    if (bpf_iter_num_new(&it, 0, 5) < 0)\n        return 0;\n    int *v = bpf_iter_num_next(&it);\n    if (v)\n        bpf_printk(\"first=%d\\n\", *v);\n    bpf_iter_num_destroy(&it);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-iter-num-next": [
+   {
+    "title": "bpf_iter_num_next：遍历数字区间",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_iter_num_new(struct bpf_iter_num *it, int start, int end) __ksym;\nextern int *bpf_iter_num_next(struct bpf_iter_num *it) __ksym;\nextern void bpf_iter_num_destroy(struct bpf_iter_num *it) __ksym;\n\nSEC(\"syscall\")\nint loop_iter(void *ctx)\n{\n    struct bpf_iter_num it;\n    if (bpf_iter_num_new(&it, 0, 3) < 0)\n        return 0;\n    int *v;\n    while ((v = bpf_iter_num_next(&it)))\n        bpf_printk(\"i=%d\\n\", *v);\n    bpf_iter_num_destroy(&it);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-key-put": [
+   {
+    "title": "bpf_key_put：释放密钥引用",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct bpf_key *bpf_lookup_user_key(s32 serial, u64 flags) __ksym;\nextern void bpf_key_put(struct bpf_key *key) __ksym;\n\nSEC(\"syscall\")\nint put_key(void *ctx)\n{\n    struct bpf_key *key = bpf_lookup_user_key(1, 0);\n    if (key)\n        bpf_key_put(key);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-list-pop-front": [
+   {
+    "title": "bpf_list_pop_front：弹出链表头节点并释放",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct bpf_list_node *bpf_list_pop_front(struct bpf_list_head *head) __ksym;\nextern void bpf_obj_drop(void *p__alloc) __ksym;\n\nstruct node {\n    struct bpf_list_node node;\n    __u64 value;\n};\n\nstruct list_val {\n    struct bpf_list_head head __contains(node, node);\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, struct list_val);\n    __uint(max_entries, 1);\n} list_map SEC(\".maps\");\n\nSEC(\"syscall\")\nint pop_node(void *ctx)\n{\n    __u32 key = 0;\n    struct list_val *val = bpf_map_lookup_elem(&list_map, &key);\n    if (!val)\n        return 0;\n    struct bpf_list_node *node = bpf_list_pop_front(&val->head);\n    if (node)\n        bpf_obj_drop((struct node *)node);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-list-push-back": [
+   {
+    "title": "bpf_list_push_back：把对象加入链表尾部",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_core_read.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern void *bpf_obj_new(__u64 local_type_id__k) __ksym;\nextern int bpf_list_push_back(struct bpf_list_head *head, struct bpf_list_node *node) __ksym;\n\nstruct node {\n    struct bpf_list_node node;\n    __u64 value;\n};\n\nstruct list_val {\n    struct bpf_list_head head __contains(node, node);\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, struct list_val);\n    __uint(max_entries, 1);\n} list_map SEC(\".maps\");\n\nSEC(\"syscall\")\nint push_node(void *ctx)\n{\n    __u32 key = 0;\n    struct list_val *val = bpf_map_lookup_elem(&list_map, &key);\n    struct node *n = (struct node *)bpf_obj_new(\n        bpf_core_type_id_local(struct node));\n    if (!val || !n)\n        return 0;\n    n->value = 42;\n    bpf_list_push_back(&val->head, &n->node);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-lookup-user-key": [
+   {
+    "title": "bpf_lookup_user_key：按序列号查找用户密钥",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct bpf_key *bpf_lookup_user_key(s32 serial, u64 flags) __ksym;\nextern void bpf_key_put(struct bpf_key *key) __ksym;\n\nSEC(\"syscall\")\nint lookup_key(void *ctx)\n{\n    struct bpf_key *key = bpf_lookup_user_key(1, 0);\n    if (key) {\n        bpf_printk(\"found key\\n\");\n        bpf_key_put(key);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-obj-drop": [
+   {
+    "title": "bpf_obj_drop：释放 bpf_obj_new 分配的对象",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_core_read.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern void *bpf_obj_new(__u64 local_type_id__k) __ksym;\nextern void bpf_obj_drop(void *p__alloc) __ksym;\n\nstruct node {\n    __u64 value;\n};\n\nSEC(\"syscall\")\nint alloc_and_drop(void *ctx)\n{\n    struct node *n = (struct node *)bpf_obj_new(\n        bpf_core_type_id_local(struct node));\n    if (!n)\n        return 0;\n    n->value = 1;\n    bpf_obj_drop(n);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-obj-new": [
+   {
+    "title": "bpf_obj_new：分配一个带 BTF 类型的对象",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_core_read.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern void *bpf_obj_new(__u64 local_type_id__k) __ksym;\n\nstruct node {\n    __u64 value;\n};\n\nSEC(\"syscall\")\nint alloc_node(void *ctx)\n{\n    struct node *n = (struct node *)bpf_obj_new(\n        bpf_core_type_id_local(struct node));\n    if (n)\n        n->value = 42;\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-path-d-path": [
+   {
+    "title": "bpf_path_d_path：打印打开文件的路径",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_path_d_path(const struct path *path, char *buf,\n                           size_t buf__sz) __ksym;\n\nSEC(\"lsm/file_open\")\nint BPF_PROG(on_open, struct file *file)\n{\n    char buf[256];\n    int len = bpf_path_d_path(&file->f_path, buf, sizeof(buf));\n    if (len > 0)\n        bpf_printk(\"open path=%s\\n\", buf);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-put-file": [
+   {
+    "title": "bpf_put_file：释放文件引用",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct file *bpf_get_task_exe_file(struct task_struct *task) __ksym;\nextern void bpf_put_file(struct file *file) __ksym;\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    struct file *file = bpf_get_task_exe_file(bpf_get_current_task_btf());\n    if (file)\n        bpf_put_file(file);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-rcu-read-lock": [
+   {
+    "title": "bpf_rcu_read_lock：在 RCU 读临界区读取 task",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern void bpf_rcu_read_lock(void) __ksym;\nextern void bpf_rcu_read_unlock(void) __ksym;\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    bpf_rcu_read_lock();\n    struct task_struct *task = bpf_get_current_task_btf();\n    if (task)\n        bpf_printk(\"comm=%s\\n\", task->comm);\n    bpf_rcu_read_unlock();\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-rcu-read-unlock": [
+   {
+    "title": "bpf_rcu_read_unlock：退出 RCU 读临界区",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern void bpf_rcu_read_lock(void) __ksym;\nextern void bpf_rcu_read_unlock(void) __ksym;\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    bpf_rcu_read_lock();\n    struct task_struct *task = bpf_get_current_task_btf();\n    if (task)\n        bpf_printk(\"pid=%d\\n\", task->pid);\n    bpf_rcu_read_unlock();\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-task-acquire": [
+   {
+    "title": "bpf_task_acquire：获取 task 引用",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct task_struct *bpf_task_acquire(struct task_struct *p) __ksym;\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    struct task_struct *task = bpf_get_current_task_btf();\n    if (!task)\n        return 0;\n    task = bpf_task_acquire(task);\n    if (task) {\n        bpf_printk(\"task pid=%d\\n\", task->pid);\n        bpf_task_release(task);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-task-release": [
+   {
+    "title": "bpf_task_release：释放 task 引用",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern struct task_struct *bpf_task_acquire(struct task_struct *p) __ksym;\nextern void bpf_task_release(struct task_struct *p) __ksym;\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(on_exit, long code)\n{\n    struct task_struct *task = bpf_task_acquire(bpf_get_current_task_btf());\n    if (task) {\n        bpf_printk(\"release pid=%d\\n\", task->pid);\n        bpf_task_release(task);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-throw": [
+   {
+    "title": "bpf_throw：抛出异常并跳转到回调",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern void bpf_throw(u64 cookie) __ksym;\n\nSEC(\"fentry/do_exit\")\nint BPF_PROG(throw_demo, long code)\n{\n    bpf_printk(\"throwing cookie=0x%llx\\n\", (__u64)0x1234);\n    bpf_throw(0x1234);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-wq-init": [
+   {
+    "title": "bpf_wq_init：初始化映射值中的 workqueue",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_wq_init(struct bpf_wq *wq, void *p__const_map, unsigned int flags) __ksym;\nextern int bpf_wq_set_callback(struct bpf_wq *wq, void *callback_fn, void *value) __ksym;\nextern int bpf_wq_start(struct bpf_wq *wq, u64 flags) __ksym;\n\nstruct elem {\n    struct bpf_wq wq;\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, struct elem);\n    __uint(max_entries, 1);\n} wq_map SEC(\".maps\");\n\nstatic int wq_cb(void *map, int *key, struct bpf_wq *wq)\n{\n    struct elem *e = (struct elem *)wq;\n    __sync_fetch_and_add(&e->count, 1);\n    return 0;\n}\n\nSEC(\"syscall\")\nint init_workqueue(void *ctx)\n{\n    __u32 key = 0;\n    struct elem *e = bpf_map_lookup_elem(&wq_map, &key);\n    if (!e)\n        return 0;\n    bpf_wq_init(&e->wq, &wq_map, 0);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-wq-set-callback": [
+   {
+    "title": "bpf_wq_set_callback：设置 workqueue 回调",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_wq_init(struct bpf_wq *wq, void *p__const_map, unsigned int flags) __ksym;\nextern int bpf_wq_set_callback(struct bpf_wq *wq, void *callback_fn, void *value) __ksym;\nextern int bpf_wq_start(struct bpf_wq *wq, u64 flags) __ksym;\n\nstruct elem {\n    struct bpf_wq wq;\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, struct elem);\n    __uint(max_entries, 1);\n} wq_map SEC(\".maps\");\n\nstatic int wq_cb(void *map, int *key, struct bpf_wq *wq)\n{\n    struct elem *e = (struct elem *)wq;\n    __sync_fetch_and_add(&e->count, 1);\n    return 0;\n}\n\nSEC(\"syscall\")\nint set_wq_callback(void *ctx)\n{\n    __u32 key = 0;\n    struct elem *e = bpf_map_lookup_elem(&wq_map, &key);\n    if (!e)\n        return 0;\n    bpf_wq_init(&e->wq, &wq_map, 0);\n    bpf_wq_set_callback(&e->wq, wq_cb, NULL);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-kfuncs-bpf-wq-start": [
+   {
+    "title": "bpf_wq_start：启动 workqueue",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nextern int bpf_wq_init(struct bpf_wq *wq, void *p__const_map, unsigned int flags) __ksym;\nextern int bpf_wq_set_callback(struct bpf_wq *wq, void *callback_fn, void *value) __ksym;\nextern int bpf_wq_start(struct bpf_wq *wq, u64 flags) __ksym;\n\nstruct elem {\n    struct bpf_wq wq;\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, struct elem);\n    __uint(max_entries, 1);\n} wq_map SEC(\".maps\");\n\nstatic int wq_cb(void *map, int *key, struct bpf_wq *wq)\n{\n    struct elem *e = (struct elem *)wq;\n    __sync_fetch_and_add(&e->count, 1);\n    return 0;\n}\n\nSEC(\"syscall\")\nint start_workqueue(void *ctx)\n{\n    __u32 key = 0;\n    struct elem *e = bpf_map_lookup_elem(&wq_map, &key);\n    if (!e)\n        return 0;\n    bpf_wq_init(&e->wq, &wq_map, 0);\n    bpf_wq_set_callback(&e->wq, wq_cb, NULL);\n    bpf_wq_start(&e->wq, 0);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-arena": [
+   {
+    "title": "ARENA：分配并释放一页共享内存",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARENA);\n    __uint(map_flags, BPF_F_MMAPABLE);\n    __uint(max_entries, 1000);\n    __ulong(map_extra, 0x1ull << 32);\n} arena SEC(\".maps\");\n\nSEC(\"syscall\")\nint arena_demo(void *ctx)\n{\n    void *page = bpf_arena_alloc_pages(&arena, NULL, 1, -1, 0);\n    if (page) {\n        *(__u64 *)page = 0x1234;\n        bpf_printk(\"arena page=%p\\n\", page);\n        bpf_arena_free_pages(&arena, page, 1);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-array": [
+   {
+    "title": "ARRAY：固定大小数组计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 16);\n} stats SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint bump_stat(void *ctx)\n{\n    __u32 key = 0;\n    __u64 *val = bpf_map_lookup_elem(&stats, &key);\n    if (val)\n        __sync_fetch_and_add(val, 1);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-array-of-maps": [
+   {
+    "title": "ARRAY_OF_MAPS：选择内层 map 读取计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct inner_map {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __uint(max_entries, 16);\n    __type(key, __u32);\n    __type(value, __u64);\n} inner_map SEC(\".maps\");\n\nstruct outer_map {\n    __uint(type, BPF_MAP_TYPE_ARRAY_OF_MAPS);\n    __uint(max_entries, 4);\n    __type(key, __u32);\n    __array(values, struct inner_map);\n} outer_map SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint print_inner(void *ctx)\n{\n    __u32 outer_key = 0, inner_key = 0;\n    void *inner = bpf_map_lookup_elem(&outer_map, &outer_key);\n    if (!inner)\n        return 0;\n    __u64 *val = bpf_map_lookup_elem(inner, &inner_key);\n    if (val)\n        bpf_printk(\"inner val=%llu\\n\", *val);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-bloom-filter": [
+   {
+    "title": "BLOOM_FILTER：判断 PID 是否在允许集合",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_BLOOM_FILTER);\n    __type(value, __u32);\n    __uint(max_entries, 10000);\n} allow_pids SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint check_allowlist(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    if (bpf_map_peek_elem(&allow_pids, &pid) == 0)\n        bpf_printk(\"pid %u possibly allowed\\n\", pid);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-cgroup-array": [
+   {
+    "title": "CGROUP_ARRAY：按 cgroup 索引过滤出包",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CGROUP_ARRAY);\n    __uint(max_entries, 2);\n    __type(key, __u32);\n    __type(value, __u32);\n} cgroups SEC(\".maps\");\n\nSEC(\"cgroup_skb/egress\")\nint drop_target_cgroup(struct __sk_buff *skb)\n{\n    /* 用户态通过 cgroup fd 更新索引 0 对应的 cgroup */\n    if (bpf_skb_under_cgroup(skb, &cgroups, 0))\n        return 0;\n    return 1;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-cgroup-storage": [
+   {
+    "title": "CGROUP_STORAGE：在 cgroup_skb 中累加计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CGROUP_STORAGE);\n    __type(key, struct bpf_cgroup_storage_key);\n    __type(value, __u64);\n} cgrp_storage SEC(\".maps\");\n\nSEC(\"cgroup_skb/egress\")\nint count_egress(struct __sk_buff *skb)\n{\n    __u64 *cnt = bpf_get_local_storage(&cgrp_storage, 0);\n    if (cnt)\n        __sync_fetch_and_add(cnt, 1);\n    return 1;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-cgrp-storage": [
+   {
+    "title": "CGRP_STORAGE：按 cgroup 保存统计值",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct cgrp_val {\n    __u64 bytes;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CGRP_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, struct cgrp_val);\n} cgrp_storage SEC(\".maps\");\n\nSEC(\"cgroup_skb/egress\")\nint count_bytes(struct __sk_buff *skb)\n{\n    struct cgroup *cgrp = bpf_cgroup_from_id(bpf_get_current_cgroup_id());\n    if (!cgrp)\n        return 1;\n    struct cgrp_val *val = bpf_cgrp_storage_get(&cgrp_storage, cgrp, NULL, 0);\n    if (val)\n        __sync_fetch_and_add(&val->bytes, skb->len);\n    return 1;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-cpumap": [
+   {
+    "title": "CPUMAP：XDP 重定向到指定 CPU",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_CPUMAP);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} cpus SEC(\".maps\");\n\nSEC(\"xdp\")\nint redirect_cpu(struct xdp_md *ctx)\n{\n    /* 用户态将 key 0 设置为目标 CPU 编号 */\n    return bpf_redirect_map(&cpus, 0, XDP_PASS);\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-devmap": [
+   {
+    "title": "DEVMAP：XDP 重定向到指定网卡",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_DEVMAP);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} tx_ports SEC(\".maps\");\n\nSEC(\"xdp\")\nint redirect_dev(struct xdp_md *ctx)\n{\n    /* 用户态用目标网卡 ifindex 填充 key 0 */\n    return bpf_redirect_map(&tx_ports, 0, XDP_PASS);\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-devmap-hash": [
+   {
+    "title": "DEVMAP_HASH：按哈希 key 重定向网卡",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_DEVMAP_HASH);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 64);\n} dev_map SEC(\".maps\");\n\nSEC(\"xdp\")\nint redirect_dev_hash(struct xdp_md *ctx)\n{\n    __u32 key = ctx->rx_queue_index;\n    return bpf_redirect_map(&dev_map, key, XDP_PASS);\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-hash": [
+   {
+    "title": "HASH：按 PID 统计 openat 次数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} counts SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint count_openat(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    __u64 *val = bpf_map_lookup_elem(&counts, &pid);\n    if (val) {\n        __sync_fetch_and_add(val, 1);\n    } else {\n        __u64 one = 1;\n        bpf_map_update_elem(&counts, &pid, &one, BPF_NOEXIST);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-inode-storage": [
+   {
+    "title": "INODE_STORAGE：LSM 中记录 inode 打开次数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_INODE_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, __u64);\n} inode_storage SEC(\".maps\");\n\nSEC(\"lsm/file_open\")\nint BPF_PROG(on_file_open, struct file *file)\n{\n    struct inode *inode = file->f_inode;\n    __u64 *cnt = bpf_inode_storage_get(&inode_storage, inode, NULL, 0);\n    if (cnt) {\n        __sync_fetch_and_add(cnt, 1);\n    } else {\n        __u64 one = 1;\n        bpf_inode_storage_get(&inode_storage, inode, &one,\n                              BPF_LOCAL_STORAGE_GET_F_CREATE);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-insn-array": [
+   {
+    "title": "INSN_ARRAY：声明存放指令的映射",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_INSN_ARRAY);\n    __uint(max_entries, 8);\n    __type(key, __u32);\n    __type(value, __u64);\n} insns SEC(\".maps\");\n\nSEC(\"syscall\")\nint touch_insns(void *ctx)\n{\n    __u32 key = 0;\n    __u64 value = 0;\n    bpf_map_lookup_elem(&insns, &key);\n    bpf_printk(\"insn array value=%llu\\n\", value);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-lru-hash": [
+   {
+    "title": "LRU_HASH：超限时自动淘汰旧项",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_LRU_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} lru SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint record_pid(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    __u64 ts = bpf_ktime_get_ns();\n    bpf_map_update_elem(&lru, &pid, &ts, BPF_ANY);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-lru-percpu-hash": [
+   {
+    "title": "LRU_PERCPU_HASH：每 CPU LRU 计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_LRU_PERCPU_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1024);\n} lru_pcpu SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint record_lru(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    __u64 *val = bpf_map_lookup_elem(&lru_pcpu, &pid);\n    if (val) {\n        (*val)++;\n    } else {\n        __u64 one = 1;\n        bpf_map_update_elem(&lru_pcpu, &pid, &one, BPF_ANY);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-percpu-array": [
+   {
+    "title": "PERCPU_ARRAY：每 CPU 数组计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 4);\n} pcpu_stats SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint bump_per_cpu(void *ctx)\n{\n    __u32 key = 0;\n    __u64 *val = bpf_map_lookup_elem(&pcpu_stats, &key);\n    if (val)\n        (*val)++;\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-percpu-cgroup-storage": [
+   {
+    "title": "PERCPU_CGROUP_STORAGE：每 CPU cgroup 计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PERCPU_CGROUP_STORAGE);\n    __type(key, struct bpf_cgroup_storage_key);\n    __type(value, __u64);\n} pcgrp_storage SEC(\".maps\");\n\nSEC(\"cgroup_skb/egress\")\nint count_per_cpu_egress(struct __sk_buff *skb)\n{\n    __u64 *cnt = bpf_get_local_storage(&pcgrp_storage, 0);\n    if (cnt)\n        (*cnt)++;\n    return 1;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-percpu-hash": [
+   {
+    "title": "PERCPU_HASH：每 CPU 计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PERCPU_HASH);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 256);\n} pcpu_counts SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint count_per_cpu(void *ctx)\n{\n    __u32 pid = bpf_get_current_pid_tgid() >> 32;\n    __u64 *val = bpf_map_lookup_elem(&pcpu_counts, &pid);\n    if (val) {\n        (*val)++; /* 每 CPU 副本无需原子操作 */\n    } else {\n        __u64 one = 1;\n        bpf_map_update_elem(&pcpu_counts, &pid, &one, BPF_NOEXIST);\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-prog-array": [
+   {
+    "title": "PROG_ARRAY：tail call 跳转到第二段程序",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_PROG_ARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} progs SEC(\".maps\");\n\nSEC(\"xdp\")\nint tail_entry(struct xdp_md *ctx)\n{\n    bpf_tail_call(ctx, &progs, 0);\n    return XDP_PASS;\n}\n\nSEC(\"xdp\")\nint tail_target(struct xdp_md *ctx)\n{\n    bpf_printk(\"tail call hit\\n\");\n    return XDP_PASS;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-queue": [
+   {
+    "title": "QUEUE：先进先出入队与出队",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_QUEUE);\n    __type(value, __u64);\n    __uint(max_entries, 64);\n} events SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint push_event(void *ctx)\n{\n    __u64 ts = bpf_ktime_get_ns();\n    bpf_map_push_elem(&events, &ts, 0);\n\n    __u64 oldest = 0;\n    if (bpf_map_pop_elem(&events, &oldest) == 0)\n        bpf_printk(\"popped ts=%llu\\n\", oldest);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-reuseport-sockarray": [
+   {
+    "title": "REUSEPORT_SOCKARRAY：选择 reuseport socket",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_REUSEPORT_SOCKARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} reuseport_map SEC(\".maps\");\n\nSEC(\"sk_reuseport\")\nint reuseport_select(struct sk_reuseport_md *ctx)\n{\n    __u32 key = ctx->hash % 2;\n    if (bpf_sk_select_reuseport(ctx, &reuseport_map, &key, 0))\n        return SK_DROP;\n    return SK_PASS;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-sk-storage": [
+   {
+    "title": "SK_STORAGE：为连接保存初始值并累加",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct sock_val {\n    __u64 packets;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_SK_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, struct sock_val);\n} sock_storage SEC(\".maps\");\n\nSEC(\"cgroup/connect4\")\nint track_connect(struct bpf_sock_addr *ctx)\n{\n    struct sock_val *val = bpf_sk_storage_get(&sock_storage, ctx->sk, NULL, 0);\n    if (val) {\n        __sync_fetch_and_add(&val->packets, 1);\n    } else {\n        struct sock_val init = { .packets = 1 };\n        val = bpf_sk_storage_get(&sock_storage, ctx->sk, &init,\n                                 BPF_SK_STORAGE_GET_F_CREATE);\n    }\n    return 1;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-sockhash": [
+   {
+    "title": "SOCKHASH：按 key 重定向到 sockhash",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_SOCKHASH);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 1024);\n} sockhash SEC(\".maps\");\n\nSEC(\"sk_msg\")\nint redirect_sockhash(struct sk_msg_md *msg)\n{\n    __u32 key = msg->local_port;\n    return bpf_msg_redirect_hash(msg, &sockhash, &key, 0);\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-sockmap": [
+   {
+    "title": "SOCKMAP：把 sk_msg 重定向到 sockmap",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_SOCKMAP);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 32);\n} sock_map SEC(\".maps\");\n\nSEC(\"sk_msg\")\nint redirect_sockmap(struct sk_msg_md *msg)\n{\n    return bpf_msg_redirect_map(msg, &sock_map, 0, 0);\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-stack": [
+   {
+    "title": "STACK：后进先出入栈与出栈",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_STACK);\n    __type(value, __u64);\n    __uint(max_entries, 64);\n} stack SEC(\".maps\");\n\nSEC(\"tracepoint/syscalls/sys_enter_openat\")\nint push_stack(void *ctx)\n{\n    __u64 ts = bpf_ktime_get_ns();\n    bpf_map_push_elem(&stack, &ts, 0);\n\n    __u64 top = 0;\n    if (bpf_map_peek_elem(&stack, &top) == 0)\n        bpf_printk(\"top ts=%llu\\n\", top);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-stack-trace": [
+   {
+    "title": "STACK_TRACE：采样并保存调用栈 ID",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_STACK_TRACE);\n    __uint(max_entries, 1024);\n    __uint(key_size, sizeof(__u32));\n    __uint(value_size, 16 * sizeof(__u64));\n} stacks SEC(\".maps\");\n\nSEC(\"perf_event\")\nint profile(struct bpf_perf_event_data *ctx)\n{\n    long id = bpf_get_stackid(ctx, &stacks, BPF_F_USER_STACK);\n    if (id >= 0)\n        bpf_printk(\"stack id=%ld\\n\", id);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-struct-ops": [
+   {
+    "title": "STRUCT_OPS：通过 SEC(.struct_ops) 注册回调",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nBPF_STRUCT_OPS(my_init, struct sock *sk)\n{\n    bpf_printk(\"my congestion control initialized\\n\");\n    return 0;\n}\n\nSEC(\".struct_ops\")\nstruct tcp_congestion_ops my_cc = {\n    .name = \"my_cc\",\n    .init = (void *)my_init,\n};\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-task-storage": [
+   {
+    "title": "TASK_STORAGE：为 task 分配并累加数据",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct task_val {\n    __u64 count;\n};\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_TASK_STORAGE);\n    __uint(map_flags, BPF_F_NO_PREALLOC);\n    __type(key, int);\n    __type(value, struct task_val);\n} task_storage SEC(\".maps\");\n\nSEC(\"lsm/task_alloc\")\nint BPF_PROG(on_task_alloc, struct task_struct *task, gfp_t gfp)\n{\n    struct task_val init = { .count = 1 };\n    bpf_task_storage_get(&task_storage, task, &init,\n                         BPF_LOCAL_STORAGE_GET_F_CREATE);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-user-ringbuf": [
+   {
+    "title": "USER_RINGBUF：从用户态环形缓冲区排空事件",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_USER_RINGBUF);\n    __uint(max_entries, 4096);\n} user_rb SEC(\".maps\");\n\nstruct event {\n    __u64 value;\n};\n\nstatic long drain_cb(struct bpf_dynptr *dynptr, void *ctx)\n{\n    const struct event *e = bpf_dynptr_slice(dynptr, 0, NULL, sizeof(*e));\n    if (e)\n        bpf_printk(\"user event=%llu\\n\", e->value);\n    return 0;\n}\n\nSEC(\"syscall\")\nint drain_user_ringbuf(void *ctx)\n{\n    return bpf_user_ringbuf_drain(&user_rb, drain_cb, NULL, 0);\n}\n"
+   }
+  ],
+  "linux-map-type-bpf-map-type-xskmap": [
+   {
+    "title": "XSKMAP：XDP 重定向到 AF_XDP socket",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_XSKMAP);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} xsks SEC(\".maps\");\n\nSEC(\"xdp\")\nint redirect_xsk(struct xdp_md *ctx)\n{\n    return bpf_redirect_map(&xsks, ctx->rx_queue_index, XDP_PASS);\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-cgroup-device": [
+   {
+    "title": "cgroup/dev 禁止写块设备",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup/dev\")\nint dev_filter(struct bpf_cgroup_dev_ctx *ctx)\n{\n    if ((ctx->access_type & BPF_DEVCG_ACC_WRITE) &&\n        (ctx->access_type & BPF_DEVCG_DEV_BLOCK))\n        return 0; /* 拒绝 */\n    return 1; /* 允许 */\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-cgroup-skb": [
+   {
+    "title": "cgroup_skb/egress 丢弃 ICMP 并计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} egress_cnt SEC(\".maps\");\n\nSEC(\"cgroup_skb/egress\")\nint egress_filter(struct __sk_buff *skb)\n{\n    __u32 key = 0;\n    __u64 *v = bpf_map_lookup_elem(&egress_cnt, &key);\n    if (v)\n        __sync_fetch_and_add(v, 1);\n    if (skb->protocol == bpf_htons(ETH_P_IP))\n        return 1; /* 1 允许，0 丢弃 */\n    return 1;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-cgroup-sock": [
+   {
+    "title": "cgroup/sock_create 禁止创建 SOCK_RAW",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup/sock_create\")\nint deny_raw(struct bpf_sock *sk)\n{\n    if (sk->type == SOCK_RAW)\n        return 0; /* 0 拒绝 */\n    return 1; /* 1 允许 */\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-cgroup-sock-addr": [
+   {
+    "title": "cgroup/connect4 把 80 端口重定向到 8080",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup/connect4\")\nint rewrite_port(struct bpf_sock_addr *ctx)\n{\n    if (ctx->user_port == bpf_htons(80))\n        ctx->user_port = bpf_htons(8080);\n    return 1; /* 1 允许连接 */\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-cgroup-sockopt": [
+   {
+    "title": "cgroup/getsockopt 改写 SO_RCVBUF",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup/getsockopt\")\nint rewrite_rcvbuf(struct bpf_sockopt *ctx)\n{\n    if (ctx->optname == SO_RCVBUF &&\n        ctx->optval + sizeof(int) <= ctx->optval_end)\n        *(int *)ctx->optval = 1 << 20;\n    return 1; /* 1 允许 */\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-cgroup-sysctl": [
+   {
+    "title": "cgroup/sysctl 禁止写 sysctl",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"cgroup/sysctl\")\nint sysctl_filter(struct bpf_sysctl *ctx)\n{\n    if (ctx->write)\n        return 0; /* 拒绝写入 */\n    return 1; /* 允许读取 */\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-ext": [
+   {
+    "title": "EXT 扩展程序读取参数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"struct_ops\") /* 占位：EXT 程序需配合特定扩展类型与加载器 */\nint ext_program(void *ctx)\n{\n    bpf_printk(\"ext program called\\n\");\n    return 0;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-flow-dissector": [
+   {
+    "title": "按端口判定 flow keys",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"flow_dissector\")\nint dissect_ports(struct __sk_buff *skb)\n{\n    if (bpf_skb_load_bytes(skb, 0, NULL, 0) < 0)\n        return BPF_DROP;\n    /* 示例：flow dissector 返回 BPF_OK 表示成功提取 flow keys */\n    return BPF_OK;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-lirc-mode2": [
+   {
+    "title": "LIRC_MODE2 由 IR 解码器触发的示例",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"lirc_mode2/rc_keymap\")\nint lirc_sample(void *ctx)\n{\n    /* LIRC_MODE2 程序由 IR 驱动触发，具体上下文结构取决于内核版本 */\n    return 0;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-lwt-in": [
+   {
+    "title": "LWT_IN 统计入包",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} lwt_in_cnt SEC(\".maps\");\n\nSEC(\"lwt_in\")\nint lwt_in_count(struct __sk_buff *skb)\n{\n    __u32 key = 0;\n    __u64 *v = bpf_map_lookup_elem(&lwt_in_cnt, &key);\n    if (v)\n        __sync_fetch_and_add(v, 1);\n    return BPF_OK;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-lwt-out": [
+   {
+    "title": "LWT_OUT 统计出包",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} lwt_out_cnt SEC(\".maps\");\n\nSEC(\"lwt_out\")\nint lwt_out_count(struct __sk_buff *skb)\n{\n    __u32 key = 0;\n    __u64 *v = bpf_map_lookup_elem(&lwt_out_cnt, &key);\n    if (v)\n        __sync_fetch_and_add(v, 1);\n    return BPF_OK;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-lwt-seg6local": [
+   {
+    "title": "LWT_SEG6LOCAL 统计本地 SID 处理",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"lwt_seg6local\")\nint seg6local_count(struct __sk_buff *skb)\n{\n    /* 可在此检查 skb 并决定 BPF_OK / BPF_DROP；实际使用 ip -6 route ... encap seg6local */\n    return BPF_OK;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-lwt-xmit": [
+   {
+    "title": "LWT_XMIT 统计出包并放行",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} lwt_tx SEC(\".maps\");\n\nSEC(\"lwt_xmit\")\nint lwt_xmit_count(struct __sk_buff *skb)\n{\n    __u32 key = 0;\n    __u64 *v = bpf_map_lookup_elem(&lwt_tx, &key);\n    if (v)\n        __sync_fetch_and_add(v, 1);\n    return BPF_OK;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-netfilter": [
+   {
+    "title": "netfilter 程序按 hook 状态过滤",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"netfilter\")\nint nf_filter(struct bpf_nf_ctx *ctx)\n{\n    struct sk_buff *skb = ctx->skb;\n    if (!skb)\n        return NF_DROP;\n    return NF_ACCEPT;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-perf-event": [
+   {
+    "title": "perf_event 采样计数",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} samples SEC(\".maps\");\n\nSEC(\"perf_event\")\nint sample(struct bpf_perf_event_data *ctx)\n{\n    __u32 key = 0;\n    __u64 *v = bpf_map_lookup_elem(&samples, &key);\n    if (v)\n        __sync_fetch_and_add(v, 1);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-raw-tracepoint": [
+   {
+    "title": "raw_tp/sys_enter 打印系统调用号",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"raw_tp/sys_enter\")\nint on_sys_enter(struct bpf_raw_tracepoint_args *ctx)\n{\n    __u64 syscall_id = ctx->args[1];\n    bpf_printk(\"syscall id=%llu\\n\", syscall_id);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-sched-act": [
+   {
+    "title": "TC action 按端口丢弃流量",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} act_counts SEC(\".maps\");\n\nSEC(\"tc\")\nint tc_drop_telnet(struct __sk_buff *skb)\n{\n    struct tcphdr *tcp;\n    void *data = (void *)(long)skb->data;\n    void *data_end = (void *)(long)skb->data_end;\n    struct ethhdr *eth = data;\n    if ((void *)(eth + 1) > data_end || eth->h_proto != bpf_htons(ETH_P_IP))\n        return TC_ACT_OK;\n    struct iphdr *ip = (void *)(eth + 1);\n    if ((void *)(ip + 1) > data_end || ip->protocol != IPPROTO_TCP)\n        return TC_ACT_OK;\n    tcp = (void *)((char *)ip + ip->ihl * 4);\n    if ((void *)(tcp + 1) > data_end)\n        return TC_ACT_OK;\n    if (bpf_ntohs(tcp->dest) == 23) {\n        __u32 key = 0;\n        __u64 *v = bpf_map_lookup_elem(&act_counts, &key);\n        if (v) __sync_fetch_and_add(v, 1);\n        return TC_ACT_SHOT;\n    }\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-sched-cls": [
+   {
+    "title": "TC ingress 分类统计并放行",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} tc_packets SEC(\".maps\");\n\nSEC(\"tc\")\nint tc_count(struct __sk_buff *skb)\n{\n    __u32 key = 0;\n    __u64 *val = bpf_map_lookup_elem(&tc_packets, &key);\n    if (val)\n        __sync_fetch_and_add(val, 1);\n    return TC_ACT_OK;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-sk-lookup": [
+   {
+    "title": "SK_LOOKUP 只允许 80 端口",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"sk_lookup\")\nint lookup_http(struct sk_lookup *ctx)\n{\n    if (ctx->local_port == 80)\n        return SK_PASS;\n    return SK_DROP;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-sk-msg": [
+   {
+    "title": "SK_MSG 按字节数限定后重定向到 sockmap",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_SOCKMAP);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 16);\n} sock_map SEC(\".maps\");\n\nSEC(\"sk_msg\")\nint msg_redirect(struct sk_msg_md *msg)\n{\n    if (msg->size < 8)\n        return SK_PASS;\n    bpf_msg_apply_bytes(msg, 8);\n    return bpf_msg_redirect_map(msg, &sock_map, 0, 0);\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-sk-reuseport": [
+   {
+    "title": "按 SO_REUSEPORT 哈希选择监听 socket",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_REUSEPORT_SOCKARRAY);\n    __type(key, __u32);\n    __type(value, __u32);\n    __uint(max_entries, 8);\n} reuseport_map SEC(\".maps\");\n\nSEC(\"sk_reuseport\")\nint select_listener(struct sk_reuseport_md *ctx)\n{\n    __u32 key = ctx->hash % 2;\n    if (bpf_sk_select_reuseport(ctx, &reuseport_map, &key, 0))\n        return SK_DROP;\n    return SK_PASS;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-sk-skb": [
+   {
+    "title": "SK_SKB verdict 程序解析流数据",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"sk_skb/stream_parser\")\nint stream_parser(struct __sk_buff *skb)\n{\n    return skb->len;\n}\n\nSEC(\"sk_skb/stream_verdict\")\nint stream_verdict(struct __sk_buff *skb)\n{\n    char buf[8];\n    if (bpf_skb_load_bytes(skb, 0, buf, 8) < 0)\n        return SK_DROP;\n    return SK_PASS;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-sock-ops": [
+   {
+    "title": "SOCK_OPS 打印 TCP RTT 回调",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"sockops\")\nint rtt_cb(struct bpf_sock_ops *skops)\n{\n    if (skops->op == BPF_SOCK_OPS_RTT_CB)\n        bpf_printk(\"rtt=%u us\\n\", skops->srtt_us >> 3);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-socket-filter": [
+   {
+    "title": "统计进入 socket 的数据包",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <bpf/bpf_helpers.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nstruct {\n    __uint(type, BPF_MAP_TYPE_ARRAY);\n    __type(key, __u32);\n    __type(value, __u64);\n    __uint(max_entries, 1);\n} packets SEC(\".maps\");\n\nSEC(\"socket\")\nint count_packets(struct __sk_buff *skb)\n{\n    __u32 key = 0;\n    __u64 *val = bpf_map_lookup_elem(&packets, &key);\n    if (val)\n        __sync_fetch_and_add(val, 1);\n    return skb->len; /* 返回长度：保留整个包 */\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-struct-ops-sched-ext-ops": [
+   {
+    "title": "最小 sched_ext 调度器骨架",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <scx/common.bpf.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\ns32 BPF_STRUCT_OPS(simple_select_cpu, struct task_struct *p, s32 prev_cpu, u64 wake_flags)\n{\n    return scx_bpf_select_cpu_dfl(p, prev_cpu, wake_flags, &p->scx.slice);\n}\n\nvoid BPF_STRUCT_OPS(simple_enqueue, struct task_struct *p, u64 enq_flags)\n{\n    scx_bpf_dsq_insert(p, SCX_DSQ_LOCAL, SCX_SLICE_DFL, enq_flags);\n}\n\nvoid BPF_STRUCT_OPS(simple_dispatch, s32 cpu, struct task_struct *prev)\n{\n    scx_bpf_dsq_move_to_local(SCX_DSQ_LOCAL, 0);\n}\n\nSCX_OPS_DEFINE(simple_ops,\n    .select_cpu = (void *)simple_select_cpu,\n    .enqueue = (void *)simple_enqueue,\n    .dispatch = (void *)simple_dispatch,\n    .name = \"simple\",\n);\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-tracing": [
+   {
+    "title": "fentry/do_sys_openat2 追踪打开文件",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"fentry/do_sys_openat2\")\nint BPF_PROG(on_openat2, int dfd, struct filename *name)\n{\n    bpf_printk(\"openat2 dfd=%d\\n\", dfd);\n    return 0;\n}\n"
+   }
+  ],
+  "linux-program-type-bpf-prog-type-xdp": [
+   {
+    "title": "XDP 丢弃 ICMP 回显请求",
+    "lang": "c",
+    "code": "#include \"vmlinux.h\"\n#include <bpf/bpf_helpers.h>\n#include <bpf/bpf_tracing.h>\n\nchar LICENSE[] SEC(\"license\") = \"GPL\";\n\nSEC(\"xdp\")\nint xdp_drop_icmp(struct xdp_md *ctx)\n{\n    void *data = (void *)(long)ctx->data;\n    void *data_end = (void *)(long)ctx->data_end;\n    struct ethhdr *eth = data;\n    if ((void *)(eth + 1) > data_end || eth->h_proto != bpf_htons(ETH_P_IP))\n        return XDP_PASS;\n    struct iphdr *ip = (void *)(eth + 1);\n    if ((void *)(ip + 1) > data_end || ip->protocol != IPPROTO_ICMP)\n        return XDP_PASS;\n    return XDP_DROP;\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-map-create": [
+   {
+    "title": "BPF_MAP_CREATE：创建 HASH 映射",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint main(void)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.map_type = BPF_MAP_TYPE_HASH;\n    attr.key_size = sizeof(__u32);\n    attr.value_size = sizeof(__u64);\n    attr.max_entries = 1024;\n    int fd = syscall(__NR_bpf, BPF_MAP_CREATE, &attr, sizeof(attr));\n    if (fd < 0)\n        perror(\"BPF_MAP_CREATE\");\n    else\n        printf(\"map fd = %d\\n\", fd);\n    return fd < 0;\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-map-delete-elem": [
+   {
+    "title": "BPF_MAP_DELETE_ELEM：删除映射项",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint delete(int map_fd, __u32 key)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.map_fd = map_fd;\n    attr.key = (__u64)(unsigned long)&key;\n    return syscall(__NR_bpf, BPF_MAP_DELETE_ELEM, &attr, sizeof(attr));\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-map-freeze": [
+   {
+    "title": "BPF_MAP_FREEZE：冻结映射使其只读",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint freeze(int map_fd)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.map_fd = map_fd;\n    return syscall(__NR_bpf, BPF_MAP_FREEZE, &attr, sizeof(attr));\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-map-get-fd-by-id": [
+   {
+    "title": "BPF_MAP_GET_FD_BY_ID：按 map ID 取得 fd",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint map_fd_by_id(__u32 id)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.map_id = id;\n    return syscall(__NR_bpf, BPF_MAP_GET_FD_BY_ID, &attr, sizeof(attr));\n}\n\nint main(void)\n{\n    int fd = map_fd_by_id(1);\n    if (fd < 0)\n        perror(\"BPF_MAP_GET_FD_BY_ID\");\n    return fd < 0;\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-map-get-next-key": [
+   {
+    "title": "BPF_MAP_GET_NEXT_KEY：遍历映射键",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    int map_fd = 0; /* 替换为真实 map fd */\n    __u32 key = 0, next_key = 0;\n    union bpf_attr attr;\n    for (;;) {\n        memset(&attr, 0, sizeof(attr));\n        attr.map_fd = map_fd;\n        attr.key = (__u64)(unsigned long)&key;\n        attr.next_key = (__u64)(unsigned long)&next_key;\n        if (syscall(__NR_bpf, BPF_MAP_GET_NEXT_KEY, &attr, sizeof(attr)) < 0)\n            break;\n        printf(\"key=%u\\n\", next_key);\n        key = next_key;\n    }\n    return 0;\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-map-lookup-elem": [
+   {
+    "title": "BPF_MAP_LOOKUP_ELEM：查询映射值",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint lookup(int map_fd, __u32 key, __u64 *value)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.map_fd = map_fd;\n    attr.key = (__u64)(unsigned long)&key;\n    attr.value = (__u64)(unsigned long)value;\n    return syscall(__NR_bpf, BPF_MAP_LOOKUP_ELEM, &attr, sizeof(attr));\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-map-update-elem": [
+   {
+    "title": "BPF_MAP_UPDATE_ELEM：更新/插入映射项",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint update(int map_fd, __u32 key, __u64 value)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.map_fd = map_fd;\n    attr.key = (__u64)(unsigned long)&key;\n    attr.value = (__u64)(unsigned long)&value;\n    attr.flags = BPF_ANY;\n    return syscall(__NR_bpf, BPF_MAP_UPDATE_ELEM, &attr, sizeof(attr));\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-obj-get": [
+   {
+    "title": "BPF_OBJ_GET：从 bpffs 路径获取对象 fd",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint get_obj(const char *path)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.pathname = (__u64)(unsigned long)path;\n    return syscall(__NR_bpf, BPF_OBJ_GET, &attr, sizeof(attr));\n}\n\nint main(void)\n{\n    int fd = get_obj(\"/sys/fs/bpf/my_map\");\n    if (fd < 0)\n        perror(\"BPF_OBJ_GET\");\n    else\n        printf(\"fd=%d\\n\", fd);\n    return fd < 0;\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-obj-pin": [
+   {
+    "title": "BPF_OBJ_PIN：把映射固定到 bpffs",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint pin_obj(int fd, const char *path)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.pathname = (__u64)(unsigned long)path;\n    attr.bpf_fd = fd;\n    return syscall(__NR_bpf, BPF_OBJ_PIN, &attr, sizeof(attr));\n}\n\nint main(void)\n{\n    if (pin_obj(0, \"/sys/fs/bpf/my_map\") < 0)\n        perror(\"BPF_OBJ_PIN\");\n    return 0;\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-prog-attach": [
+   {
+    "title": "BPF_PROG_ATTACH：把程序挂到 cgroup",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint attach(int cgroup_fd, int prog_fd)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.target_fd = cgroup_fd;\n    attr.attach_bpf_fd = prog_fd;\n    attr.attach_type = BPF_CGROUP_INET_INGRESS;\n    attr.attach_flags = BPF_F_ALLOW_MULTI;\n    return syscall(__NR_bpf, BPF_PROG_ATTACH, &attr, sizeof(attr));\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-prog-detach": [
+   {
+    "title": "BPF_PROG_DETACH：从 cgroup 解绑程序",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint detach(int cgroup_fd)\n{\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.target_fd = cgroup_fd;\n    attr.attach_type = BPF_CGROUP_INET_INGRESS;\n    return syscall(__NR_bpf, BPF_PROG_DETACH, &attr, sizeof(attr));\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-prog-load": [
+   {
+    "title": "BPF_PROG_LOAD：加载返回 0 的 socket filter",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <linux/filter.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint main(void)\n{\n    struct bpf_insn insns[] = {\n        { .code = BPF_ALU64 | BPF_MOV | BPF_K, .dst_reg = BPF_REG_0, .imm = 0 },\n        { .code = BPF_JMP | BPF_EXIT },\n    };\n    const char license[] = \"GPL\";\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.prog_type = BPF_PROG_TYPE_SOCKET_FILTER;\n    attr.insn_cnt = sizeof(insns) / sizeof(insns[0]);\n    attr.insns = (__u64)(unsigned long)insns;\n    attr.license = (__u64)(unsigned long)license;\n    int fd = syscall(__NR_bpf, BPF_PROG_LOAD, &attr, sizeof(attr));\n    if (fd < 0)\n        perror(\"BPF_PROG_LOAD\");\n    else\n        printf(\"prog fd = %d\\n\", fd);\n    return fd < 0;\n}\n"
+   }
+  ],
+  "linux-syscall-bpf-prog-test-run": [
+   {
+    "title": "BPF_PROG_TEST_RUN：输入报文测试 XDP 程序",
+    "lang": "c",
+    "code": "#include <linux/bpf.h>\n#include <stdio.h>\n#include <string.h>\n#include <sys/syscall.h>\n#include <unistd.h>\n\nint main(void)\n{\n    unsigned char packet[64] = { 0 };\n    unsigned char out[128];\n    union bpf_attr attr;\n    memset(&attr, 0, sizeof(attr));\n    attr.test.prog_fd = 0; /* 替换为 XDP 程序 fd */\n    attr.test.data_in = (__u64)(unsigned long)packet;\n    attr.test.data_size_in = sizeof(packet);\n    attr.test.data_out = (__u64)(unsigned long)out;\n    attr.test.data_size_out = sizeof(out);\n    attr.test.repeat = 1;\n    int ret = syscall(__NR_bpf, BPF_PROG_TEST_RUN, &attr, sizeof(attr));\n    if (ret == 0)\n        printf(\"retval=%u out_size=%u\\n\", attr.test.retval, attr.test.data_size_out);\n    else\n        perror(\"BPF_PROG_TEST_RUN\");\n    return ret != 0;\n}\n"
+   }
+  ]
  }
 }
