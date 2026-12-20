@@ -355,7 +355,10 @@ ECHO $name;
     expect(kindsOf(tokens, 'end'), contains(HandbookTokenKind.keyword));
     expect(kindsOf(tokens, 'puts'), contains(HandbookTokenKind.keyword));
     expect(kindsOf(tokens, 'String'), contains(HandbookTokenKind.type));
-    expect(kindsOf(tokens, '"Hello, #{name}"'), contains(HandbookTokenKind.string));
+    expect(
+      kindsOf(tokens, '"Hello, #{name}"'),
+      contains(HandbookTokenKind.string),
+    );
     expect(kindsOf(tokens, '# note'), contains(HandbookTokenKind.comment));
   });
 
@@ -375,9 +378,26 @@ ECHO $name;
     expect(kindsOf(tokens, 'when'), contains(HandbookTokenKind.keyword));
     expect(kindsOf(tokens, 'atom'), contains(HandbookTokenKind.type));
     expect(kindsOf(tokens, 'list'), contains(HandbookTokenKind.type));
-    expect(kindsOf(tokens, '"Hello, ~s!~n"'), contains(HandbookTokenKind.string));
+    expect(
+      kindsOf(tokens, '"Hello, ~s!~n"'),
+      contains(HandbookTokenKind.string),
+    );
     expect(kindsOf(tokens, '% note'), contains(HandbookTokenKind.comment));
     expect(kindsOf(tokens, 'ok'), isNot(contains(HandbookTokenKind.type)));
+  });
+
+  test('Just：配方关键字、井号注释与字符串', () {
+    const code =
+        'set shell := ["bash", "-cu"]\n'
+        '# note\n'
+        'test target="all":\n'
+        '  echo "run {{target}}"\n';
+    final tokens = highlightHandbookCode(code, 'just');
+    expect(rebuild(tokens), code);
+    expect(kindsOf(tokens, 'set'), contains(HandbookTokenKind.keyword));
+    expect(kindsOf(tokens, 'set'), isNot(contains(HandbookTokenKind.type)));
+    expect(kindsOf(tokens, '# note'), contains(HandbookTokenKind.comment));
+    expect(kindsOf(tokens, '"bash"'), contains(HandbookTokenKind.string));
   });
 
   test('空文本与未知语言不报错', () {

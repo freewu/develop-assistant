@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Desarrollador Asistente · Chuletas de comandos, herramientas de desarrollo y manuales sin conexión",
-    "description": "Desarrollador Asistente: una aplicación multiplataforma con 14 304 comandos, 114 herramientas de desarrollo y 31 manuales de programación. Funciona en Windows, macOS, Linux, Android e iOS, totalmente sin conexión."
+    "description": "Desarrollador Asistente: una aplicación multiplataforma con 14 304 comandos, 114 herramientas de desarrollo y 32 manuales de programación. Funciona en Windows, macOS, Linux, Android e iOS, totalmente sin conexión."
   },
   "nav": {
     "features": "Funciones",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 plataformas · totalmente sin conexión",
     "title": "Desarrollador Asistente",
     "tagline": "Chuletas de comandos · herramientas de desarrollo · manuales de programación, todo sin conexión en una app",
-    "desc": "Incluye 14 304 comandos, 114 herramientas de desarrollo y 31 manuales de programación. Disponible en cinco plataformas, sin necesidad de red y listo al abrirlo.",
+    "desc": "Incluye 14 304 comandos, 114 herramientas de desarrollo y 32 manuales de programación. Disponible en cinco plataformas, sin necesidad de red y listo al abrirlo.",
     "download": "Descargar",
     "source": "Ver código",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -48,10 +48,10 @@
     },
     "handbook": {
       "title": "Manuales sin conexión",
-      "desc": "31 libros · 7031 tutoriales y referencias de API, de Java a extensiones de Chrome / VS Code y documentación de eBPF, legibles totalmente sin conexión.",
+      "desc": "32 libros · 7155 tutoriales y referencias de API, de Java a extensiones de Chrome / VS Code, eBPF y el manual de Just, legibles totalmente sin conexión.",
       "b1": "Java (incluidas las API de Oracle Java 8 y Java SE 27), PHP, Python, C++, C, C#, Go, Rust",
       "b2": "React, Node.js, Vue, Angular, HTML, CSS, JavaScript, TypeScript",
-      "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart, Ruby, Erlang, extensiones de Chrome, extensiones de VS Code",
+      "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart, Ruby, Erlang, extensiones de Chrome, extensiones de VS Code, Just",
       "b4": "Árbol a la izquierda y artículo a la derecha, búsqueda completa, resaltado de sintaxis y un ejemplo de uso para cada entrada de referencia"
     },
     "experience": {
@@ -70,7 +70,7 @@
     "tools": "Herramientas: ocho categorías",
     "base64": "Codificador / decodificador Base64",
     "hash": "Calculadora de hash",
-    "handbook": "Manuales sin conexión: 31 libros",
+    "handbook": "Manuales sin conexión: 32 libros",
     "handbookReading": "Lectura: árbol + resaltado de sintaxis",
     "settings": "Ajustes: tema, idioma y bandeja",
     "light": "Tema claro",

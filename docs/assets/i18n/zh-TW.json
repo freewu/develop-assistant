@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "開發助手 · 離線指令速查 / 開發者工具 / 程式設計手冊",
-    "description": "開發助手：內建 14304 條指令速查、114 個離線開發者工具與 31 部程式設計手冊的跨平台應用，支援 Windows、macOS、Linux、Android、iOS，完全離線可用。"
+    "description": "開發助手：內建 14304 條指令速查、114 個離線開發者工具與 32 部程式設計手冊的跨平台應用，支援 Windows、macOS、Linux、Android、iOS，完全離線可用。"
   },
   "nav": {
     "features": "功能",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 五平台 · 完全離線",
     "title": "開發助手",
     "tagline": "指令速查 · 開發者工具 · 程式設計手冊，一個應用全部離線",
-    "desc": "內建 14304 條指令速查、114 個開發者工具與 31 部程式設計手冊，五平台可用、無需連網、啟動即用。",
+    "desc": "內建 14304 條指令速查、114 個開發者工具與 32 部程式設計手冊，五平台可用、無需連網、啟動即用。",
     "download": "下載安裝",
     "source": "查看原始碼",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -48,10 +48,10 @@
     },
     "handbook": {
       "title": "離線手冊",
-      "desc": "31 部 · 7031 篇教學與 API 參考，從 Java 到 Chrome / VS Code 擴充功能與 eBPF 文件，完全離線閱讀。",
+      "desc": "32 部 · 7155 篇教學與 API 參考，從 Java 到 Chrome / VS Code 擴充功能、eBPF 與 Just 文件，完全離線閱讀。",
       "b1": "Java（含 Oracle Java 8 / Java SE 27 API）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
-      "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart、Ruby、Erlang、Chrome 擴充功能、VS Code 擴充功能",
+      "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart、Ruby、Erlang、Chrome 擴充功能、VS Code 擴充功能、Just 手冊",
       "b4": "左樹右文瀏覽、全手冊搜尋、程式碼區塊語法高亮，參考條目的類別 / 方法 / 函式附帶使用範例"
     },
     "experience": {
@@ -70,7 +70,7 @@
     "tools": "工具頁：八大分類應用牆",
     "base64": "Base64 編解碼",
     "hash": "Hash 值計算",
-    "handbook": "離線手冊：31 部教學",
+    "handbook": "離線手冊：32 部教學",
     "handbookReading": "手冊閱讀：左樹右文 + 語法高亮",
     "settings": "設定：主題、語言與系統匣",
     "light": "淺色主題",

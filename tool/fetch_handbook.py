@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
 HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页，
-以及 Oracle Java SE 27 API 文档的模块 / 包摘要页、Chrome 扩展 API、VS Code Extension API
-与 eBPF 官方文档（docs.ebpf.io）文档，生成离线手册数据库。
+以及 Oracle Java SE 27 API 文档的模块 / 包摘要页、Chrome 扩展 API、VS Code Extension API、
+eBPF 官方文档（docs.ebpf.io）与 Just 官方手册（just.systems/man），生成离线手册数据库。
 
 用法::
 
@@ -17,6 +17,7 @@ HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / Postgre
     tool/.cache/chromedocs/ # Chrome Extensions API 抓取到的原始页面（不入库，可删）
     tool/.cache/vscodedocs/ # VS Code Extension API 抓取到的原始页面（不入库，可删）
     tool/.cache/ebpfdocs/   # eBPF 文档抓取到的页面（只留正文，不入库，可删）
+    tool/.cache/justdocs/   # Just 手册抓取到的页面（不入库，可删）
 
 侧栏 `#sidenav` 按 `<h2>` 分区，每个分区取标题匹配的页面链接（参考手册只取
 顶级页面，过滤掉 `ref_*` / `func_*` 之类的函数级页面）。正文 `#main` 解析成
@@ -4423,6 +4424,301 @@ def load_ebpfdocs_books(refresh: bool) -> list[dict]:
 
 
 
+# ---------------------------------------------------------------------------
+# Just 官方手册（https://just.systems/man/en/，mdBook 静态站）
+# ---------------------------------------------------------------------------
+
+JUST_CACHE = ROOT / 'tool' / '.cache' / 'justdocs'
+JUST_PAGES = JUST_CACHE / 'pages'
+JUST_HOME = 'https://just.systems/man/en/'
+JUST_BOOK = {'slug': 'just', 'name': 'Just'}
+
+_JUST_SKIP_TAGS = {
+    'script', 'style', 'noscript', 'iframe', 'svg', 'button', 'form', 'input',
+    'img', 'source', 'picture', 'video', 'audio', 'canvas', 'hr', 'label',
+    'summary', 'nav', 'footer',
+}
+
+
+def _just_js_unescape(text: str) -> str:
+    """还原 mdBook toc.js 里单引号 JS 字符串的转义。"""
+    out: list[str] = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch != '\\' or i + 1 >= len(text):
+            out.append(ch)
+            i += 1
+            continue
+        nxt = text[i + 1]
+        if nxt in "'\"\\/":
+            out.append(nxt)
+            i += 2
+        elif nxt == 'n':
+            out.append('\n')
+            i += 2
+        elif nxt == 'r':
+            out.append('\r')
+            i += 2
+        elif nxt == 't':
+            out.append('\t')
+            i += 2
+        elif nxt in 'ux' and i + 2 < len(text):
+            size = 4 if nxt == 'u' else 2
+            digits = text[i + 2 : i + 2 + size]
+            if len(digits) == size and all(c in '0123456789abcdefABCDEF' for c in digits):
+                out.append(chr(int(digits, 16)))
+                i += 2 + size
+            else:
+                out.append(nxt)
+                i += 2
+        else:
+            out.append(nxt)
+            i += 2
+    return ''.join(out)
+
+
+def _parse_just_toc(toc_js: str) -> list[tuple[str, str, str]]:
+    """解析 toc.js 的 sidebar HTML：返回 [(href, 编号, 标题)]。"""
+    match = re.search(r"this\.innerHTML\s*=\s*'(.*?)';", toc_js, re.S)
+    if not match:
+        raise SystemExit('Just 手册 toc.js 里没有找到侧栏 HTML')
+    toc_html = _just_js_unescape(match.group(1))
+    soup = BeautifulSoup(toc_html, 'html.parser')
+    entries: list[tuple[str, str, str]] = []
+    for li in soup.select('li.chapter-item'):
+        wrapper = li.find('span', class_='chapter-link-wrapper')
+        link = li.find('a', recursive=False)
+        if link is None and wrapper is not None:
+            link = wrapper.find('a')
+        if link is None:
+            continue
+        href = str(link.get('href') or '').strip()
+        number_el = link.find('strong')
+        number = _clean(number_el.get_text('')) if number_el is not None else ''
+        if number_el is not None:
+            number_el.extract()
+        title = _clean(link.get_text(''))
+        if href and title:
+            entries.append((href, number, title))
+    return entries
+
+
+def _just_cache_name(href: str) -> str:
+    return href.replace('/', '__')
+
+
+def _just_code_lang(pre: Tag) -> str:
+    for node in [pre, *pre.find_all('code', limit=1)]:
+        for cls in node.get('class') or []:
+            m = re.match(r'(?:language|lang)-([A-Za-z0-9+#.-]+)', str(cls))
+            if m:
+                lang = m.group(1).lower()
+                return {'shell': 'bash', 'sh': 'bash'}.get(lang, lang)
+    return ''
+
+
+def _just_code_block(pre: Tag) -> dict | None:
+    code = _code_text(pre)
+    if not code.strip():
+        return None
+    return {'type': 'code', 'lang': _just_code_lang(pre), 'text': code}
+
+
+def _just_walk(el: Tag | NavigableString, out: list[dict]) -> None:
+    if isinstance(el, NavigableString) or not isinstance(el, Tag):
+        return
+    if el.name in _JUST_SKIP_TAGS:
+        return
+    if el.name in {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}:
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'heading', 'level': int(el.name[1]), 'text': text})
+        return
+    if el.name == 'p':
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'p', 'text': text})
+        return
+    if el.name == 'pre':
+        block = _just_code_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if el.name == 'table':
+        block = _ebpf_table_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if el.name in {'ul', 'ol'}:
+        _ebpf_list_blocks(el, out)
+        return
+    if el.name == 'dl':
+        _ebpf_dl_blocks(el, out)
+        return
+    if el.name == 'blockquote':
+        parts = [_clean(p.get_text('')) for p in el.find_all('p')]
+        if not parts:
+            parts = [_clean(el.get_text(' '))]
+        text = '\n'.join(x for x in parts if x)
+        if text:
+            out.append({'type': 'note', 'kind': 'note', 'text': text})
+        return
+    if el.name == 'details':
+        summary = el.find('summary', recursive=False)
+        title = _clean(summary.get_text('')) if summary is not None else ''
+        if title:
+            out.append({'type': 'heading', 'level': 4, 'text': title})
+        for child in el.children:
+            if child is summary:
+                continue
+            _just_walk(child, out)
+        return
+    if el.name in {'div', 'section', 'article', 'main', 'body', 'span', 'figure'}:
+        for child in el.children:
+            _just_walk(child, out)
+
+
+def parse_justdocs_page(
+    html_text: str, fallback_title: str
+) -> tuple[str, str, list[dict]]:
+    soup = BeautifulSoup(html_text, 'html.parser')
+    main = soup.select_one('main')
+    if main is None:
+        return fallback_title, '', []
+    blocks: list[dict] = []
+    for child in main.children:
+        _just_walk(child, blocks)
+    cleaned: list[dict] = []
+    for block in blocks:
+        if cleaned and block == cleaned[-1]:
+            continue
+        cleaned.append(block)
+    if cleaned and cleaned[0].get('type') == 'heading':
+        first = _clean(str(cleaned[0].get('text', '')))
+        if int(cleaned[0].get('level', 0)) == 1 or first.casefold() == _clean(fallback_title).casefold():
+            cleaned.pop(0)
+    meta = soup.find('meta', attrs={'name': 'description'})
+    description = _clean(str(meta.get('content') or '')) if meta is not None else ''
+    if not description:
+        for block in cleaned:
+            if block.get('type') == 'p' and str(block.get('text', '')).strip():
+                description = str(block['text'])
+                break
+    if len(description) < 25 or description.endswith(':'):
+        for block in cleaned:
+            if block.get('type') != 'p':
+                continue
+            text = _clean(str(block.get('text', '')))
+            if len(text) >= 35 and not text.endswith(':'):
+                description = text
+                break
+    if len(description) > 260:
+        description = description[:257].rstrip() + '...'
+    return fallback_title, description, cleaned
+
+
+def load_justdocs_books(refresh: bool) -> list[dict]:
+    """抓取 Just Programmer's Manual（just.systems/man），按章分组为一部手册。"""
+    print(f'读取 {JUST_BOOK["name"]} 手册首页 {JUST_HOME}')
+    home_html = fetch(JUST_HOME, JUST_CACHE / 'index.html', refresh, min_bytes=5000)
+    soup = BeautifulSoup(home_html, 'html.parser')
+    toc_src = ''
+    for script in soup.find_all('script', src=True):
+        src = str(script.get('src') or '')
+        if 'toc' in src:
+            toc_src = urljoin(JUST_HOME, src)
+            break
+    if not toc_src:
+        raise SystemExit('Just 手册首页没有找到 toc.js，站点结构可能变了')
+    toc_js = fetch(toc_src, JUST_CACHE / 'toc.js', refresh, min_bytes=3000)
+    entries = _parse_just_toc(toc_js)
+    print(f'  {JUST_BOOK["name"]}: {len(entries)} 个目录条目')
+
+    section_plans: list[tuple[str, list[dict]]] = []
+    seen_slugs: set[str] = set()
+    jobs: list[dict] = []
+    for href, number, title in entries:
+        url = urljoin(JUST_HOME, href)
+        parsed = urlparse(url)
+        if parsed.netloc != 'just.systems' or not parsed.path.startswith('/man/en/'):
+            continue
+        stem = re.sub(r'\.html?$', '', href, flags=re.I)
+        base_slug = 'just-' + (re.sub(r'[^a-z0-9]+', '-', stem.lower()).strip('-') or 'page')
+        slug = base_slug
+        suffix = 2
+        while slug in seen_slugs:
+            slug = f'{base_slug}-{suffix}'
+            suffix += 1
+        seen_slugs.add(slug)
+        page = {
+            'href': href,
+            'title': title,
+            'slug': slug,
+            'url': url,
+            'cache': JUST_PAGES / _just_cache_name(href),
+        }
+        jobs.append(page)
+        parts = [int(x) for x in re.findall(r'\d+', number)]
+        if len(parts) <= 2 or not section_plans:
+            section_plans.append((title, [page]))
+        else:
+            section_plans[-1][1].append(page)
+
+    print(f'  {JUST_BOOK["name"]}: {len(jobs)} 篇文档')
+    results: dict[str, str] = {}
+    done = 0
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {
+            pool.submit(fetch, page['url'], page['cache'], refresh, 1000): page['href']
+            for page in jobs
+        }
+        for future in as_completed(futures):
+            results[futures[future]] = future.result()
+            done += 1
+            if done % 25 == 0 or done == len(jobs):
+                print(f'  抓取进度 {done}/{len(jobs)}')
+
+    pages_by_href: dict[str, dict] = {}
+    empty = 0
+    for page in jobs:
+        href = page['href']
+        if href not in results:
+            continue
+        _title, description, blocks = parse_justdocs_page(
+            results[href], page['title']
+        )
+        if not blocks:
+            empty += 1
+            continue
+        pages_by_href[href] = {
+            'slug': page['slug'],
+            'title': page['title'],
+            'url': page['url'],
+            'description': description,
+            'blocks': blocks,
+        }
+
+    sections_out: list[tuple[str, list[dict]]] = []
+    for title, pages in section_plans:
+        pages_out = [pages_by_href[p['href']] for p in pages if p['href'] in pages_by_href]
+        if pages_out:
+            sections_out.append((title, pages_out))
+    pages_count = sum(len(pages) for _title, pages in sections_out)
+    print(
+        f'  {JUST_BOOK["name"]}: {len(sections_out)} 个章节分组 · {pages_count} 篇'
+        + (f' · 跳过空目录页 {empty} 篇' if empty else '')
+    )
+    return [
+        {
+            'slug': JUST_BOOK['slug'],
+            'name': JUST_BOOK['name'],
+            'home': JUST_HOME,
+            'sections': sections_out,
+        }
+    ]
+
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -4730,7 +5026,7 @@ def build(books: list[dict], output: Path) -> None:
                     ),
                 )
     db.execute(
-        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn + code.visualstudio.com + docs.ebpf.io')"
+        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn + code.visualstudio.com + docs.ebpf.io + just.systems')"
     )
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
@@ -4838,6 +5134,7 @@ def main() -> None:
     books.extend(load_chromedocs_books(args.refresh))
     books.extend(load_vscodedocs_books(args.refresh))
     books.extend(load_ebpfdocs_books(args.refresh))
+    books.extend(load_justdocs_books(args.refresh))
     apply_examples(books)
     build(books, Path(args.output))
 

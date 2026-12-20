@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('31 部手册 · 7031 篇文章'), findsOneWidget);
+    expect(find.text('32 部手册 · 7155 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -90,6 +90,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-chrome')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-vscode')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-ebpf')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-just')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -128,6 +129,7 @@ void main() {
       'chrome': 'assets/handbook/chrome.png',
       'vscode': 'assets/handbook/vscode.png',
       'ebpf': 'assets/handbook/ebpf.png',
+      'just': 'assets/handbook/just.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -931,7 +933,9 @@ void main() {
     expect(codeBlockFinder(), findsWidgets);
   });
 
-  testWidgets('手册页：VS Code Extensions 手册可打开并展示指南与 Extension API', (tester) async {
+  testWidgets('手册页：VS Code Extensions 手册可打开并展示指南与 Extension API', (
+    tester,
+  ) async {
     await pumpHandbook(tester);
 
     final card = find.byKey(const Key('handbook-card-vscode'));
@@ -942,13 +946,20 @@ void main() {
     expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
     expect(find.byKey(const Key('handbook-section-293')), findsOneWidget);
     expect(find.byKey(const Key('handbook-section-303')), findsOneWidget);
-    expect(find.byKey(const Key('handbook-page-api-get-started-your-first-extension')), findsOneWidget);
+    expect(
+      find.byKey(
+        const Key('handbook-page-api-get-started-your-first-extension'),
+      ),
+      findsOneWidget,
+    );
     await tester.enterText(
       find.byKey(const Key('handbook-search')),
       'Get all accounts that the user is logged in',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('handbook-hit-vscode-api-authentication')));
+    await tester.tap(
+      find.byKey(const Key('handbook-hit-vscode-api-authentication')),
+    );
     await tester.pumpAndSettle();
 
     expect(
@@ -1006,6 +1017,55 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
       'eBPF · Linux 参考 · 辅助函数',
+    );
+    final code = tester.widget<SelectableText>(codeBlockFinder().first);
+    final spans = code.textSpan!.children!.cast<TextSpan>();
+    expect(spans.length, greaterThan(1));
+    final colors = {for (final span in spans) span.style?.color}..remove(null);
+    expect(colors.length, greaterThan(1));
+  });
+
+  testWidgets('手册页：Just 手册可打开并展示配方文档与语法高亮', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-just'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-319')), findsOneWidget);
+    expect(
+      find.byKey(const Key('handbook-page-just-introduction')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'Introduction',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Just · Introduction',
+    );
+    expect(codeBlockFinder(), findsWidgets);
+
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'Recipes may have parameters',
+    );
+    await tester.pumpAndSettle();
+    final hit = find.byKey(const Key('handbook-hit-just-recipe-parameters'));
+    await tester.ensureVisible(hit);
+    await tester.tap(hit);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'Recipe Parameters',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Just · Recipes',
     );
     final code = tester.widget<SelectableText>(codeBlockFinder().first);
     final spans = code.textSpan!.children!.cast<TextSpan>();

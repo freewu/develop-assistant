@@ -39,6 +39,7 @@ String normalizeHandbookLanguage(String lang) {
     'shell' || 'sh' || 'zsh' || 'bash' || 'console' => 'bash',
     'kt' || 'kotlin' => 'kotlin',
     'erl' => 'erlang',
+    'justfile' => 'just',
     '' => 'plain',
     _ => value,
   };
@@ -1335,7 +1336,6 @@ const Set<String> _builtinTypes = <String>{
   'False',
 };
 
-
 const Set<String> _erlangKeywords = <String>{
   'after',
   'and',
@@ -1526,6 +1526,27 @@ const Set<String> _rubyTypes = <String>{
   'Set',
 };
 
+const Set<String> _justKeywords = <String>{
+  'alias',
+  'assert',
+  'break',
+  'continue',
+  'else',
+  'export',
+  'false',
+  'for',
+  'if',
+  'import',
+  'include',
+  'mod',
+  'return',
+  'set',
+  'shell',
+  'true',
+  'unexport',
+  'unset',
+};
+
 _LangRules _rulesFor(String language) => switch (language) {
   'java' => const _LangRules(keywords: _javaKeywords, types: _builtinTypes),
   'python' => const _LangRules(
@@ -1571,6 +1592,11 @@ _LangRules _rulesFor(String language) => switch (language) {
     types: _erlangTypes,
     slashComments: false,
     percentComments: true,
+  ),
+  'just' => const _LangRules(
+    keywords: _justKeywords,
+    hashComments: true,
+    slashComments: false,
   ),
   'sql' => const _LangRules(
     keywords: _sqlKeywords,
