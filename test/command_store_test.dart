@@ -243,8 +243,8 @@ void main() {
     expect(sheet!.name, 'Linux 性能');
     expect(sheet.categoryKey, 'system');
     expect(sheet.url, 'https://zhuanlan.zhihu.com/p/358956587');
-    expect(sheet.commandCount, 251);
-    expect(sheet.groupCount, 12);
+    expect(sheet.commandCount, 343);
+    expect(sheet.groupCount, 14);
     expect(sheet.icon, 'circle-gauge');
 
     final detail = store.detail(sheet.id)!;
