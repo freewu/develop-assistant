@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('31 部手册 · 7029 篇文章'), findsOneWidget);
+    expect(find.text('31 部手册 · 7031 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -882,6 +882,53 @@ void main() {
     );
     expect(codeBlockFinder(), findsWidgets);
     expect(find.text('Usage Examples'), findsWidgets);
+
+    // 权限列表：按条目内容搜索并打开权限参考页。
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'accessibilityFeatures.modify',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('handbook-hit-chrome-permissions-list')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      '权限',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Chrome Extensions · API',
+    );
+    expect(
+      find.text(
+        '"accessibilityFeatures.modify"：允许扩展程序在使用 chrome.accessibilityFeatures API '
+        '时修改无障碍功能状态。 显示的警告： 更改无障碍设置。',
+      ),
+      findsOneWidget,
+    );
+
+    // 清单格式：清单键列表与示例代码块。
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'manifest_version',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('handbook-hit-chrome-manifest')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      '清单文件格式',
+    );
+    expect(find.text('清单键'), findsOneWidget);
+    expect(
+      find.text('"manifest_version"：一个整数，用于指定扩展程序使用的清单文件格式的版本。唯一支持的值是 3 。'),
+      findsOneWidget,
+    );
+    expect(codeBlockFinder(), findsWidgets);
   });
 
   testWidgets('手册页：VS Code Extensions 手册可打开并展示指南与 Extension API', (tester) async {

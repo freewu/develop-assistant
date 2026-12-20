@@ -48,7 +48,7 @@
     },
     "handbook": {
       "title": "Offline handbooks",
-      "desc": "31 books · 7,029 tutorials and API references, from Java to Chrome and VS Code extensions and eBPF docs, readable completely offline.",
+      "desc": "31 books · 7,031 tutorials and API references, from Java to Chrome and VS Code extensions and eBPF docs, readable completely offline.",
       "b1": "Java (including Oracle Java 8 and Java SE 27 API), PHP, Python, C++, C, C#, Go, Rust",
       "b2": "React, Node.js, Vue, Angular, HTML, CSS, JavaScript, TypeScript",
       "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart, Ruby, Erlang, Chrome Extensions, VS Code Extensions",

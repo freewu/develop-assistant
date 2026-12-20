@@ -108,7 +108,7 @@ VSCODE_BOOK = {
     'home': 'https://code.visualstudio.com/api',
 }
 
-# 非 w3schools / javadoc / RDoc / ExDoc 来源：Chrome 扩展程序 Manifest V3 API 参考。
+# 非 w3schools / javadoc / RDoc / ExDoc 来源：Chrome 扩展程序 Manifest V3 参考（API / 权限 / 清单）。
 CHROMEDOC_BOOKS = [
     {
         'slug': 'chrome',
@@ -2199,10 +2199,12 @@ def load_erlang_books(refresh: bool) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Chrome 扩展程序 Manifest V3 API 参考（developer.chrome.google.cn）
+# Chrome 扩展程序 Manifest V3 参考：API、权限与清单文件（developer.chrome.google.cn）
 # ---------------------------------------------------------------------------
 _CHROME_BOOK = CHROMEDOC_BOOKS[0]
 _CHROME_BASE = _CHROME_BOOK['base']
+_CHROME_REFERENCE_BASE = _CHROME_BASE.rsplit('api/', 1)[0]
+_CHROME_EXTRA_PAGES = ('permissions-list', 'manifest')
 _CHROME_INDEX_URL = _CHROME_BOOK['home']
 _CHROME_SKIP_TAGS = {
     'script', 'style', 'noscript', 'iframe', 'svg', 'button', 'form', 'input',
@@ -2323,6 +2325,8 @@ def _chrome_node(el: Tag, out: list[dict], *, skip_ref: Tag | None = None) -> No
         terms = el.find_all('dt', recursive=False)
         for dt in terms:
             term = _clean(dt.get_text(' ', strip=True))
+            if not term:
+                continue
             dd = dt.find_next_sibling('dd')
             desc = _clean(dd.get_text(' ', strip=True)) if dd is not None else ''
             if term and desc:
@@ -2668,17 +2672,19 @@ def load_chromedocs_books(refresh: bool) -> list[dict]:
             continue
         seen.add(path)
         paths.append(path)
+    all_paths = paths + [p for p in _CHROME_EXTRA_PAGES if p not in seen]
     pages = []
-    for path in paths:
+    for path in all_paths:
         filename = path.replace('/', '__') + '.html'
+        base = _CHROME_REFERENCE_BASE if path in _CHROME_EXTRA_PAGES else _CHROME_BASE
         pages.append({
             'path': path,
             'slug': f'{lang}-{path.replace("/", "-").lower()}',
-            'url': f'{_CHROME_BASE}{path}?hl=zh-cn',
+            'url': f'{base}{path}?hl=zh-cn',
             'cache': CHROME_PAGES / filename,
         })
     total = len(pages)
-    print(f'  {config["name"]}: {total} 篇 API 参考')
+    print(f'  {config["name"]}: {total} 篇参考页面')
     results: dict[str, str] = {}
     done = 0
     with ThreadPoolExecutor(max_workers=8) as pool:

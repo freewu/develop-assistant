@@ -188,7 +188,7 @@ class _ZhHans extends HandbookStrings {
   @override
   String get taglineErlang => 'Erlang/OTP 29 模块 API 与系统参考：函数、类型与 OTP 设计指南';
   @override
-  String get taglineChrome => 'Chrome 扩展程序 Manifest V3 API 参考：类型、属性、方法与事件速查';
+  String get taglineChrome => 'Chrome 扩展程序 Manifest V3 参考：API、权限与清单文件字段速查';
   @override
   String get taglineVscode => 'VS Code 扩展开发指南与 Extension API 参考：贡献点、语言扩展与 API 速查';
   @override
@@ -293,7 +293,7 @@ class _ZhHant extends HandbookStrings {
   @override
   String get taglineErlang => 'Erlang/OTP 29 模組 API 與系統參考：函式、型別與 OTP 設計指南';
   @override
-  String get taglineChrome => 'Chrome 擴充功能 Manifest V3 API 參考：型別、屬性、方法與事件速查';
+  String get taglineChrome => 'Chrome 擴充功能 Manifest V3 參考：API、權限與資訊清單檔案欄位速查';
   @override
   String get taglineVscode => 'VS Code 擴充功能開發指南與 Extension API 參考：貢獻點、語言擴充與 API 速查';
   @override
@@ -427,7 +427,7 @@ class _En extends HandbookStrings {
       'Erlang/OTP 29 module API and system reference: functions, types and OTP guides';
   @override
   String get taglineChrome =>
-      'Chrome Extensions Manifest V3 API reference: types, properties, methods and events';
+      'Chrome Extensions Manifest V3 reference: APIs, permissions and manifest keys';
   @override
   String get taglineVscode =>
       'VS Code extension guides and Extension API reference: contribution points, language extensions and API lookups';
@@ -537,7 +537,7 @@ class _Ja extends HandbookStrings {
   @override
   String get taglineErlang => 'Erlang/OTP 29 モジュール API とシステムリファレンス：関数・型・OTP ガイド';
   @override
-  String get taglineChrome => 'Chrome 拡張機能 Manifest V3 API リファレンス：型・プロパティ・メソッド・イベント';
+  String get taglineChrome => 'Chrome 拡張機能 Manifest V3 リファレンス：API・権限・マニフェスト項目';
   @override
   String get taglineVscode => 'VS Code 拡張機能ガイドと Extension API リファレンス：コントリビューション・言語拡張・API リファレンス';
   @override
@@ -672,7 +672,7 @@ class _Es extends HandbookStrings {
       'Referencia de módulos y sistema de Erlang/OTP 29: funciones, tipos y guías OTP';
   @override
   String get taglineChrome =>
-      'Referencia de la API Manifest V3 de extensiones de Chrome: tipos, propiedades, métodos y eventos';
+      'Referencia de Manifest V3 para extensiones de Chrome: API, permisos y claves del manifiesto';
   @override
   String get taglineVscode =>
       'Guías de extensiones de VS Code y referencia de la Extension API: puntos de contribución, extensiones de lenguaje y API';

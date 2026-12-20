@@ -48,7 +48,7 @@
     },
     "handbook": {
       "title": "離線手冊",
-      "desc": "31 部 · 7029 篇教學與 API 參考，從 Java 到 Chrome / VS Code 擴充功能與 eBPF 文件，完全離線閱讀。",
+      "desc": "31 部 · 7031 篇教學與 API 參考，從 Java 到 Chrome / VS Code 擴充功能與 eBPF 文件，完全離線閱讀。",
       "b1": "Java（含 Oracle Java 8 / Java SE 27 API）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
       "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart、Ruby、Erlang、Chrome 擴充功能、VS Code 擴充功能",
