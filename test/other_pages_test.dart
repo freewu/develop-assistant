@@ -453,4 +453,116 @@ void main() {
     expect(fieldText(tester, 'color-input'), startsWith('#'));
     expect(selectable(tester, 'color-result-HEX'), startsWith('#'));
   });
+
+  testWidgets('Umask 权限页：默认权限、预设、位开关与非法输入', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'Umask', 'Umask 与权限计算');
+
+    expect(selectable(tester, 'umask-octal'), '644');
+    expect(selectable(tester, 'umask-symbolic'), 'rw-r--r--');
+    expect(find.byKey(const Key('umask-default')), findsOneWidget);
+    expect(selectable(tester, 'umask-chmod-octal'), 'chmod 644 <file>');
+    expect(
+      selectable(tester, 'umask-chmod-symbolic'),
+      'chmod u=rw,g=r,o=r <file>',
+    );
+
+    await tester.tap(find.byKey(const Key('umask-preset-027')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'umask-input'), '027');
+    expect(selectable(tester, 'umask-octal'), '640');
+    expect(selectable(tester, 'umask-symbolic'), 'rw-r-----');
+
+    final ownerWrite = find.byKey(const Key('umask-owner-w'));
+    await tester.ensureVisible(ownerWrite);
+    await tester.tap(ownerWrite);
+    await tester.pumpAndSettle();
+    expect(selectable(tester, 'umask-octal'), '440');
+    expect(selectable(tester, 'umask-symbolic'), 'r--r-----');
+    expect(selectable(tester, 'umask-chmod-octal'), 'chmod 440 <file>');
+
+    await tester.enterText(find.byKey(const Key('umask-input')), '999');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('umask-error')), findsOneWidget);
+  });
+
+  testWidgets('LVM 规划页：默认结果、预设与错误提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'LVM', 'LVM 规划计算器');
+
+    expect(selectable(tester, 'lvm-raw'), '8 TB');
+    expect(selectable(tester, 'lvm-reserve-gb'), '819.2 GB');
+    expect(selectable(tester, 'lvm-usable'), '7.2 TB');
+    expect(selectable(tester, 'lvm-allocated'), '366 GB / 7.2 TB');
+    expect(selectable(tester, 'lvm-remaining'), '6.84 TB');
+    expect(selectable(tester, 'lvm-overhead-gb'), '7 GB');
+    expect(selectable(tester, 'lvm-writable'), '359 GB');
+    expect(selectable(tester, 'lvm-usage'), '5.0%');
+    expect(
+      selectable(tester, 'lvm-commands'),
+      contains('lvcreate -L 50G -n lv_root vg_data'),
+    );
+
+    await tester.tap(find.byKey(const Key('lvm-preset-1')));
+    await tester.pumpAndSettle();
+    expect(fieldText(tester, 'lvm-reserve'), '20');
+    expect(fieldText(tester, 'lvm-lv-name-1'), 'lv_data');
+    expect(fieldText(tester, 'lvm-lv-size-1'), '500');
+    expect(selectable(tester, 'lvm-raw'), '8 TB');
+
+    await tester.enterText(find.byKey(const Key('lvm-count')), '0');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('lvm-error')), findsOneWidget);
+    expect(find.byKey(const Key('lvm-commands')), findsNothing);
+  });
+
+  testWidgets('磁盘水位页：预测结果、日期推算、预算与零增速', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, '水位', '磁盘水位预估');
+
+    expect(selectable(tester, 'disk-current'), '1.24 TB (62.0%)');
+    expect(selectable(tester, 'disk-free'), '778.24 GB');
+    expect(selectable(tester, 'disk-threshold-value'), '1.70 TB (85%)');
+    expect(selectable(tester, 'disk-daily'), '5.00 GB/d');
+    expect(selectable(tester, 'disk-monthly'), '150.00 GB');
+    expect(selectable(tester, 'disk-yearly'), '1.78 TB');
+    expect(selectable(tester, 'disk-to-threshold'), '3.1 个月 (94 天)');
+    expect(selectable(tester, 'disk-to-full'), '5.2 个月 (155 天)');
+    expect(selectable(tester, 'disk-sustain-limit'), '2.62 GB/d');
+    expect(selectable(tester, 'disk-suggested'), '2.49 TB');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('disk-budget-status'))).data,
+      contains('已超出预算'),
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('disk-extra'))).data,
+      contains('504.66 GB'),
+    );
+    expect(selectable(tester, 'disk-commands'), contains('df -hT /data'));
+
+    await tester.enterText(
+      find.byKey(const Key('disk-base-date')),
+      '2025-02-30',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('disk-date-error')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('disk-base-date')),
+      '2025-01-01',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('disk-date-error')), findsNothing);
+    expect(
+      selectable(tester, 'disk-to-threshold'),
+      contains('2025-04-05'),
+    );
+    expect(selectable(tester, 'disk-to-full'), contains('2025-06-05'));
+
+    await tester.enterText(find.byKey(const Key('disk-rate')), '0');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('disk-no-growth')), findsOneWidget);
+    expect(find.byKey(const Key('disk-to-threshold')), findsNothing);
+    expect(find.byKey(const Key('disk-to-full')), findsNothing);
+  });
 }

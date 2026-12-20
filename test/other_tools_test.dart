@@ -1,13 +1,16 @@
 import 'package:develop_assistant/ui/tools/network/bdp_calc/bdp_core.dart';
 import 'package:develop_assistant/ui/tools/other/color_convert/color_convert_core.dart';
 import 'package:develop_assistant/ui/tools/other/chmod/chmod_core.dart';
+import 'package:develop_assistant/ui/tools/other/disk_watermark/disk_watermark_core.dart' as disk;
 import 'package:develop_assistant/ui/tools/network/cidr_calc/cidr_calc.dart';
 import 'package:develop_assistant/ui/tools/other/css_colors/color_core.dart';
 import 'package:develop_assistant/ui/tools/other/css_colors/color_data.dart';
 import 'package:develop_assistant/ui/tools/other/number_convert/number_convert_core.dart';
+import 'package:develop_assistant/ui/tools/other/lvm_calc/lvm_core.dart';
 import 'package:develop_assistant/ui/tools/other/nvr_calc/nvr_core.dart';
 import 'package:develop_assistant/ui/tools/other/raid_calc/raid_core.dart';
 import 'package:develop_assistant/ui/tools/other/timestamp_convert/timestamp_core.dart';
+import 'package:develop_assistant/ui/tools/other/umask_calc/umask_core.dart';
 import 'package:develop_assistant/ui/tools/other/regex_tester/regex_core.dart';
 import 'package:develop_assistant/ui/tools/other/websocket_debug/ws_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -921,6 +924,210 @@ void main() {
       expect(calcColorSchemes('#abc'), isEmpty);
       expect(calcColorSchemes('invalid'), isEmpty);
       expect(calcColorSchemes(''), isEmpty);
+    });
+  });
+
+  group('Umask 权限', () {
+    test('umask 解析与默认权限换算', () {
+      expect(parseUmask('022'), 0x12);
+      expect(parseUmask('27'), 0x17);
+      expect(parseUmask('0777'), 0x1ff);
+      expect(parseUmask('888'), isNull);
+      expect(parseUmask(''), isNull);
+      expect(parseUmask('12x'), isNull);
+
+      final p022 = umaskPerms(0x12);
+      expect(octalOf(p022.fileMode), '644');
+      expect(octalOf(p022.dirMode), '755');
+      final p027 = umaskPerms(0x17);
+      expect(octalOf(p027.fileMode), '640');
+      expect(octalOf(p027.dirMode), '750');
+      expect(octalOf(p027.removed), '027');
+      expect(octalOf(0x9ed), '4755');
+      expect(symbolicOf(0x1a4), 'rw-r--r--');
+      expect(symbolicOf(0x9ed), 'rwsr-xr-x');
+      expect(symbolicOf(0x1ff), 'rwxrwxrwx');
+      expect(symbolicOf(0x5ed), 'rwxr-sr-x');
+      expect(symbolicOf(0x9a4), 'rwSr--r--');
+    });
+
+    test('符号权限与 chmod 命令', () {
+      expect(symbolicSpec(0x1a4), 'u=rw,g=r,o=r');
+      expect(symbolicSpec(0x1ed), 'u=rwx,g=rx,o=rx');
+      expect(symbolicSpec(0x9ed), 'u=rwx,u+s,g=rx,o=rx');
+      final cmds = chmodCommands(0x1ed, 'run.sh');
+      expect(cmds.octal, 'chmod 755 run.sh');
+      expect(cmds.symbolic, 'chmod u=rwx,g=rx,o=rx run.sh');
+      expect(kUmaskPermTable, isNotEmpty);
+      expect(kUmaskPermTable.map((r) => r.octal), contains('1777'));
+    });
+  });
+
+  group('磁盘水位预测', () {
+    test('默认输入的使用量、增速与预测', () {
+      final r = disk.computeDiskWatermark(disk.kDefaultDiskInput);
+      expect(r.totalGb, 2048);
+      expect(r.usedGb, closeTo(1269.76, 1e-9));
+      expect(r.usedPercent, closeTo(62, 1e-9));
+      expect(r.remainingGb, closeTo(778.24, 1e-9));
+      expect(r.thresholdGb, closeTo(1740.8, 1e-9));
+      expect(r.dailyGb, 5);
+      expect(r.monthlyGb, 150);
+      expect(r.yearlyGb, 1825);
+      expect(r.daysToThreshold, closeTo(94.208, 1e-6));
+      expect(r.daysToFull, closeTo(155.648, 1e-6));
+      expect(r.maxDailyToSustain, closeTo(2.61689, 1e-4));
+      expect(r.overBudget, isTrue);
+      expect(r.suggestedTotalGb, closeTo(2552.6588, 1e-3));
+      expect(r.extraGb, closeTo(504.6588, 1e-3));
+    });
+
+    test('日期推算与非法日期', () {
+      expect(disk.parseDiskDate('2024-02-29'), isNotNull);
+      expect(disk.parseDiskDate('2025-02-29'), isNull);
+      expect(disk.parseDiskDate('2025-1-1'), isNull);
+      expect(disk.parseDiskDate(''), isNull);
+      expect(disk.addDays(null, 10), '');
+      expect(disk.addDays(DateTime(2025, 1, 1), 94.9), '2025-04-05');
+
+      final r = disk.computeDiskWatermark(
+        const disk.DiskInput(
+          totalGb: 2048,
+          usedMode: disk.UsedMode.percent,
+          usedValue: 62,
+          rateUnit: disk.RateUnit.gbPerDay,
+          rateValue: 5,
+          thresholdPercent: 85,
+          sustainDays: 180,
+          baseDate: '2025-01-01',
+        ),
+      );
+      expect(r.thresholdDate, '2025-04-05');
+      expect(r.fullDate, '2025-06-05');
+    });
+
+    test('容量 / 百分比 / 月速率换算与零增速', () {
+      disk.DiskInput base(disk.RateUnit unit, double rate) => disk.DiskInput(
+        totalGb: 1000,
+        usedMode: disk.UsedMode.capacity,
+        usedValue: 500,
+        rateUnit: unit,
+        rateValue: rate,
+        thresholdPercent: 85,
+        sustainDays: 30,
+      );
+      expect(disk.computeDiskWatermark(base(disk.RateUnit.gbPerDay, 5)).dailyGb, 5);
+      expect(disk.computeDiskWatermark(base(disk.RateUnit.gbPerMonth, 150)).dailyGb, 5);
+      expect(disk.computeDiskWatermark(base(disk.RateUnit.pctPerDay, 0.5)).dailyGb, 5);
+      expect(disk.computeDiskWatermark(base(disk.RateUnit.pctPerMonth, 15)).dailyGb, 5);
+      final same = disk.computeDiskWatermark(base(disk.RateUnit.gbPerDay, 5));
+      expect(same.daysToThreshold, closeTo(70, 1e-9));
+      expect(same.overBudget, isFalse);
+
+      final zero = disk.computeDiskWatermark(base(disk.RateUnit.gbPerDay, 0));
+      expect(zero.daysToThreshold, isNull);
+      expect(zero.daysToFull, isNull);
+      expect(zero.overBudget, isFalse);
+      expect(disk.formatCapacity(2048), '2.00 TB');
+      expect(disk.formatCapacity(512), '512.00 GB');
+      expect(disk.splitDuration(94.2).days, 94);
+      expect(disk.splitDuration(94.2).months, '3.1');
+      expect(disk.splitDuration(155.6).months, '5.2');
+    });
+  });
+
+  group('LVM 容量规划', () {
+    test('默认输入的计算结果与命令', () {
+      final r = computeLvm(kDefaultLvmInput);
+      expect(r.error, isNull);
+      expect(r.rawGb, 8192);
+      expect(r.vgTotalGb, closeTo(7372.8, 1e-6));
+      expect(r.vgReserveGb, closeTo(819.2, 1e-6));
+      expect(r.peCount, 1887435);
+      expect(r.peAlignedGb, closeTo(7372.79296875, 1e-6));
+      expect(r.allocatedGb, 366);
+      expect(r.remainingGb, closeTo(7006.79296875, 1e-6));
+      expect(r.fsOverheadGb, 7);
+      expect(r.writableGb, 359);
+      expect(r.usagePercent, closeTo(4.9642, 1e-3));
+
+      final cmds = buildLvmCommands(kDefaultLvmInput, r);
+      expect(
+        cmds,
+        contains('pvcreate /dev/sdb /dev/sdc /dev/sdd /dev/sde'),
+      );
+      expect(cmds, contains('vgcreate -s 4M vg_data /dev/sdb'));
+      expect(cmds, contains('lvcreate -L 50G -n lv_root vg_data'));
+      expect(cmds, contains('lvcreate -L 16G -n lv_swap vg_data'));
+      expect(
+        cmds,
+        contains('mkfs.xfs /dev/vg_data/lv_root && mount /dev/vg_data/lv_root /mnt/lv_root'),
+      );
+      expect(
+        cmds,
+        contains('mkswap /dev/vg_data/lv_swap && swapon /dev/vg_data/lv_swap'),
+      );
+      expect(cmds, contains('6.84 TB stays in the VG'));
+      expect(opsFmt(4), '4');
+      expect(opsFmt(2.5), '2.5');
+    });
+
+    test('size 为 0 的逻辑卷占满 VG，以及各类校验错误', () {
+      const input = LvmInput(
+        diskCount: 1,
+        diskSize: 1,
+        diskUnit: LvmDiskUnit.gb,
+        peSizeMb: 4,
+        vgReservePercent: 0,
+        vgName: 'vg_test',
+        fsOverheadPercent: 0,
+        lvs: <LvSpec>[LvSpec(name: 'lv_root', sizeGb: 0, fs: LvFs.ext4)],
+      );
+      final r = computeLvm(input);
+      expect(r.error, isNull);
+      expect(r.allocatedGb, r.peAlignedGb);
+      expect(r.remainingGb, 0);
+      expect(
+        buildLvmCommands(input, r),
+        contains('lvcreate -L 1G -n lv_root vg_test'),
+      );
+
+      LvmInput make({
+        double count = 1,
+        double size = 10,
+        List<LvSpec> lvs = const <LvSpec>[
+          LvSpec(name: 'lv', sizeGb: 1, fs: LvFs.xfs),
+        ],
+      }) => LvmInput(
+        diskCount: count,
+        diskSize: size,
+        diskUnit: LvmDiskUnit.gb,
+        peSizeMb: 4,
+        vgReservePercent: 0,
+        vgName: 'vg',
+        fsOverheadPercent: 0,
+        lvs: lvs,
+      );
+
+      expect(computeLvm(make(count: 0)).error!.code, 'count');
+      expect(computeLvm(make(size: 0)).error!.code, 'size');
+      expect(computeLvm(make(lvs: const <LvSpec>[])).error!.code, 'no-lv');
+      final over = computeLvm(
+        make(lvs: const <LvSpec>[
+          LvSpec(name: 'a', sizeGb: 20, fs: LvFs.xfs),
+        ]),
+      );
+      expect(over.error!.code, 'over');
+      expect(over.error!.arg, greaterThan(0));
+      final small = computeLvm(
+        make(
+          size: 0.003,
+          lvs: const <LvSpec>[
+            LvSpec(name: 'a', sizeGb: 0, fs: LvFs.xfs),
+          ],
+        ),
+      );
+      expect(small.error!.code, 'small');
     });
   });
 }

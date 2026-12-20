@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Develop Assistant · Offline command cheatsheets, developer tools & programming handbooks",
-    "description": "Develop Assistant: a cross-platform app bundling 14,304 commands, 111 offline developer tools and 31 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
+    "description": "Develop Assistant: a cross-platform app bundling 14,304 commands, 114 offline developer tools and 31 programming handbooks. Works on Windows, macOS, Linux, Android and iOS, completely offline."
   },
   "nav": {
     "features": "Features",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 platforms · fully offline",
     "title": "Develop Assistant",
     "tagline": "Command cheatsheets · developer tools · programming handbooks — all offline in one app",
-    "desc": "Ships with 14,304 commands, 111 developer tools and 31 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
+    "desc": "Ships with 14,304 commands, 114 developer tools and 31 programming handbooks. Runs on five platforms, needs no network, ready the moment you open it.",
     "download": "Download",
     "source": "View source",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -40,7 +40,7 @@
     },
     "tools": {
       "title": "Developer tools",
-      "desc": "111 offline utilities in eight categories: codecs, ciphers, hashes, value calculation, formatters, generators, networking and more.",
+      "desc": "114 offline utilities in eight categories: codecs, ciphers, hashes, value calculation, formatters, generators, networking and more.",
       "b1": "13 codecs: Base64 / Base58 / Base-N / URL / JWT / Morse / Punycode / Gzip",
       "b2": "23 ciphers: AES / DES / 3DES / ChaCha20 / SM4 / RSA / SM2 / SM9 / ZUC / classical ciphers",
       "b3": "4 hash tools: MD5 / SHA-1 / SHA-2 / SHA-3 / Keccak / SM3 and HMAC, computed as you type",
