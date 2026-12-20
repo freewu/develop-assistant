@@ -2453,5 +2453,1184 @@
       "区分 netcat-openbsd / netcat-traditional / ncat 的实现差异",
       "轻量无依赖，适合排查网络连通性与临时传输文件"
     ]
+  },
+  "linux-perf-commands": {
+    "category": "system",
+    "url": "https://zhuanlan.zhihu.com/p/358956587",
+    "card_summary": "Linux 性能排查：负载与 CPU、内存、磁盘 IO、网络、进程线程诊断与 perf / strace 深度剖析。",
+    "name": "Linux 性能",
+    "tagline": "CPU / 内存 / 磁盘 IO / 网络性能排查与 perf、strace 深度剖析等 {count} 条命令",
+    "icon": "circle-gauge",
+    "about": "Linux 性能问题通常集中在四条线：CPU、内存、磁盘 IO 与网络。排查时先用 uptime、dmesg、vmstat、mpstat、pidstat、iostat、free、sar 这一组「一分钟排查」命令快速定位是哪条线异常，再顺着线索用 strace / perf / bpftrace / ftrace 深入具体进程与函数。\n\n本速查根据知乎文章《Linux 性能》（zhuanlan.zhihu.com/p/358956587）整理，覆盖文章中提到的性能命令，并补充了每条命令的常用参数、输出字段含义与排查思路：\n• 先用全局视图判断瓶颈方向（load / r 队列 / iowait / si 换页 / 网卡与 TCP 重传）\n• 再用进程与线程级工具（pidstat / iotop / lsof / strace）定位到具体进程\n• 最后用 perf / bpftrace / ftrace 做函数级剖析，并配合 sysctl / ulimit / cgroup 做调优\n\n提示：perf、bpftrace、flamegraph 等工具通常需要 root 或额外权限（perf_event_paranoid、kernel.perf_event_paranoid），在生产环境请优先使用低开销的采样方式，避免长时间挂载 strace。",
+    "updated": "2026-12-20",
+    "groups": [
+      {
+        "name": "一分钟性能排查",
+        "emoji": "🚦",
+        "commands": [
+          {
+            "command": "uptime",
+            "description": "查看系统已运行时长、登录用户数以及 1 / 5 / 15 分钟的平均负载（load average）"
+          },
+          {
+            "command": "dmesg -T | tail -30",
+            "description": "带人类可读时间戳查看内核日志最后 30 条，常能直接看到 OOM、磁盘错误、网卡重置"
+          },
+          {
+            "command": "vmstat 1",
+            "description": "每秒输出一行：r 运行队列、si/so 换页、us/sy/id CPU 占比、wa IO 等待与上下文切换"
+          },
+          {
+            "command": "mpstat -P ALL 1",
+            "description": "按 CPU 核心逐个显示使用率，用来识别「单核跑满、整体不高」的情况"
+          },
+          {
+            "command": "pidstat 1",
+            "description": "每秒打印一次每个进程的 CPU 占用，比 top 更容易复制和对比"
+          },
+          {
+            "command": "iostat -xz 1",
+            "description": "每块磁盘的 IOPS、吞吐、await 与 %util，await 高说明 IO 排队严重"
+          },
+          {
+            "command": "free -m",
+            "description": "以 MB 为单位查看内存、swap 与 buff/cache 占用，重点看 available 列"
+          },
+          {
+            "command": "sar -n DEV 1",
+            "description": "每块网卡每秒收发包数与字节数，判断流量是否打满网卡"
+          },
+          {
+            "command": "sar -n TCP,ETCP 1",
+            "description": "TCP 连接建立/关闭速率与重传次数，判断网络是否异常"
+          },
+          {
+            "command": "top -bn1 | head -20",
+            "description": "非交互模式打印一次快照，取 CPU 占用最高的进程（适合脚本/日志）"
+          },
+          {
+            "command": "ps aux --sort=-%cpu | head -10",
+            "description": "按 CPU 占用倒序列出前 10 个进程"
+          },
+          {
+            "command": "ss -s",
+            "description": "TCP/UDP 连接总数与状态统计，一行看清连接是否异常堆积"
+          }
+        ]
+      },
+      {
+        "name": "系统负载与 CPU 概览",
+        "emoji": "📈",
+        "commands": [
+          {
+            "command": "uptime",
+            "description": "平均负载 = 1 / 5 / 15 分钟的系统负载，超过 CPU 核心数就要关注"
+          },
+          {
+            "command": "cat /proc/loadavg",
+            "description": "内核原始负载值，第 4 列是正在运行/总调度实体数，第 5 列是最近创建的 PID"
+          },
+          {
+            "command": "nproc",
+            "description": "当前可用 CPU 核心数，用于判断负载是否超标"
+          },
+          {
+            "command": "nproc --all",
+            "description": "显示所有物理/逻辑核心数，不受 cgroup 或 CPU 亲和限制影响"
+          },
+          {
+            "command": "lscpu",
+            "description": "查看 CPU 架构、核心数、线程数、主频、虚拟化与缓存等完整信息"
+          },
+          {
+            "command": "lscpu | grep -E \"Model name|^CPU\\(s\\)|Thread|Core|MHz\"",
+            "description": "只看 CPU 型号、核心/线程数与主频"
+          },
+          {
+            "command": "cat /proc/cpuinfo | grep \"model name\" | uniq",
+            "description": "查看 CPU 型号（去重后通常只输出一行）"
+          },
+          {
+            "command": "grep -c ^processor /proc/cpuinfo",
+            "description": "统计逻辑 CPU 个数，等价于 nproc"
+          },
+          {
+            "command": "cat /proc/stat",
+            "description": "内核累计的 CPU 时间统计（us/sy/id/iowait 等），vmstat/sar 的数据来源"
+          },
+          {
+            "command": "cat /proc/pressure/cpu",
+            "description": "PSI：CPU 饱和与因等待 CPU 被阻塞的时间占比，比负载更直观"
+          },
+          {
+            "command": "cat /proc/pressure/io",
+            "description": "PSI：IO 压力指标，判断 IO 是否成为瓶颈"
+          },
+          {
+            "command": "cat /proc/pressure/memory",
+            "description": "PSI：内存压力指标，结合 swap 与 PSI 判断是否内存吃紧"
+          },
+          {
+            "command": "w",
+            "description": "查看已登录用户及其当前执行的命令，登录用户多同样计入 load"
+          },
+          {
+            "command": "cat /proc/uptime",
+            "description": "系统开机总秒数与空闲累计时间"
+          },
+          {
+            "command": "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq",
+            "description": "当前 CPU 频率（kHz），确认是否被降频"
+          },
+          {
+            "command": "turbostat --interval 1",
+            "description": "实时查看 CPU 频率、C 状态与 RAPL 功耗，排查降频与 Turbo 行为"
+          }
+        ]
+      },
+      {
+        "name": "top / htop 实时监控",
+        "emoji": "🔥",
+        "commands": [
+          {
+            "command": "top",
+            "description": "交互式实时监控：上半区系统摘要，下半区进程列表"
+          },
+          {
+            "command": "top -bn1 | head -20",
+            "description": "批处理模式输出一次快照，方便重定向到文件"
+          },
+          {
+            "command": "top -d 0.5",
+            "description": "每 0.5 秒刷新一次，抓瞬时尖峰"
+          },
+          {
+            "command": "top -p 1234",
+            "description": "只监控指定 PID 的进程"
+          },
+          {
+            "command": "top -u nginx",
+            "description": "只显示指定用户的进程"
+          },
+          {
+            "command": "top -o %CPU -b -n1",
+            "description": "按 CPU 占用排序并一次性输出"
+          },
+          {
+            "command": "top -o %MEM -b -n1",
+            "description": "按内存占用排序并一次性输出"
+          },
+          {
+            "command": "top -H -p 1234",
+            "description": "按线程显示（H），定位哪个线程吃满 CPU"
+          },
+          {
+            "command": "top -n 5 -b -d 2 > /tmp/top.log",
+            "description": "每 2 秒采样一次共 5 次，写入文件留档"
+          },
+          {
+            "command": "top 内按 P / M / T",
+            "description": "交互键：P 按 CPU 排序、M 按内存排序、T 按运行时间排序"
+          },
+          {
+            "command": "top 内按 1 / c / H / k / r",
+            "description": "交互键：1 展开每核使用率、c 显示完整命令、H 切线程、k 杀进程、r 改 nice"
+          },
+          {
+            "command": "htop",
+            "description": "彩色交互式进程查看器：支持树状视图、搜索、批量操作与鼠标"
+          },
+          {
+            "command": "htop -u root",
+            "description": "只显示指定用户的进程"
+          },
+          {
+            "command": "htop -p 1234,5678",
+            "description": "只监控指定的若干 PID"
+          },
+          {
+            "command": "htop --sort-key=PERCENT_CPU",
+            "description": "按 CPU 占用排序启动，适合脚本化截图"
+          },
+          {
+            "command": "atop -1",
+            "description": "每秒刷新并保留历史快照，适合事后回看资源峰值"
+          },
+          {
+            "command": "pstree -p 1234",
+            "description": "以树形显示进程与线程的父子关系（带 PID）"
+          },
+          {
+            "command": "ps -eo pid,user,%cpu,%mem,rss,stat,etime,cmd --sort=-%cpu | head -15",
+            "description": "自定义列打印 CPU 占用前 15 的进程"
+          }
+        ]
+      },
+      {
+        "name": "CPU 统计：vmstat / mpstat / sar",
+        "emoji": "🧮",
+        "commands": [
+          {
+            "command": "vmstat",
+            "description": "一次性输出 CPU、内存、swap、IO 与上下文切换摘要"
+          },
+          {
+            "command": "vmstat 1 5",
+            "description": "每秒采样一次，共采 5 次；r 列持续大于核数说明 CPU 排队"
+          },
+          {
+            "command": "vmstat -w 1",
+            "description": "宽字符对齐输出，列不容易错位，便于人眼查看"
+          },
+          {
+            "command": "vmstat -s",
+            "description": "以事件计数器形式显示内存、swap、CPU 统计"
+          },
+          {
+            "command": "vmstat -d",
+            "description": "按磁盘设备输出读写次数、扇区数与耗时"
+          },
+          {
+            "command": "mpstat",
+            "description": "一次性查看所有 CPU 的平均使用率（%usr / %sys / %iowait / %idle）"
+          },
+          {
+            "command": "mpstat -P ALL 1 5",
+            "description": "逐核采样 5 次，识别单核瓶颈"
+          },
+          {
+            "command": "mpstat -I SUM 1 5",
+            "description": "查看中断（interrupts）速率，判断是否中断打满 CPU"
+          },
+          {
+            "command": "mpstat -u -P 0 1",
+            "description": "只看 0 号 CPU 的使用率"
+          },
+          {
+            "command": "sar -u 1 5",
+            "description": "每秒采样 5 次 CPU 使用率并求和输出"
+          },
+          {
+            "command": "sar -P ALL 1 3",
+            "description": "逐核输出 CPU 使用率"
+          },
+          {
+            "command": "sar -q 1 5",
+            "description": "查看 runq-sz（运行队列长度）与 load average"
+          },
+          {
+            "command": "sar -w 1 5",
+            "description": "查看每秒进程创建数与上下文切换次数"
+          },
+          {
+            "command": "sar -r 1 5",
+            "description": "查看内存与 swap 的使用情况随时间变化"
+          },
+          {
+            "command": "sar -B 1 5",
+            "description": "查看分页速率（pgpgin/pswpin）判断是否存在换页抖动"
+          },
+          {
+            "command": "sar -b 1 5",
+            "description": "查看块设备 IO 传输速率"
+          },
+          {
+            "command": "sar -d -p 1 5",
+            "description": "按设备查看 IOPS、await 与 %util（-p 显示可读设备名）"
+          },
+          {
+            "command": "sar -f /var/log/sa/sa15",
+            "description": "回放 15 号的历史 sar 数据（sysstat 需开启采集）"
+          },
+          {
+            "command": "sar -u -f /var/log/sa/sa15 -s 10:00:00 -e 11:00:00",
+            "description": "回放指定时间段的历史 CPU 数据"
+          },
+          {
+            "command": "cat /proc/interrupts",
+            "description": "查看每个 CPU 上各类硬件中断的计数"
+          },
+          {
+            "command": "cat /proc/softirqs",
+            "description": "查看软中断（NET_RX / NET_TX / TIMER 等）分布，识别软中断不均"
+          }
+        ]
+      },
+      {
+        "name": "内存与交换分区",
+        "emoji": "🧠",
+        "commands": [
+          {
+            "command": "free -h",
+            "description": "人类可读格式查看内存总量、已用、buff/cache 与 available"
+          },
+          {
+            "command": "free -m",
+            "description": "以 MB 为单位查看内存"
+          },
+          {
+            "command": "free -s 1",
+            "description": "每秒刷新一次内存使用情况"
+          },
+          {
+            "command": "free -w",
+            "description": "把 buffers 与 cache 分开显示，便于判断 page cache 占用"
+          },
+          {
+            "command": "cat /proc/meminfo",
+            "description": "内核内存明细：MemAvailable、Cached、SwapCached、Slab 等"
+          },
+          {
+            "command": "grep -E \"MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree\" /proc/meminfo",
+            "description": "只看判断内存是否吃紧的关键字段"
+          },
+          {
+            "command": "ps -eo pid,user,rss,vsz,comm --sort=-rss | head -15",
+            "description": "按 RSS 倒序找出最占内存的 15 个进程"
+          },
+          {
+            "command": "pmap -x 1234 | tail -5",
+            "description": "查看指定进程的内存映射（Anon / Dirty / RSS），末尾是合计"
+          },
+          {
+            "command": "cat /proc/1234/status | grep -E \"VmRSS|VmSwap|Threads\"",
+            "description": "查看进程常驻内存、被换出的内存与线程数"
+          },
+          {
+            "command": "cat /proc/1234/smaps_rollup",
+            "description": "查看进程内存映射汇总（Pss / SwapPss），评估真实共享内存占用"
+          },
+          {
+            "command": "smem -tk",
+            "description": "按进程统计实际内存占用（PSS），并给出总计"
+          },
+          {
+            "command": "smem -tk -c \"pid user command pss\"",
+            "description": "自定义列输出进程 PSS 占用"
+          },
+          {
+            "command": "numastat",
+            "description": "查看 NUMA 节点内存分配与命中情况（NUMA 架构排查）"
+          },
+          {
+            "command": "slabtop -o",
+            "description": "按占用倒序查看内核 slab 缓存，排查内核内存泄漏"
+          },
+          {
+            "command": "cat /proc/buddyinfo",
+            "description": "查看内存碎片情况：各阶连续页块的数量"
+          },
+          {
+            "command": "swapon -s",
+            "description": "查看当前启用的 swap 分区/文件及使用量"
+          },
+          {
+            "command": "cat /proc/sys/vm/swappiness",
+            "description": "查看 swap 使用倾向（0~100，默认 60）"
+          },
+          {
+            "command": "dmesg -T | grep -iE \"oom|killed process\"",
+            "description": "排查是否发生过 OOM Killer 杀进程"
+          },
+          {
+            "command": "echo 3 > /proc/sys/vm/drop_caches",
+            "description": "手动清理 page cache / dentry / inode 缓存（仅排障时使用，生产慎用）"
+          },
+          {
+            "command": "cat /proc/1234/oom_score",
+            "description": "查看进程被 OOM Killer 选中的分值（值越大越容易被杀）"
+          }
+        ]
+      },
+      {
+        "name": "磁盘与 I/O",
+        "emoji": "💾",
+        "commands": [
+          {
+            "command": "df -h",
+            "description": "查看各文件系统容量、已用与剩余空间"
+          },
+          {
+            "command": "df -hT",
+            "description": "同时显示文件系统类型（ext4 / xfs / tmpfs 等）"
+          },
+          {
+            "command": "df -i",
+            "description": "查看 inode 使用率，inode 用满同样会导致写入失败"
+          },
+          {
+            "command": "du -sh /var/*",
+            "description": "统计 /var 下各子目录占用空间"
+          },
+          {
+            "command": "du -xh / --max-depth=1 | sort -h",
+            "description": "从根目录逐层找出占用最大的目录（-x 不跨文件系统）"
+          },
+          {
+            "command": "iostat -xz 1",
+            "description": "扩展统计：r/s、w/s、rkB/s、await、%util，x 表示只显示有活动的设备"
+          },
+          {
+            "command": "iostat -d -m 1",
+            "description": "以 MB/s 为单位查看磁盘吞吐"
+          },
+          {
+            "command": "iostat -c 1",
+            "description": "只查看 CPU 摘要（iostat 的 CPU 视角）"
+          },
+          {
+            "command": "iotop -oPa",
+            "description": "按实际 IO 倒序显示进程（-o 只显示有 IO 的、-P 按进程汇总、-a 累计）"
+          },
+          {
+            "command": "iotop -u nginx",
+            "description": "只统计指定用户的进程 IO"
+          },
+          {
+            "command": "lsblk",
+            "description": "列出所有块设备与挂载点，确认磁盘拓扑"
+          },
+          {
+            "command": "lsblk -f",
+            "description": "同时显示文件系统类型、UUID 与挂载点"
+          },
+          {
+            "command": "cat /proc/diskstats",
+            "description": "内核磁盘统计原始计数（iostat 的数据来源）"
+          },
+          {
+            "command": "cat /sys/block/sda/queue/scheduler",
+            "description": "查看磁盘 IO 调度器（mq-deadline / bfq / none）"
+          },
+          {
+            "command": "echo mq-deadline > /sys/block/sda/queue/scheduler",
+            "description": "临时切换 IO 调度器（SSD 常用 none/mq-deadline）"
+          },
+          {
+            "command": "hdparm -Tt /dev/sda",
+            "description": "测试磁盘的缓存读与裸设备顺序读速度"
+          },
+          {
+            "command": "smartctl -H /dev/sda",
+            "description": "查看磁盘 SMART 健康总评（PASSED / FAILED）"
+          },
+          {
+            "command": "smartctl -a /dev/sda",
+            "description": "查看磁盘 SMART 详细属性、重映射扇区与温度"
+          },
+          {
+            "command": "ioping -c 5 /var",
+            "description": "用类似 ping 的方式测量目录所在磁盘的 IO 延迟"
+          },
+          {
+            "command": "fio --name=randrw --rw=randrw --bs=4k --size=1G --numjobs=4 --runtime=60 --time_based --group_reporting",
+            "description": "fio 随机读写压测：4 个并发任务跑 60 秒，输出 IOPS 与延迟"
+          },
+          {
+            "command": "fio --name=seqread --rw=read --bs=1M --direct=1 --size=1G --numjobs=1",
+            "description": "fio 顺序读压测（direct 绕过 page cache）"
+          },
+          {
+            "command": "lsof +D /var/log",
+            "description": "列出目录下被打开的所有文件"
+          },
+          {
+            "command": "lsof | grep deleted",
+            "description": "找出已删除但仍被进程占用的文件（空间未释放的常见原因）"
+          },
+          {
+            "command": "find / -xdev -type f -size +100M -exec ls -lh {} \\;",
+            "description": "找出根分区内大于 100MB 的大文件"
+          }
+        ]
+      },
+      {
+        "name": "网络性能与连接",
+        "emoji": "🌐",
+        "commands": [
+          {
+            "command": "ip -s link",
+            "description": "查看每块网卡的收发字节数、包数、错误与丢包计数"
+          },
+          {
+            "command": "ip -s link show eth0",
+            "description": "查看指定网卡的统计信息"
+          },
+          {
+            "command": "ip -s -s link show eth0",
+            "description": "二级详情：各队列的丢包、错误与合并计数"
+          },
+          {
+            "command": "ss -s",
+            "description": "TCP/UDP 连接汇总统计"
+          },
+          {
+            "command": "ss -tlnp",
+            "description": "查看监听中的 TCP 端口及对应进程（-l 监听、-n 数字、-p 进程）"
+          },
+          {
+            "command": "ss -tan",
+            "description": "查看所有 TCP 连接及其状态"
+          },
+          {
+            "command": "ss -tan state established | wc -l",
+            "description": "统计已建立（ESTABLISHED）的 TCP 连接数"
+          },
+          {
+            "command": "ss -tan | awk 'NR>1{print $1}' | sort | uniq -c",
+            "description": "按状态汇总 TCP 连接数量分布"
+          },
+          {
+            "command": "ss -ti",
+            "description": "查看 TCP 内部信息（rtt、cwnd、retrans），判断连接是否在重传"
+          },
+          {
+            "command": "ss -tnp dst :443",
+            "description": "查看目标端口为 443 的连接及其进程"
+          },
+          {
+            "command": "netstat -s",
+            "description": "查看协议栈统计：重传、丢包、溢出、超时等计数器"
+          },
+          {
+            "command": "netstat -i",
+            "description": "查看网卡层面的收发统计"
+          },
+          {
+            "command": "nstat -az",
+            "description": "查看全部内核网络统计计数器（含 TCP 重传、丢包）"
+          },
+          {
+            "command": "nstat -az TcpRetransSegs",
+            "description": "只看 TCP 重传报文段计数"
+          },
+          {
+            "command": "sar -n DEV 1 5",
+            "description": "每块网卡每秒收发速率"
+          },
+          {
+            "command": "sar -n EDEV 1 5",
+            "description": "查看网卡错误与丢包速率"
+          },
+          {
+            "command": "sar -n TCP,ETCP 1 5",
+            "description": "查看 TCP 连接速率、重传与进入 timewait 的速率"
+          },
+          {
+            "command": "sar -n SOCK 1 5",
+            "description": "查看 socket 使用量与内存占用"
+          },
+          {
+            "command": "tcpdump -i any -nn port 80",
+            "description": "抓取所有网卡上 80 端口的流量并直接显示"
+          },
+          {
+            "command": "tcpdump -i eth0 -nn \"tcp[tcpflags] & (tcp-syn|tcp-fin) != 0\"",
+            "description": "只抓 TCP 的 SYN/FIN 包，快速判断连接是否建立"
+          },
+          {
+            "command": "tcpdump -i eth0 -nn -w /tmp/cap.pcap -c 1000",
+            "description": "抓 1000 个包写入 pcap 文件，供 Wireshark 分析"
+          },
+          {
+            "command": "iftop -i eth0 -nNP",
+            "description": "按连接实时显示网卡流量（-n 不解析域名、-N 不解析端口、-P 显示端口）"
+          },
+          {
+            "command": "nethogs eth0",
+            "description": "按进程实时显示网络带宽占用"
+          },
+          {
+            "command": "nload eth0",
+            "description": "实时显示网卡入/出流量曲线"
+          },
+          {
+            "command": "iperf3 -s",
+            "description": "在服务端启动 iperf3，用于测带宽"
+          },
+          {
+            "command": "iperf3 -c 192.168.1.10 -t 10 -P 4",
+            "description": "客户端 4 条并发流测速 10 秒"
+          },
+          {
+            "command": "mtr -rw example.com",
+            "description": "结合 ping 与 traceroute 的路由丢包分析（-r 报告、-w 宽输出）"
+          },
+          {
+            "command": "ping -c 10 -i 0.2 example.com",
+            "description": "每 0.2 秒发一次共 10 个包，看延迟与丢包率"
+          },
+          {
+            "command": "ethtool eth0",
+            "description": "查看网卡速率、双工、链路状态与协商模式"
+          },
+          {
+            "command": "ethtool -S eth0 | grep -iE \"err|drop\"",
+            "description": "查看网卡驱动级错误与丢包计数"
+          },
+          {
+            "command": "ethtool -g eth0",
+            "description": "查看网卡 ring buffer 大小，丢包时可尝试调大"
+          },
+          {
+            "command": "tc -s qdisc show dev eth0",
+            "description": "查看队列规则与丢包统计（配合限速排查）"
+          },
+          {
+            "command": "watch -n1 \"ss -s\"",
+            "description": "每秒刷新连接统计，观察连接数是否持续增长"
+          }
+        ]
+      },
+      {
+        "name": "进程与线程诊断",
+        "emoji": "🧵",
+        "commands": [
+          {
+            "command": "ps -ef",
+            "description": "完整格式查看所有进程及其父进程"
+          },
+          {
+            "command": "ps aux",
+            "description": "BSD 风格查看所有进程（含 CPU / 内存占用）"
+          },
+          {
+            "command": "ps -eLf | wc -l",
+            "description": "统计系统当前线程总数"
+          },
+          {
+            "command": "ps -eo stat | sort | uniq -c",
+            "description": "按进程状态（R / S / D / Z）汇总数量"
+          },
+          {
+            "command": "ps -eo pid,stat,wchan:30,cmd | grep \" D \"",
+            "description": "找出处于 D（不可中断等待 / IO 阻塞）状态的进程及内核等待点"
+          },
+          {
+            "command": "ps -eo pid,stat,wchan:30,cmd | awk \\'$2 ~ /^D/ {print}\\'",
+            "description": "另一种写法：筛出所有 D 状态进程"
+          },
+          {
+            "command": "pgrep -af java",
+            "description": "按名字查找进程并显示完整命令行"
+          },
+          {
+            "command": "pidstat 1",
+            "description": "每秒按进程统计 CPU 占用"
+          },
+          {
+            "command": "pidstat -w 1",
+            "description": "按进程统计每秒的自愿/非自愿上下文切换"
+          },
+          {
+            "command": "pidstat -r 1",
+            "description": "按进程统计内存与缺页（minflt / majflt）"
+          },
+          {
+            "command": "pidstat -d 1",
+            "description": "按进程统计磁盘读写字节数"
+          },
+          {
+            "command": "pidstat -t -p 1234 1",
+            "description": "按线程（-t）统计指定进程的 CPU 与切换"
+          },
+          {
+            "command": "lsof -p 1234",
+            "description": "查看进程打开的全部文件、socket 与内存映射"
+          },
+          {
+            "command": "lsof -p 1234 | wc -l",
+            "description": "统计进程打开的文件描述符数量"
+          },
+          {
+            "command": "lsof -nP -i :8080",
+            "description": "按端口查占用进程（-n 不解析域名、-P 不解析端口）"
+          },
+          {
+            "command": "lsof +L1",
+            "description": "列出链接数为 0（已删除仍被占用）的文件"
+          },
+          {
+            "command": "cat /proc/1234/io",
+            "description": "查看进程的读写字节数、系统调用次数（rchar / wchar / syscr / syscw）"
+          },
+          {
+            "command": "cat /proc/1234/limits",
+            "description": "查看进程生效的各项资源上限（nofile / nproc 等）"
+          },
+          {
+            "command": "cat /proc/1234/stack",
+            "description": "查看进程的内核态调用栈（常用来定位 D 状态卡在哪个内核函数）"
+          },
+          {
+            "command": "cat /proc/1234/wchan",
+            "description": "查看进程当前在内核中等待的资源/函数"
+          },
+          {
+            "command": "strace -p 1234",
+            "description": "实时跟踪进程的系统调用，定位卡在哪个调用上"
+          },
+          {
+            "command": "strace -c -p 1234",
+            "description": "汇总模式统计各类系统调用的次数与耗时"
+          },
+          {
+            "command": "strace -T -tt -p 1234",
+            "description": "带时间戳与单次调用耗时（-T 微秒级）"
+          },
+          {
+            "command": "strace -f -e trace=network -s 200 -p 1234",
+            "description": "只跟踪网络相关系统调用并加大字符串长度"
+          },
+          {
+            "command": "strace -f -o /tmp/trace.log ./app",
+            "description": "从启动开始跟踪子进程并输出到文件"
+          },
+          {
+            "command": "ltrace -p 1234",
+            "description": "跟踪进程的库函数调用（如 malloc / strlen 耗时）"
+          },
+          {
+            "command": "gdb -p 1234 -batch -ex \"thread apply all bt\"",
+            "description": "打印进程所有线程的堆栈（非交互，会后脱离）"
+          },
+          {
+            "command": "pstack 1234",
+            "description": "打印进程的 C 调用栈（需安装 pstack / gstack）"
+          },
+          {
+            "command": "jstack 1234 | head -60",
+            "description": "查看 Java 进程的线程栈，定位死锁与热点线程"
+          },
+          {
+            "command": "jstat -gcutil 1234 1000",
+            "description": "每秒输出一次 Java 堆与 GC 统计"
+          }
+        ]
+      },
+      {
+        "name": "性能剖析：perf / bpftrace / ftrace",
+        "emoji": "🔬",
+        "commands": [
+          {
+            "command": "perf top",
+            "description": "实时查看全局的热点内核/用户函数（类似 top，但按函数）"
+          },
+          {
+            "command": "perf top -p 1234",
+            "description": "只看指定进程的热点函数"
+          },
+          {
+            "command": "perf stat -a sleep 5",
+            "description": "统计 5 秒内全系统的 IPS、上下文切换、cache miss 等事件"
+          },
+          {
+            "command": "perf stat -p 1234 sleep 5",
+            "description": "统计指定进程 5 秒内的指令数与缓存命中率"
+          },
+          {
+            "command": "perf stat -e cycles,instructions,cache-misses,context-switches -a sleep 5",
+            "description": "指定事件采集，计算 IPC 与 miss 率"
+          },
+          {
+            "command": "perf record -F 99 -a -g -- sleep 30",
+            "description": "全系统采样 30 秒（99Hz 带调用栈），生成 perf.data"
+          },
+          {
+            "command": "perf record -F 99 -p 1234 -g -- sleep 30",
+            "description": "只对指定进程采样 30 秒"
+          },
+          {
+            "command": "perf report",
+            "description": "查看 perf.data 的采样报告（按符号聚合）"
+          },
+          {
+            "command": "perf report --stdio --sort comm,dso",
+            "description": "文本输出并按进程/动态库排序"
+          },
+          {
+            "command": "perf script | stackcollapse-perf.pl | flamegraph.pl > flame.svg",
+            "description": "把采样转成火焰图（需 FlameGraph 脚本）"
+          },
+          {
+            "command": "perf sched latency",
+            "description": "查看调度延迟统计，排查被调度器饿死的任务"
+          },
+          {
+            "command": "perf sched timehist",
+            "description": "按时间线显示调度事件与等待时长"
+          },
+          {
+            "command": "perf lock report",
+            "description": "统计锁竞争情况（需采集 lock 事件）"
+          },
+          {
+            "command": "perf trace -p 1234",
+            "description": "类似 strace 的性能追踪（开销更小）"
+          },
+          {
+            "command": "perf list",
+            "description": "列出当前内核支持的所有事件/系统调用追踪点"
+          },
+          {
+            "command": "bpftrace -l \"tracepoint:syscalls:*\"",
+            "description": "列出可用的系统调用 tracepoint"
+          },
+          {
+            "command": "bpftrace -e \"kprobe:do_sys_open { @[comm] = count(); }\"",
+            "description": "统计各进程调用 do_sys_open 的次数"
+          },
+          {
+            "command": "bpftrace -e \"tracepoint:syscalls:sys_enter_openat { @[comm, args->filename] = count(); }\"",
+            "description": "统计各进程打开的文件路径"
+          },
+          {
+            "command": "bpftrace -e \"profile:hz:99 { @[kstack] = count(); }\"",
+            "description": "99Hz 采样内核栈并计数，开销极低"
+          },
+          {
+            "command": "bpftrace -e \"kprobe:vfs_read { @s[tid] = nsecs; } kretprobe:vfs_read /@s[tid]/ { @ns[comm] = hist(nsecs - @s[tid]); delete(@s[tid]); }\"",
+            "description": "直方图统计 vfs_read 的操作耗时"
+          },
+          {
+            "command": "bpftool prog list",
+            "description": "查看当前已加载的 eBPF 程序"
+          },
+          {
+            "command": "cd /sys/kernel/debug/tracing && cat available_tracers",
+            "description": "查看 ftrace 可用的 tracer（function / function_graph / nop）"
+          },
+          {
+            "command": "echo function_graph > /sys/kernel/debug/tracing/current_tracer && echo 1 > /sys/kernel/debug/tracing/tracing_on",
+            "description": "开启函数调用图追踪，分析内核函数耗时"
+          }
+        ]
+      },
+      {
+        "name": "内核日志与硬件状态",
+        "emoji": "🧰",
+        "commands": [
+          {
+            "command": "dmesg -T | tail -50",
+            "description": "带可读时间戳查看内核日志最近 50 条"
+          },
+          {
+            "command": "dmesg -T -l err,crit,alert,emerg",
+            "description": "只看错误及以上级别的内核日志"
+          },
+          {
+            "command": "dmesg -w",
+            "description": "持续跟踪内核日志（类似 tail -f）"
+          },
+          {
+            "command": "dmesg -T | grep -iE \"oom|out of memory|killed process\"",
+            "description": "排查 OOM 事件与被杀进程"
+          },
+          {
+            "command": "journalctl -k -b",
+            "description": "查看本次启动的内核日志（systemd 系统）"
+          },
+          {
+            "command": "journalctl -p err -b",
+            "description": "查看本次启动中错误及以上级别的所有日志"
+          },
+          {
+            "command": "journalctl -u nginx --since \"10 min ago\"",
+            "description": "查看指定服务最近 10 分钟的日志"
+          },
+          {
+            "command": "journalctl -k -b -1",
+            "description": "查看上一次启动的内核日志（用于定位重启前的问题）"
+          },
+          {
+            "command": "watch -n1 \"cat /proc/interrupts | head -20\"",
+            "description": "每秒观察中断计数变化，识别中断风暴"
+          },
+          {
+            "command": "lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,MODEL",
+            "description": "列出磁盘型号与挂载点，确认设备对应关系"
+          },
+          {
+            "command": "lspci | grep -iE \"network|storage|vga\"",
+            "description": "查看网卡、存储控制器与显卡等 PCI 设备"
+          },
+          {
+            "command": "lscpu -e",
+            "description": "以表格展开每个逻辑 CPU 的核心、插槽与 NUMA 节点"
+          },
+          {
+            "command": "dmidecode -t memory",
+            "description": "查看内存条规格、容量与插槽（排查内存不一致）"
+          },
+          {
+            "command": "sensors",
+            "description": "查看主板/CPU 温度、风扇转速与电压"
+          },
+          {
+            "command": "cpupower frequency-info",
+            "description": "查看 CPU 调频策略、当前频率与可用频段"
+          },
+          {
+            "command": "cat /sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count",
+            "description": "查看 CPU 核心降频（thermal throttle）次数"
+          },
+          {
+            "command": "cat /proc/sys/kernel/dmesg_restrict",
+            "description": "确认非 root 用户是否允许查看内核日志"
+          }
+        ]
+      },
+      {
+        "name": "资源限制与内核调优",
+        "emoji": "⚙️",
+        "commands": [
+          {
+            "command": "ulimit -a",
+            "description": "查看当前 shell 会话的全部资源限制"
+          },
+          {
+            "command": "ulimit -n",
+            "description": "查看最大打开文件数（nofile）"
+          },
+          {
+            "command": "ulimit -n 65535",
+            "description": "临时把当前会话的最大文件数调大（仅当前 shell 生效）"
+          },
+          {
+            "command": "ulimit -u",
+            "description": "查看最大用户进程/线程数"
+          },
+          {
+            "command": "cat /proc/sys/fs/file-nr",
+            "description": "查看系统已分配/空闲/上限的文件句柄数"
+          },
+          {
+            "command": "sysctl -a | grep net.core",
+            "description": "查看网络核心参数（somaxconn / rmem_max / wmem_max 等）"
+          },
+          {
+            "command": "sysctl -w net.core.somaxconn=4096",
+            "description": "在线调大 accept 队列上限（同时改 nginx 的 backlog）"
+          },
+          {
+            "command": "sysctl -w vm.swappiness=10",
+            "description": "降低换出倾向（数据库/延迟敏感服务常用）"
+          },
+          {
+            "command": "sysctl -w net.ipv4.tcp_tw_reuse=1",
+            "description": "允许复用 TIME_WAIT 套接字（高并发短连接场景）"
+          },
+          {
+            "command": "sysctl -p",
+            "description": "重新加载 /etc/sysctl.conf 并使其生效"
+          },
+          {
+            "command": "echo \"* soft nofile 65535\" >> /etc/security/limits.conf",
+            "description": "写入 limits.conf 永久提高文件句柄上限（需重新登录）"
+          },
+          {
+            "command": "systemctl show nginx -p LimitNOFILE",
+            "description": "查看 systemd 服务实际生效的 nofile 上限（limits.conf 对 systemd 无效）"
+          },
+          {
+            "command": "systemctl edit nginx",
+            "description": "通过 drop-in 覆盖服务参数（如 LimitNOFILE=65535）"
+          },
+          {
+            "command": "cat /sys/fs/cgroup/cpu.max",
+            "description": "查看 cgroup v2 的 CPU 配额（如 100000 100000 = 1 核）"
+          },
+          {
+            "command": "cat /sys/fs/cgroup/cpu.stat",
+            "description": "查看 cgroup CPU 统计（含 nr_throttled 被限流次数）"
+          },
+          {
+            "command": "cat /sys/fs/cgroup/memory.max",
+            "description": "查看 cgroup v2 的内存上限"
+          },
+          {
+            "command": "nice -n -5 ./app",
+            "description": "以较高优先级启动程序（负值需 root 权限）"
+          },
+          {
+            "command": "renice -n -10 -p 1234",
+            "description": "动态调整运行中进程的优先级"
+          },
+          {
+            "command": "ionice -c2 -n0 -p 1234",
+            "description": "调整进程的 IO 优先级（-c2 best-effort，-n0 最高）"
+          },
+          {
+            "command": "taskset -c 0,1 ./app",
+            "description": "把程序绑定到 0、1 号 CPU 核上运行"
+          },
+          {
+            "command": "taskset -pc 2 1234",
+            "description": "把运行中的进程绑定到 2 号 CPU"
+          },
+          {
+            "command": "chrt -f 50 ./app",
+            "description": "以实时调度策略（FIFO，优先级 50）启动程序"
+          },
+          {
+            "command": "numactl --cpunodebind=0 --membind=0 ./app",
+            "description": "把程序绑定到 NUMA 节点 0 的 CPU 与内存"
+          }
+        ]
+      },
+      {
+        "name": "持续采集与监控工具",
+        "emoji": "📉",
+        "commands": [
+          {
+            "command": "vmstat 1 60 > /tmp/vmstat.log",
+            "description": "每秒采样一次共 60 次写入日志，便于事后分析"
+          },
+          {
+            "command": "pidstat -u 1 60 > /tmp/pidstat.log",
+            "description": "连续 60 秒采集进程 CPU 数据"
+          },
+          {
+            "command": "sar -o /tmp/sar.dat 1 60",
+            "description": "把 60 秒的采样数据写成交互可回放的二进制文件"
+          },
+          {
+            "command": "sar -f /tmp/sar.dat",
+            "description": "回放上面采集到的数据"
+          },
+          {
+            "command": "iostat -xz 1 60 > /tmp/iostat.log",
+            "description": "连续 60 秒采集磁盘 IO 明细"
+          },
+          {
+            "command": "mpstat 1 120 > /tmp/mpstat.log",
+            "description": "连续 2 分钟按核采集 CPU 使用率"
+          },
+          {
+            "command": "top -b -n 2 -d 5 > /tmp/top.log",
+            "description": "间隔 5 秒采样两次快照并保存"
+          },
+          {
+            "command": "dstat -tcmnd 1",
+            "description": "一屏同时看 CPU、内存、网络与磁盘的时序变化"
+          },
+          {
+            "command": "atop -w /var/log/atop.log 60",
+            "description": "以 60 秒为周期循环记录系统指标，事后可用 atop -r 回放"
+          },
+          {
+            "command": "glances",
+            "description": "交互式综合监控面板（CPU / 内存 / 磁盘 / 网络 / 进程）"
+          },
+          {
+            "command": "nmon",
+            "description": "IBM 的交互式性能监控工具，支持采集文件并用 nmon_analyzer 出图"
+          },
+          {
+            "command": "watch -n1 \"cat /proc/loadavg\"",
+            "description": "每秒刷新 load average，观察负载变化趋势"
+          },
+          {
+            "command": "curl -s localhost:9100/metrics | head",
+            "description": "验证 node_exporter 指标是否正常暴露"
+          },
+          {
+            "command": "ps -eo pid,comm,pcpu --sort=-pcpu | head -5 > /tmp/top5.log",
+            "description": "定时保存 CPU 占用前 5 的进程，做趋势对比"
+          }
+        ]
+      }
+    ],
+    "recipes": [
+      {
+        "name": "60 秒快速定位瓶颈",
+        "command": "uptime; dmesg -T | tail -30; vmstat 1 3; mpstat -P ALL 1 2; iostat -xz 1 2; free -m; sar -n DEV 1 2"
+      },
+      {
+        "name": "找出 CPU 占用最高的进程",
+        "command": "pidstat -u 1 3 | sort -k 8 -nr | head -10"
+      },
+      {
+        "name": "定位吃满单核的线程",
+        "command": "top -H -p $(pgrep -f java | head -1)"
+      },
+      {
+        "name": "找出内存占用最高的进程",
+        "command": "ps -eo pid,user,rss,vsz,comm --sort=-rss | head -15"
+      },
+      {
+        "name": "排查 load 高但 CPU 不高的 D 状态进程",
+        "command": "ps -eo pid,stat,wchan:30,cmd | awk '$2 ~ /^D/ {print}'"
+      },
+      {
+        "name": "定位磁盘 IO 瓶颈进程",
+        "command": "iotop -oPa -d 2"
+      },
+      {
+        "name": "观察 TCP 连接状态分布",
+        "command": "ss -tan | awk 'NR>1{print $1}' | sort | uniq -c | sort -rn"
+      },
+      {
+        "name": "排查 TCP 重传",
+        "command": "nstat -az TcpRetransSegs; ss -ti | grep -E \"retrans|rtt\" | head"
+      },
+      {
+        "name": "统计系统调用热点",
+        "command": "strace -c -p <PID>  （Ctrl-C 后输出汇总）"
+      },
+      {
+        "name": "生成 CPU 火焰图",
+        "command": "perf record -F 99 -a -g -- sleep 30 && perf script | stackcollapse-perf.pl | flamegraph.pl > flame.svg"
+      },
+      {
+        "name": "排查被删除文件占用的空间",
+        "command": "lsof +L1 | head -20"
+      },
+      {
+        "name": "长时间采集并留档",
+        "command": "sar -o /tmp/sar.dat 1 300 && sar -f /tmp/sar.dat -u -r -d"
+      }
+    ],
+    "faqs": [
+      {
+        "question": "load average 多少算高？",
+        "answer": "用 load average 除以 CPU 核心数（nproc）来判断：持续大于 1 说明任务在排队。例如 4 核机器 load 长期 >4 就要排查；注意 load 统计的是可运行与不可中断（D 状态）任务，磁盘 IO 卡住同样会推高 load，此时 CPU 使用率可能并不高。"
+      },
+      {
+        "question": "iowait（%wa）高说明什么？",
+        "answer": "iowait 是 CPU 空闲且存在未完成 IO 的时间占比，它高说明磁盘/网络存储响应慢，但本身不代表 CPU 忙。应该继续用 iostat -xz 1 看各设备的 await、%util，再用 iotop -oPa 找出是哪个进程在打 IO。"
+      },
+      {
+        "question": "free 里 buff/cache 很大，需要手动清理吗？",
+        "answer": "不需要。page cache 是内核用空闲内存缓存磁盘数据的机制，进程需要时会自动回收；只看 available 列即可。只有在排查「缓存干扰压测结果」等特殊场景才用 drop_caches，生产环境不要随手执行。"
+      },
+      {
+        "question": "swap 被用了很多，是不是内存不够？",
+        "answer": "不一定。只要 si/so（换入/换出）接近 0，说明页面只是被换出后没人再用，属于正常；如果 vmstat 1 里 si/so 持续非 0、同时 %wa 高、进程延迟上升，才是内存不足导致的换页抖动，可以结合 /proc/pressure/memory 与 slabtop 进一步确认。"
+      },
+      {
+        "question": "为什么 top 里所有 CPU 加起来不到 100%？",
+        "answer": "top 的 CPU 百分比默认按单核归一化，核心多时单进程可能超过 100%；同时在虚拟化或 cgroup 限流环境下可用 CPU 受到配额限制。按 1 可以展开每个核心，配合 mpstat -P ALL 1 查看更准确的逐核使用率。"
+      },
+      {
+        "question": "strace 会拖慢进程吗？生产环境怎么排查？",
+        "answer": "会。strace 每次系统调用都要陷入内核并做 ptrace 交互，开销很大，可能让被跟踪进程慢几倍；生产上尽量短时间使用，或改用开销低的 perf trace / bpftrace 做采样与计数，并优先用 pidstat、/proc/PID/stat 这类无侵入方式先定位范围。"
+      },
+      {
+        "question": "perf / bpftrace 提示权限不足怎么办？",
+        "answer": "这类工具需要访问内核事件：可用 root 执行，或临时调整 kernel.perf_event_paranoid （sysctl -w kernel.perf_event_paranoid=1，-1 表示允许全部）。容器内还需开启 privileged 或相应 capability。"
+      },
+      {
+        "question": "ulimit 改了不生效，为什么？",
+        "answer": "limits.conf 只对 PAM 登录会话生效，systemd 启动的服务不看它，需要在 unit 或用 systemctl edit 设置 LimitNOFILE；容器内则受宿主与 cgroup 双重限制，可以用 cat /proc/<PID>/limits 确认进程实际生效的值。"
+      }
+    ],
+    "highlights": [
+      "覆盖 uptime / vmstat / mpstat / pidstat / iostat / sar / free 等基础性能命令",
+      "从 CPU、内存、磁盘 IO、网络四条线快速定位瓶颈方向",
+      "包含 strace / perf / bpftrace / ftrace 等深度剖析手段",
+      "每条命令均附常用参数与输出字段含义，可直接套用在实际排查中",
+      "提供 60 秒排查法、常用组合与常见问题，覆盖生产环境常见坑"
+    ]
   }
 }

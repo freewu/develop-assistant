@@ -237,6 +237,35 @@ void main() {
     );
   });
 
+  test('自定义整理的 Linux 性能速查已并入「系统与 Shell」', () {
+    final sheet = store.cheatSheetBySlug('linux-perf-commands');
+    expect(sheet, isNotNull);
+    expect(sheet!.name, 'Linux 性能');
+    expect(sheet.categoryKey, 'system');
+    expect(sheet.url, 'https://zhuanlan.zhihu.com/p/358956587');
+    expect(sheet.commandCount, 251);
+    expect(sheet.groupCount, 12);
+    expect(sheet.icon, 'circle-gauge');
+
+    final detail = store.detail(sheet.id)!;
+    expect(detail.about, contains('性能'));
+    expect(detail.recipes, isNotEmpty);
+    expect(detail.faqs, isNotEmpty);
+    expect(detail.highlights, isNotEmpty);
+    expect(
+      detail.groups.any(
+        (group) => group.commands.any((c) => c.command == 'mpstat -P ALL 1'),
+      ),
+      isTrue,
+    );
+    expect(
+      store
+          .search('perf record -F 99 -a -g -- sleep 30')
+          .where((hit) => hit.sheetId == sheet.id),
+      isNotEmpty,
+    );
+  });
+
   test('按名称搜索命令集', () {
     final sheets = store.searchSheets('git');
     expect(sheets, isNotEmpty);

@@ -275,6 +275,31 @@ void main() {
     expect(find.textContaining('nc -l -p 4444'), findsWidgets);
   });
 
+  testWidgets('命令页：Linux 性能速查（自定义整理）能搜到并打开', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const DevelopAssistantApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('commands-search')),
+      'Linux 性能',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('cheatsheet-linux-perf-commands')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('cheatsheet-linux-perf-commands')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cheatsheet-search')), findsOneWidget);
+    expect(find.text('一分钟性能排查'), findsOneWidget);
+    expect(find.textContaining('mpstat -P ALL 1'), findsWidgets);
+  });
+
   testWidgets('命令页：没有结果时给出空态', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
