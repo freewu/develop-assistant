@@ -201,6 +201,7 @@ class TrayService {
     final window = await _currentWindow();
     if (window == null) return;
     _window = window;
+    window.title = appTitleWithVersion(strings.appTitle);
     window.addListener((event) async {
       if (event is! WindowCloseRequestedEvent) return;
       if (_quitting || !_settings.minimizeToTray) return;
@@ -306,6 +307,7 @@ class TrayService {
     final strings = AppStrings.of(_settings.language);
     final title = appTitleWithVersion(strings.appTitle);
     _icon?.setTooltip(title);
+    _window?.title = title;
     _versionItem?.label = title;
     _showItem?.label = strings.trayShowWindow;
     _quitItem?.label = strings.trayQuit;

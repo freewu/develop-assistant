@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'core/app_version.dart';
 import 'l10n/app_i18n.dart';
 import 'l10n/app_language.dart';
 import 'state/app_appearance.dart';
@@ -94,7 +95,7 @@ class _DevelopAssistantAppState extends State<DevelopAssistantApp>
     applyAppLanguage(_settings.language);
 
     return MaterialApp(
-      title: t.appTitle,
+      title: appTitleWithVersion(t.appTitle),
       debugShowCheckedModeBanner: false,
       locale: _settings.language.locale,
       theme: AppTheme.of(palette),
