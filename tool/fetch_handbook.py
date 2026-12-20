@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
 HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页，
-以及 Oracle Java SE 27 API 文档的模块 / 包摘要页、Chrome 扩展 API 与 VS Code Extension API 文档，
-生成离线手册数据库。
+以及 Oracle Java SE 27 API 文档的模块 / 包摘要页、Chrome 扩展 API、VS Code Extension API
+与 eBPF 官方文档（docs.ebpf.io）文档，生成离线手册数据库。
 
 用法::
 
@@ -16,6 +16,7 @@ HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / Postgre
     tool/.cache/javadoc/    # Oracle Java 27 API 抓取到的原始 HTML（不入库，可删）
     tool/.cache/chromedocs/ # Chrome Extensions API 抓取到的原始页面（不入库，可删）
     tool/.cache/vscodedocs/ # VS Code Extension API 抓取到的原始页面（不入库，可删）
+    tool/.cache/ebpfdocs/   # eBPF 文档抓取到的页面（只留正文，不入库，可删）
 
 侧栏 `#sidenav` 按 `<h2>` 分区，每个分区取标题匹配的页面链接（参考手册只取
 顶级页面，过滤掉 `ref_*` / `func_*` 之类的函数级页面）。正文 `#main` 解析成
@@ -26,6 +27,7 @@ HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / Postgre
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -3865,6 +3867,556 @@ def load_vscodedocs_books(refresh: bool) -> list[dict]:
 
 
 
+# ---------------------------------------------------------------------------
+# eBPF Docs（https://docs.ebpf.io/，MkDocs Material 文档站）
+# ---------------------------------------------------------------------------
+
+EBPF_CACHE = ROOT / 'tool' / '.cache' / 'ebpfdocs'
+EBPF_PAGES = EBPF_CACHE / 'pages'
+EBPF_HOME = 'https://docs.ebpf.io/'
+EBPF_BOOK = {'slug': 'ebpf', 'name': 'eBPF'}
+
+# 官方导航里的二级 / 顶级目录 -> 应用内的分区标题（按这里给出的顺序展示）。
+# 页面按 nav 的链接最长前缀归入对应分区，保持官方导航顺序。
+EBPF_SECTIONS = [
+    ('Linux 参考 · 核心概念', 'linux/concepts/'),
+    ('Linux 参考 · 程序类型', 'linux/program-type/'),
+    ('Linux 参考 · 映射类型', 'linux/map-type/'),
+    ('Linux 参考 · 辅助函数', 'linux/helper-function/'),
+    ('Linux 参考 · 系统调用命令', 'linux/syscall/'),
+    ('Linux 参考 · KFuncs', 'linux/kfuncs/'),
+    ('Linux 参考 · 时间线', 'linux/timeline/'),
+    ('eBPF 库 · Libbpf（用户态）', 'ebpf-library/libbpf/userspace/'),
+    ('eBPF 库 · Libbpf（eBPF 侧）', 'ebpf-library/libbpf/ebpf/'),
+    ('eBPF 库 · Libbpf 概念', 'ebpf-library/libbpf/concepts/'),
+    ('eBPF 库 · Libxdp', 'ebpf-library/libxdp/'),
+    ('eBPF 库 · SCX', 'ebpf-library/scx/'),
+    ('核心概念', 'concepts/'),
+    ('Meta 文档', 'meta/'),
+    ('常见问题', 'faq/'),
+]
+
+_EBPF_SKIP_TAGS = {
+    'script', 'style', 'noscript', 'iframe', 'svg', 'button', 'form', 'input',
+    'img', 'source', 'picture', 'video', 'audio', 'canvas', 'hr', 'label',
+    'summary', 'li', 'thead', 'tbody', 'tr', 'td', 'th',
+}
+
+_EBPF_SKIP_CLASSES = {
+    'md-content__button', 'md-clipboard', 'headerlink', 'footnote-backref',
+    'md-source-file', 'tabbed-labels', 'admonition-title',
+}
+
+_EBPF_ADMONITION_KINDS = {
+    'note': 'note', 'info': 'note', 'abstract': 'note', 'summary': 'note',
+    'tldr': 'note', 'question': 'note', 'faq': 'note', 'help': 'note',
+    'example': 'note', 'quote': 'note', 'cite': 'note',
+    'tip': 'tip', 'hint': 'tip', 'important': 'tip', 'success': 'tip',
+    'check': 'tip', 'done': 'tip',
+    'warning': 'warning', 'caution': 'warning', 'attention': 'warning',
+    'failure': 'warning', 'fail': 'warning', 'missing': 'warning',
+    'danger': 'warning', 'error': 'warning', 'bug': 'warning',
+}
+
+_EBPF_SHELL_WORDS = {
+    'apt', 'apt-get', 'awk', 'bpftool', 'bpftrace', 'cat', 'cd', 'chmod',
+    'chown', 'clang', 'cmake', 'cp', 'curl', 'dd', 'dnf', 'dwarves', 'echo',
+    'export', 'g++', 'gcc', 'git', 'grep', 'head', 'insmod', 'ip', 'journalctl',
+    'less', 'llvm-objcopy', 'llvm-objdump', 'llvm-readelf', 'llvm-strip', 'ln',
+    'ls', 'make', 'mkdir', 'modprobe', 'mount', 'mv', 'nm', 'objdump', 'pahole',
+    'perf', 'pkg-config', 'python', 'python3', 'readelf', 'rm', 'rmmod', 'sed',
+    'strace', 'sudo', 'sysctl', 'systemctl', 'tail', 'tar', 'tc', 'trace-cmd',
+    'umount', 'unshare', 'wget', 'yum',
+}
+
+
+def _ebpf_cache_name(path: str) -> str:
+    """按路径生成缓存文件名（附短哈希，避开大小写不敏感文件系统的同名冲突）。"""
+    digest = hashlib.md5(path.encode('utf-8')).hexdigest()[:8]
+    stem = path.replace('/', '__')
+    return f'{stem}-{digest}.html'
+
+
+def _ebpf_fetch(
+    url: str, cache: Path, refresh: bool, min_bytes: int = 200
+) -> str:
+    """抓取 eBPF 文档页，缓存只保留正文 article 与 meta 信息，去掉庞大导航。"""
+    if cache.exists() and not refresh:
+        cached = cache.read_text(encoding='utf-8')
+        if len(cached.encode('utf-8')) >= min_bytes:
+            return cached
+    last: Exception | None = None
+    for attempt in range(1, 5):
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=45)
+            resp.raise_for_status()
+            resp.encoding = 'utf-8'
+            soup = BeautifulSoup(resp.text, 'html.parser')
+            article = soup.select_one('article.md-content__inner') or soup.select_one(
+                'article'
+            )
+            if article is None:
+                raise ValueError('未找到正文 article')
+            desc_meta = soup.find('meta', attrs={'name': 'description'})
+            desc = str(desc_meta.get('content') or '') if desc_meta else ''
+            payload = (
+                '<!doctype html><html><head><meta charset="utf-8">'
+                f'<meta name="description" content="{html.escape(desc, quote=True)}">'
+                '</head><body>'
+                f'{article}</body></html>'
+            )
+            if len(payload.encode('utf-8')) < min_bytes:
+                raise ValueError(f'正文过短 ({len(payload)} 字节)')
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(payload, encoding='utf-8')
+            return payload
+        except Exception as exc:  # noqa: BLE001 - 失败重试后跳过 / 报错
+            last = exc
+            time.sleep(1.5 * attempt)
+    raise RuntimeError(f'抓取失败 {url}: {last}')
+
+
+def _ebpf_label(el: Tag) -> str:
+    span = el.find('span', class_='md-ellipsis')
+    return _clean((span or el).get_text(' ', strip=True))
+
+
+def _ebpf_nav_node(li: Tag) -> dict | None:
+    link = li.find('a', recursive=False)
+    if link is None:
+        container = li.find('div', class_='md-nav__container', recursive=False)
+        if container is not None:
+            link = container.find('a', recursive=False)
+    href = str(link.get('href') or '') if link is not None else ''
+    label = _ebpf_label(link) if link is not None else ''
+    children: list[dict] = []
+    subnav = li.find('nav', recursive=False)
+    if subnav is not None:
+        subul = subnav.find('ul', recursive=False)
+        if subul is not None:
+            for child in subul.find_all('li', recursive=False):
+                node = _ebpf_nav_node(child)
+                if node is not None:
+                    children.append(node)
+    if not label and not href and not children:
+        return None
+    return {'label': label, 'href': href, 'children': children}
+
+
+def _ebpf_collect_leaves(nodes: list[dict], out: list[tuple[str, str, str]]) -> None:
+    for node in nodes:
+        if node['children']:
+            _ebpf_collect_leaves(node['children'], out)
+            continue
+        href = str(node['href'] or '').strip()
+        if not href or href.startswith(('#', 'mailto:', 'javascript:')):
+            continue
+        url = urljoin(EBPF_HOME, href)
+        parsed = urlparse(url)
+        if parsed.netloc != 'docs.ebpf.io':
+            continue
+        path = parsed.path.strip('/')
+        if not path or not node['label']:
+            continue
+        out.append((path, str(node['label']), url))
+
+
+def _ebpf_section_title(path: str) -> str | None:
+    best: tuple[int, str] | None = None
+    for title, prefix in EBPF_SECTIONS:
+        p = prefix.rstrip('/')
+        if path == p or path.startswith(prefix):
+            if best is None or len(prefix) > best[0]:
+                best = (len(prefix), title)
+    return best[1] if best is not None else None
+
+
+def _ebpf_code_lang(pre: Tag, code: str) -> str:
+    for node in [pre, *pre.find_all('code', limit=1)]:
+        for cls in node.get('class') or []:
+            m = re.match(r'(?:language|lang)-([A-Za-z0-9+#]+)', str(cls))
+            if m:
+                lang = m.group(1).lower()
+                return {'shell': 'bash', 'sh': 'bash'}.get(lang, lang)
+    first = next((ln.strip() for ln in code.splitlines() if ln.strip()), '')
+    if not first:
+        return 'c'
+    if first.startswith('#!/'):
+        return 'bash' if 'sh' in first else 'c'
+    probe = first[2:].strip() if first.startswith(('$ ', '# ')) else first
+    head = re.split(r'\s+', probe, maxsplit=1)[0] if probe else ''
+    if head in _EBPF_SHELL_WORDS:
+        return 'bash'
+    if first.startswith('$ '):
+        return 'bash'
+    return 'c'
+
+
+def _ebpf_code_block(pre: Tag) -> dict | None:
+    code = _code_text(pre)
+    if not code.strip():
+        return None
+    return {'type': 'code', 'lang': _ebpf_code_lang(pre, code), 'text': code}
+
+
+def _ebpf_table_block(el: Tag) -> dict | None:
+    rows: list[list[str]] = []
+    header = False
+    for tr in el.find_all('tr'):
+        cells = tr.find_all(['th', 'td'], recursive=False)
+        if not cells:
+            continue
+        if not rows and all(c.name == 'th' for c in cells):
+            header = True
+        row = [_clean(c.get_text(' ', strip=True)) for c in cells]
+        if any(row):
+            rows.append(row)
+    if not rows:
+        return None
+    return {'type': 'table', 'header': header, 'rows': rows}
+
+
+def _ebpf_li_text(li: Tag) -> str:
+    parts: list[str] = []
+    for child in li.children:
+        if isinstance(child, NavigableString):
+            parts.append(str(child))
+        elif isinstance(child, Tag) and child.name not in {'ul', 'ol'}:
+            chunk = child.get_text('', strip=False)
+            if child.name in {'p', 'div'}:
+                parts.append(f' {chunk} ')
+            else:
+                parts.append(chunk)
+    return _clean(''.join(parts))
+
+
+def _ebpf_list_blocks(el: Tag, out: list[dict]) -> None:
+    items: list[str] = []
+    nested: list[Tag] = []
+    for li in el.find_all('li', recursive=False):
+        text = _ebpf_li_text(li)
+        if text:
+            items.append(text)
+        nested.extend(li.find_all(['ul', 'ol'], recursive=False))
+    if items:
+        out.append({'type': 'list', 'ordered': el.name == 'ol', 'items': items})
+    for sub in nested:
+        _ebpf_list_blocks(sub, out)
+
+
+def _ebpf_dl_blocks(el: Tag, out: list[dict]) -> None:
+    items: list[str] = []
+    for dt in el.find_all('dt', recursive=False):
+        dd = dt.find_next_sibling('dd')
+        name = _clean(dt.get_text('', strip=True))
+        desc = _clean(dd.get_text('', strip=True)) if dd is not None else ''
+        if name and desc:
+            items.append(f'{name}：{desc}')
+        elif name or desc:
+            items.append(name or desc)
+    if items:
+        out.append({'type': 'list', 'items': items})
+
+
+def _ebpf_admonition(el: Tag, classes: set[str], out: list[dict]) -> None:
+    title_el = el.find('p', class_='admonition-title') or el.find(
+        'summary', class_='admonition-title'
+    )
+    title = _clean(title_el.get_text('')) if title_el is not None else ''
+    kind = 'note'
+    for cls in classes:
+        if cls in _EBPF_ADMONITION_KINDS:
+            kind = _EBPF_ADMONITION_KINDS[cls]
+            break
+    has_complex = any(el.find(tag) is not None for tag in ('pre', 'table'))
+    paragraphs: list[str] = []
+    extras: list[str] = []
+    for child in el.children:
+        if child is title_el or not isinstance(child, Tag):
+            continue
+        if child.name == 'p':
+            text = _clean(child.get_text(''))
+            if text:
+                paragraphs.append(text)
+        elif child.name in {'ul', 'ol'}:
+            items = [_ebpf_li_text(li) for li in child.find_all('li', recursive=False)]
+            items = [x for x in items if x]
+            if items:
+                extras.append('\n'.join(f'• {x}' for x in items))
+        elif child.name not in {'pre', 'table'}:
+            text = _clean(child.get_text(' '))
+            if text:
+                extras.append(text)
+    parts = [x for x in [title, *paragraphs, *extras] if x]
+    if parts:
+        out.append({'type': 'note', 'kind': kind, 'text': '\n'.join(parts)})
+    if not has_complex:
+        return
+    # 含代码 / 表格的提示：正文细节单独按块输出，避免被压成纯文本。
+    for child in el.children:
+        if child is title_el or not isinstance(child, Tag):
+            continue
+        if child.name == 'pre' or child.name == 'table':
+            _ebpf_walk(child, out)
+        elif child.name not in {'p', 'ul', 'ol'} and child.find(['pre', 'table']) is not None:
+            _ebpf_walk(child, out)
+
+
+def _ebpf_walk(el: Tag | NavigableString, out: list[dict]) -> None:
+    if isinstance(el, NavigableString) or not isinstance(el, Tag):
+        return
+    if el.name in _EBPF_SKIP_TAGS:
+        return
+    classes = {str(c) for c in (el.get('class') or [])}
+    if classes & _EBPF_SKIP_CLASSES:
+        if el.name != 'p' or 'admonition-title' not in classes:
+            return
+    if el.name == 'h1':
+        return
+    if el.name in {'h2', 'h3', 'h4', 'h5', 'h6'}:
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'heading', 'level': int(el.name[1]), 'text': text})
+        return
+    if el.name == 'p':
+        # 纯 Pygments 行内代码段落（函数签名 / 结构体定义）按代码块输出。
+        meaningful = [
+            c
+            for c in el.children
+            if not (isinstance(c, NavigableString) and not str(c).strip())
+        ]
+        if (
+            len(meaningful) == 1
+            and isinstance(meaningful[0], Tag)
+            and meaningful[0].name == 'code'
+            and 'highlight' in (meaningful[0].get('class') or [])
+        ):
+            code = _code_text(meaningful[0])
+            if code.strip():
+                out.append({
+                    'type': 'code',
+                    'lang': _ebpf_code_lang(meaningful[0], code),
+                    'text': code,
+                })
+                return
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'p', 'text': text})
+        return
+    if el.name == 'pre':
+        block = _ebpf_code_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if el.name == 'table':
+        block = _ebpf_table_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if el.name in {'ul', 'ol'}:
+        _ebpf_list_blocks(el, out)
+        return
+    if el.name == 'dl':
+        _ebpf_dl_blocks(el, out)
+        return
+    if el.name == 'blockquote':
+        parts = [_clean(p.get_text('')) for p in el.find_all('p')]
+        if not parts:
+            parts = [_clean(el.get_text(' '))]
+        text = '\n'.join(x for x in parts if x)
+        if text:
+            out.append({'type': 'note', 'kind': 'note', 'text': text})
+        return
+    if el.name == 'details':
+        summary = el.find('summary', recursive=False)
+        title = _clean(summary.get_text('')) if summary is not None else ''
+        if title:
+            out.append({'type': 'heading', 'level': 4, 'text': title})
+        for child in el.children:
+            if child is summary:
+                continue
+            _ebpf_walk(child, out)
+        return
+    if 'tabbed-set' in classes:
+        labels_wrap = el.find('div', class_='tabbed-labels')
+        labels = (
+            [_clean(x.get_text('')) for x in labels_wrap.find_all('label', recursive=False)]
+            if labels_wrap is not None
+            else []
+        )
+        content_wrap = el.find('div', class_='tabbed-content')
+        tab_blocks = (
+            content_wrap.find_all('div', class_='tabbed-block', recursive=False)
+            if content_wrap is not None
+            else []
+        )
+        if tab_blocks:
+            for i, tab in enumerate(tab_blocks):
+                label = labels[i] if i < len(labels) else ''
+                if label:
+                    out.append({'type': 'heading', 'level': 4, 'text': label})
+                for child in tab.children:
+                    _ebpf_walk(child, out)
+        else:
+            for child in el.children:
+                if isinstance(child, Tag) and child.name not in {'div'}:
+                    _ebpf_walk(child, out)
+        return
+    if 'admonition' in classes:
+        _ebpf_admonition(el, classes, out)
+        return
+    if 'footnote' in classes:
+        _ebpf_list_blocks(el.find('ol') or el, out)
+        return
+    before = len(out)
+    for child in el.children:
+        _ebpf_walk(child, out)
+    if len(out) == before:
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'p', 'text': text})
+
+
+def parse_ebpfdocs_page(
+    html_text: str, fallback_title: str
+) -> tuple[str, str, list[dict]]:
+    soup = BeautifulSoup(html_text, 'html.parser')
+    article = soup.select_one('article.md-content__inner') or soup.select_one('article')
+    if article is None:
+        return fallback_title, '', []
+    for node in article.select(
+        '.footnote-backref, .headerlink, .md-content__button, .md-clipboard, '
+        'script, style'
+    ):
+        node.decompose()
+    desc_meta = soup.find('meta', attrs={'name': 'description'})
+    description = _clean(str(desc_meta.get('content') or '')) if desc_meta else ''
+    blocks: list[dict] = []
+    for child in article.children:
+        _ebpf_walk(child, blocks)
+    cleaned: list[dict] = []
+    for block in blocks:
+        if cleaned and block == cleaned[-1]:
+            continue
+        cleaned.append(block)
+    blocks = cleaned
+    if len(description) > 280:
+        description = description[:277].rstrip() + '...'
+    if not description:
+        for block in blocks:
+            if block.get('type') == 'p' and str(block.get('text', '')).strip():
+                description = str(block['text'])[:200]
+                break
+    return fallback_title, description, blocks
+
+
+def load_ebpfdocs_books(refresh: bool) -> list[dict]:
+    """抓取 eBPF 官方文档（docs.ebpf.io），按官方导航组织为单部手册。"""
+    print(f'读取 {EBPF_BOOK["name"]} 首页 {EBPF_HOME}')
+    home_html = fetch(EBPF_HOME, EBPF_CACHE / 'home.html', refresh, min_bytes=10000)
+    soup = BeautifulSoup(home_html, 'html.parser')
+    nav = soup.select_one('nav.md-nav--primary')
+    if nav is None:
+        raise SystemExit('eBPF 文档首页没有 nav.md-nav--primary，站点结构可能变了')
+    top = nav.find('ul', recursive=False)
+    nodes: list[dict] = []
+    if top is not None:
+        for li in top.find_all('li', recursive=False):
+            node = _ebpf_nav_node(li)
+            if node is not None:
+                nodes.append(node)
+    leaves: list[tuple[str, str, str]] = []
+    _ebpf_collect_leaves(nodes, leaves)
+
+    buckets: dict[str, list[dict]] = {title: [] for title, _ in EBPF_SECTIONS}
+    seen_paths: set[str] = set()
+    seen_slugs: set[str] = set()
+    for path, label, url in leaves:
+        if path in seen_paths:
+            continue
+        section = _ebpf_section_title(path)
+        if section is None:
+            continue
+        seen_paths.add(path)
+        slug = re.sub(r'[^a-z0-9]+', '-', path.lower()).strip('-') or 'page'
+        base_slug = slug
+        suffix = 2
+        while slug in seen_slugs:
+            slug = f'{base_slug}-{suffix}'
+            suffix += 1
+        seen_slugs.add(slug)
+        buckets[section].append({
+            'path': path,
+            'slug': slug,
+            'title': label,
+            'url': url,
+            'cache': EBPF_PAGES / _ebpf_cache_name(path),
+        })
+
+    jobs = [
+        page
+        for title, _prefix in EBPF_SECTIONS
+        for page in buckets[title]
+    ]
+    total = len(jobs)
+    print(f'  {EBPF_BOOK["name"]}: {total} 篇文档')
+    results: dict[str, str] = {}
+    done = 0
+    failed = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {
+            pool.submit(_ebpf_fetch, page['url'], page['cache'], refresh, 200): page['path']
+            for page in jobs
+        }
+        for future in as_completed(futures):
+            path = futures[future]
+            try:
+                results[path] = future.result()
+            except Exception as exc:  # noqa: BLE001 - 单页失败不阻断整库构建
+                failed += 1
+                print(f'  ! eBPF 页面抓取失败 {path}: {exc}', file=sys.stderr)
+            done += 1
+            if done % 100 == 0 or done == total:
+                print(f'  抓取进度 {done}/{total}')
+
+    pages_by_section: dict[str, list[dict]] = {title: [] for title, _ in EBPF_SECTIONS}
+    for title, _prefix in EBPF_SECTIONS:
+        for page in buckets[title]:
+            raw = results.get(page['path'])
+            if raw is None:
+                continue
+            rich_title, description, blocks = parse_ebpfdocs_page(raw, page['title'])
+            if not blocks:
+                print(f'  ! {EBPF_BOOK["slug"]}/{page["path"]} 没有解析到正文', file=sys.stderr)
+            pages_by_section[title].append({
+                'slug': page['slug'],
+                'title': rich_title or page['title'],
+                'url': page['url'],
+                'description': description,
+                'blocks': blocks,
+            })
+
+    sections_out: list[tuple[str, list[dict]]] = []
+    for title, _prefix in EBPF_SECTIONS:
+        if pages_by_section[title]:
+            sections_out.append((title, pages_by_section[title]))
+    pages_count = sum(len(pages) for _title, pages in sections_out)
+    print(
+        f'  {EBPF_BOOK["name"]}: {len(sections_out)} 个分区 · {pages_count} 篇'
+        + (f' · 失败 {failed} 篇' if failed else '')
+    )
+    return [
+        {
+            'slug': EBPF_BOOK['slug'],
+            'name': EBPF_BOOK['name'],
+            'home': EBPF_HOME,
+            'style': 'ebpfdocs',
+            'sections': sections_out,
+        }
+    ]
+
+
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -4113,7 +4665,7 @@ def build(books: list[dict], output: Path) -> None:
                     ),
                 )
     db.execute(
-        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn + code.visualstudio.com')"
+        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn + code.visualstudio.com + docs.ebpf.io')"
     )
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
@@ -4220,6 +4772,7 @@ def main() -> None:
     books.extend(load_erlang_books(args.refresh))
     books.extend(load_chromedocs_books(args.refresh))
     books.extend(load_vscodedocs_books(args.refresh))
+    books.extend(load_ebpfdocs_books(args.refresh))
     apply_examples(books)
     build(books, Path(args.output))
 

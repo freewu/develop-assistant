@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "開発アシスタント · オフラインコマンド早見表 / 開発者ツール / プログラミングマニュアル",
-    "description": "開発アシスタント：14304 件のコマンド早見表、111 個のオフライン開発者ツール、30 冊のプログラミングマニュアルを内蔵したクロスプラットフォームアプリ。Windows・macOS・Linux・Android・iOS に対応し、完全オフラインで動作します。"
+    "description": "開発アシスタント：14304 件のコマンド早見表、111 個のオフライン開発者ツール、31 冊のプログラミングマニュアルを内蔵したクロスプラットフォームアプリ。Windows・macOS・Linux・Android・iOS に対応し、完全オフラインで動作します。"
   },
   "nav": {
     "features": "機能",
@@ -15,7 +15,7 @@
     "badge": "v{version} · 5 プラットフォーム · 完全オフライン",
     "title": "開発アシスタント",
     "tagline": "コマンド早見表・開発者ツール・プログラミングマニュアルを 1 つのアプリで、すべてオフライン",
-    "desc": "14304 件のコマンド早見表、111 個の開発者ツール、30 冊のプログラミングマニュアルを内蔵。5 つのプラットフォームで使え、ネットワーク不要ですぐ起動します。",
+    "desc": "14304 件のコマンド早見表、111 個の開発者ツール、31 冊のプログラミングマニュアルを内蔵。5 つのプラットフォームで使え、ネットワーク不要ですぐ起動します。",
     "download": "ダウンロード",
     "source": "ソースコード",
     "note": "Windows · macOS · Linux · Android · iOS"
@@ -48,7 +48,7 @@
     },
     "handbook": {
       "title": "オフラインマニュアル",
-      "desc": "30 冊・5810 ページのチュートリアルと API リファレンスを Java から Chrome / VS Code 拡張まで完全オフラインで閲覧。",
+      "desc": "31 冊・7029 ページのチュートリアルと API リファレンスを Java から Chrome / VS Code 拡張、eBPF ドキュメントまで完全オフラインで閲覧。",
       "b1": "Java（Oracle Java 8 API・Java SE 27 API を含む）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
       "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart、Ruby、Erlang、Chrome 拡張、VS Code 拡張",
@@ -70,7 +70,7 @@
     "tools": "ツール：8 分類の一覧",
     "base64": "Base64 エンコード / デコード",
     "hash": "ハッシュ計算",
-    "handbook": "オフラインマニュアル：30 冊",
+    "handbook": "オフラインマニュアル：31 冊",
     "handbookReading": "閲覧画面：ツリー + シンタックスハイライト",
     "settings": "設定：テーマ・言語・トレイ",
     "light": "ライトテーマ",

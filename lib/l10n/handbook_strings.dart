@@ -57,6 +57,7 @@ abstract class HandbookStrings {
   String get taglineErlang;
   String get taglineChrome;
   String get taglineVscode;
+  String get taglineEbpf;
 
   String tagline(String slug) => switch (slug) {
     'php' => taglinePhp,
@@ -88,6 +89,7 @@ abstract class HandbookStrings {
     'erlang' => taglineErlang,
     'chrome' => taglineChrome,
     'vscode' => taglineVscode,
+    'ebpf' => taglineEbpf,
     _ => taglineJava,
   };
 
@@ -189,6 +191,8 @@ class _ZhHans extends HandbookStrings {
   String get taglineChrome => 'Chrome 扩展程序 Manifest V3 API 参考：类型、属性、方法与事件速查';
   @override
   String get taglineVscode => 'VS Code 扩展开发指南与 Extension API 参考：贡献点、语言扩展与 API 速查';
+  @override
+  String get taglineEbpf => 'eBPF 官方文档：核心概念、程序与映射类型、辅助函数、KFuncs 与 Libbpf API';
   @override
   String get searchHint => '搜索全部手册';
   @override
@@ -292,6 +296,8 @@ class _ZhHant extends HandbookStrings {
   String get taglineChrome => 'Chrome 擴充功能 Manifest V3 API 參考：型別、屬性、方法與事件速查';
   @override
   String get taglineVscode => 'VS Code 擴充功能開發指南與 Extension API 參考：貢獻點、語言擴充與 API 速查';
+  @override
+  String get taglineEbpf => 'eBPF 官方文件：核心概念、程式與對映型別、輔助函式、KFuncs 與 Libbpf API';
   @override
   String get searchHint => '搜尋全部手冊';
   @override
@@ -426,6 +432,9 @@ class _En extends HandbookStrings {
   String get taglineVscode =>
       'VS Code extension guides and Extension API reference: contribution points, language extensions and API lookups';
   @override
+  String get taglineEbpf =>
+      'eBPF official docs: core concepts, program and map types, helper functions, KFuncs and Libbpf API';
+  @override
   String get searchHint => 'Search all handbooks';
   @override
   String get searchClear => 'Clear search';
@@ -531,6 +540,8 @@ class _Ja extends HandbookStrings {
   String get taglineChrome => 'Chrome 拡張機能 Manifest V3 API リファレンス：型・プロパティ・メソッド・イベント';
   @override
   String get taglineVscode => 'VS Code 拡張機能ガイドと Extension API リファレンス：コントリビューション・言語拡張・API リファレンス';
+  @override
+  String get taglineEbpf => 'eBPF 公式ドキュメント：コア概念、プログラム・マップ型、ヘルパー関数、KFuncs、Libbpf API';
   @override
   String get searchHint => 'すべてのハンドブックを検索';
   @override
@@ -665,6 +676,9 @@ class _Es extends HandbookStrings {
   @override
   String get taglineVscode =>
       'Guías de extensiones de VS Code y referencia de la Extension API: puntos de contribución, extensiones de lenguaje y API';
+  @override
+  String get taglineEbpf =>
+      'Documentación oficial de eBPF: conceptos clave, tipos de programa y mapa, funciones auxiliares, KFuncs y API de Libbpf';
   @override
   String get searchHint => 'Buscar en todos los manuales';
   @override

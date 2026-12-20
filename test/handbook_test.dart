@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('30 部手册 · 5810 篇文章'), findsOneWidget);
+    expect(find.text('31 部手册 · 7029 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -89,6 +89,7 @@ void main() {
     expect(find.byKey(const Key('handbook-card-erlang')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-chrome')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-vscode')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-card-ebpf')), findsOneWidget);
     // 卡片尺寸对齐「工具」页的小卡片（168 × 118）。
     expect(
       tester.getSize(find.byKey(const Key('handbook-card-java'))),
@@ -126,6 +127,7 @@ void main() {
       'erlang': 'assets/handbook/erlang.png',
       'chrome': 'assets/handbook/chrome.png',
       'vscode': 'assets/handbook/vscode.png',
+      'ebpf': 'assets/handbook/ebpf.png',
     }.entries) {
       final card = find.byKey(Key('handbook-card-${entry.key}'));
       final iconFinder = find.descendant(
@@ -912,6 +914,57 @@ void main() {
     );
     expect(find.text('getAccounts'), findsWidgets);
     expect(codeBlockFinder(), findsWidgets);
+  });
+
+  testWidgets('手册页：eBPF 手册可打开并展示辅助函数与代码高亮', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-ebpf'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-304')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-305')), findsOneWidget);
+    expect(
+      find.byKey(const Key('handbook-page-linux-concepts-maps')),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'Maps',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'eBPF · Linux 参考 · 核心概念',
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'bpf_map_lookup_elem',
+    );
+    await tester.pumpAndSettle();
+    final hit = find.byKey(
+      const Key('handbook-hit-linux-helper-function-bpf-map-lookup-elem'),
+    );
+    await tester.ensureVisible(hit);
+    await tester.tap(hit);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'bpf_map_lookup_elem',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'eBPF · Linux 参考 · 辅助函数',
+    );
+    final code = tester.widget<SelectableText>(codeBlockFinder().first);
+    final spans = code.textSpan!.children!.cast<TextSpan>();
+    expect(spans.length, greaterThan(1));
+    final colors = {for (final span in spans) span.style?.color}..remove(null);
+    expect(colors.length, greaterThan(1));
   });
 
   testWidgets('手册页：Ruby 手册可打开并展示类文档与使用示例', (tester) async {

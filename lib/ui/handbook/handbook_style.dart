@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
 /// 手册标识色：Java / Java 8 / Java 27 橙、PHP 紫、Python 青、C++ 黄绿、C 绿、C# 紫、Go 青、Rust 橙、React 青、Node.js 绿、Vue 绿、Angular 红，
-/// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿、Swift 橙、MongoDB 绿、PostgreSQL 青、MySQL 橙、SQLite 青、Dart 青、Ruby 红、Erlang 橙、Chrome 青、VS Code 蓝。
+/// 以及 HTML 橙、CSS 青、JavaScript 黄、TypeScript 红、Kotlin 紫、Bash 绿、Swift 橙、MongoDB 绿、PostgreSQL 青、MySQL 橙、SQLite 青、Dart 青、Ruby 红、Erlang 橙、Chrome 青、VS Code 蓝、eBPF 青绿。
 Color handbookAccent(String slug) => switch (slug) {
   'java' => AppColors.orange,
   'java8' => AppColors.orange,
@@ -35,6 +35,7 @@ Color handbookAccent(String slug) => switch (slug) {
   'erlang' => AppColors.orange,
   'chrome' => AppColors.secondary,
   'vscode' => AppColors.secondary,
+  'ebpf' => AppColors.secondary,
   _ => AppColors.primary,
 };
 
@@ -70,6 +71,7 @@ IconData handbookIcon(String slug) => switch (slug) {
   'erlang' => Icons.hub_rounded,
   'chrome' => Icons.extension_rounded,
   'vscode' => Icons.developer_mode_rounded,
+  'ebpf' => Icons.sensors_rounded,
   _ => Icons.menu_book_rounded,
 };
 
