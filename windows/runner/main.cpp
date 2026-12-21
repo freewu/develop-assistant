@@ -38,6 +38,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     ::DispatchMessage(&msg);
   }
 
+  // Defer engine teardown until after the message loop exits, so an approved
+  // programmatic close from Dart cannot destroy the Flutter engine while the
+  // Dart-originated FFI call is still on the stack.
+  window.Destroy();
+
   ::CoUninitialize();
   return EXIT_SUCCESS;
 }

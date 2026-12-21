@@ -102,10 +102,14 @@ class TrayService {
   Menu? _languageMenu;
   final Map<AppThemeMode, MenuItem> _themeOptions = {};
   final Map<AppLanguage, MenuItem> _languageOptions = {};
+  final List<Image> _images = [];
   Window? _window;
 
   /// 从托盘菜单退出时置位，避免关窗被当成「收进托盘」再拦一次。
   bool _quitting = false;
+
+  /// 退出时已经释放过原生句柄。
+  bool _disposed = false;
 
   /// 挂上托盘图标；重复调用无副作用。
   static Future<void> start(SettingsController settings) async {
@@ -126,7 +130,7 @@ class TrayService {
     _icon = tray;
 
     final strings = AppStrings.of(_settings.language);
-    tray.icon = ImageAsset.fromAsset(kTrayIconAsset);
+    tray.icon = _loadImage(kTrayIconAsset);
     tray
       ..isIconTemplate = Platform.isMacOS
       ..setTooltip(appTitleWithVersion(strings.appTitle));
@@ -204,9 +208,17 @@ class TrayService {
     window.title = appTitleWithVersion(strings.appTitle);
     window.addListener((event) async {
       if (event is! WindowCloseRequestedEvent) return;
-      if (_quitting || !_settings.minimizeToTray) return;
-      event.request.cancel();
-      window.hide();
+      if (!_quitting && _settings.minimizeToTray) {
+        event.request.cancel();
+        window.hide();
+        return;
+      }
+      // 放行关闭前先把托盘、菜单、窗口的 nativeapi 句柄全部释放。否则这些
+      // 句柄会留到进程退出时由 HandleTable 单例的析构函数清理，那时
+      // WindowMessageDispatcher / TaskbarRestartWatcher 单例很可能已经先
+      // 销毁，TrayIcon / MenuItem 析构里再访问它们就会崩溃。
+      _quitting = true;
+      _disposeNativeResources();
     });
   }
 
@@ -230,10 +242,66 @@ class TrayService {
 
   Future<void> _quitApp() async {
     _quitting = true;
-    _icon?.setVisible(false);
     final window = _window;
-    if (window != null && window.close()) return;
+    final closed = window != null && window.close();
+    _disposeNativeResources();
+    if (closed) return;
     exit(0);
+  }
+
+  /// 在进程退出前显式释放所有 nativeapi 句柄。
+  ///
+  /// nativeapi 的若干 C++ 单例（HandleTable、WindowMessageDispatcher、
+  /// TaskbarRestartWatcher）按 Meyer's singleton 实现，进程退出时的析构顺序
+  /// 与构造顺序相反。把句柄留到静态析构阶段，TrayIcon / MenuItem 的析构函数
+  /// 会去访问已经销毁的单例而崩溃。这里在 Dart 还活着的时候逐个 dispose。
+  void _disposeNativeResources() {
+    if (_disposed) return;
+    _disposed = true;
+    _settings.removeListener(_syncLabels);
+
+    final icon = _icon;
+    _icon = null;
+    final menu = _menu;
+    _menu = null;
+    final themeMenu = _themeMenu;
+    _themeMenu = null;
+    final languageMenu = _languageMenu;
+    _languageMenu = null;
+    final items = <MenuItem>[
+      ?_versionItem,
+      ?_showItem,
+      ?_quitItem,
+      ?_themeItem,
+      ?_languageItem,
+      ..._themeOptions.values,
+      ..._languageOptions.values,
+    ];
+    _versionItem = null;
+    _showItem = null;
+    _quitItem = null;
+    _themeItem = null;
+    _languageItem = null;
+    _themeOptions.clear();
+    _languageOptions.clear();
+    final images = List<Image>.of(_images);
+    _images.clear();
+    final window = _window;
+    _window = null;
+
+    // 先销毁托盘图标（会移除任务栏图标并取消相关监听），再依次释放菜单项、
+    // 菜单、图标和主窗口句柄。
+    icon?.dispose();
+    for (final item in items) {
+      item.dispose();
+    }
+    menu?.dispose();
+    themeMenu?.dispose();
+    languageMenu?.dispose();
+    for (final image in images) {
+      image.dispose();
+    }
+    window?.dispose();
   }
 
   MenuItem _createItem(String label, MenuItemType type) {
@@ -242,13 +310,20 @@ class TrayService {
     return item;
   }
 
-  /// 必须在菜单项 `addItem` 之后调用，Windows 端 `SetIcon` 依赖父菜单。
-  void _applyIcon(MenuItem item, String asset) {
+  Image? _loadImage(String asset) {
     final image = ImageAsset.fromAsset(asset);
     if (image == null) {
-      debugPrint('托盘菜单图标加载失败：$asset');
-      return;
+      debugPrint('托盘图标加载失败：$asset');
+      return null;
     }
+    _images.add(image);
+    return image;
+  }
+
+  /// 必须在菜单项 `addItem` 之后调用，Windows 端 `SetIcon` 依赖父菜单。
+  void _applyIcon(MenuItem item, String asset) {
+    final image = _loadImage(asset);
+    if (image == null) return;
     item.icon = image;
   }
 

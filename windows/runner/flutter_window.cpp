@@ -118,6 +118,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+    case WM_CLOSE:
+      // Never destroy the Flutter view controller synchronously from
+      // WM_CLOSE: Dart may be on the stack (e.g. Window.close()), and engine
+      // shutdown requires Dart_EnterIsolate with no isolate entered. Quit the
+      // message loop and destroy the window in main.cpp instead.
+      PostQuitMessage(0);
+      return 0;
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
