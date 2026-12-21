@@ -5,6 +5,7 @@ import '../core/app_version.dart';
 import '../l10n/app_i18n.dart';
 import '../l10n/app_language.dart';
 import '../services/command_store.dart';
+import '../services/external_link.dart';
 import '../services/tray_service.dart';
 import '../state/app_appearance.dart';
 import '../state/settings_controller.dart';
@@ -15,11 +16,32 @@ import 'widgets/settings_card.dart';
 /// 仓库地址，设置页「关于」里展示与复制。
 const String kRepositoryUrl = 'https://github.com/freewu/develop-assistant';
 
+/// 「关于」里提交问题的地址。
+const String kRepositoryIssuesUrl = '$kRepositoryUrl/issues/new';
+
+/// 开发者信息（展示名、GitHub 主页、邮箱与头像资源）。
+const String kDeveloperName = 'bluefrog';
+const String kDeveloperGithubUrl = 'https://github.com/freewu';
+const String kDeveloperGithubLabel = 'GitHub @freewu';
+const String kDeveloperEmail = 'bluefrog.wu@gmail.com';
+const String kDeveloperAvatarAsset = 'assets/developer/avatar.png';
+
 /// 「设置」页：主题模式（跟随系统 / 浅色 / 深色）与界面语言。
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.controller});
+  const SettingsPage({super.key, required this.controller, this.openLink});
 
   final SettingsController controller;
+
+  /// 测试可注入的外部链接打开器；为空时走各平台原生通道。
+  final ExternalLinkOpener? openLink;
+
+  Future<void> _openLink(BuildContext context, Uri uri) async {
+    final opened = await (openLink ?? openExternalLink)(uri);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.linkOpenFailed)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +133,97 @@ class SettingsPage extends StatelessWidget {
                 const CommandDataSetting(),
                 const SizedBox(height: 12),
                 SettingsCard(
+                  icon: Icons.person_outline_rounded,
+                  title: t.settingsDeveloper,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Tooltip(
+                        message: kDeveloperGithubLabel,
+                        child: Material(
+                          color: AppColors.surfaceHigh,
+                          shape: CircleBorder(
+                            side: BorderSide(color: AppColors.outline),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: const Key('settings-developer-avatar'),
+                            customBorder: const CircleBorder(),
+                            onTap: () => _openLink(
+                              context,
+                              Uri.parse(kDeveloperGithubUrl),
+                            ),
+                            child: Image.asset(
+                              kDeveloperAvatarAsset,
+                              width: 54,
+                              height: 54,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              kDeveloperName,
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              t.developerRole,
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: [
+                                _DeveloperLinkButton(
+                                  buttonKey: const Key(
+                                    'settings-developer-github',
+                                  ),
+                                  icon: Icons.code_rounded,
+                                  label: kDeveloperGithubLabel,
+                                  onTap: () => _openLink(
+                                    context,
+                                    Uri.parse(kDeveloperGithubUrl),
+                                  ),
+                                ),
+                                _DeveloperLinkButton(
+                                  buttonKey: const Key(
+                                    'settings-developer-email',
+                                  ),
+                                  icon: Icons.mail_outline_rounded,
+                                  label: kDeveloperEmail,
+                                  onTap: () => _openLink(
+                                    context,
+                                    Uri(
+                                      scheme: 'mailto',
+                                      path: kDeveloperEmail,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SettingsCard(
                   icon: Icons.info_outline_rounded,
                   title: t.settingsAbout,
                   child: Column(
@@ -128,32 +241,39 @@ class SettingsPage extends StatelessWidget {
                       _InfoRow(label: t.aboutVersion, value: kAppVersion),
                       const SizedBox(height: 6),
                       _InfoRow(label: t.aboutRepo, value: kRepositoryUrl),
+                      const SizedBox(height: 6),
+                      _InfoRow(label: t.aboutIssue, value: 'GitHub Issues'),
                       const SizedBox(height: 10),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () async {
-                            await Clipboard.setData(
-                              const ClipboardData(text: kRepositoryUrl),
-                            );
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(t.aboutLinkCopied)),
-                            );
-                          },
-                          icon: const Icon(Icons.link_rounded, size: 16),
-                          label: Text(t.aboutRepoAction),
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            _CardActionButton(
+                              buttonKey: const Key('settings-copy-repo-link'),
+                              icon: Icons.link_rounded,
+                              label: t.aboutRepoAction,
+                              onPressed: () async {
+                                await Clipboard.setData(
+                                  const ClipboardData(text: kRepositoryUrl),
+                                );
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(t.aboutLinkCopied)),
+                                );
+                              },
                             ),
-                            textStyle: TextStyle(
-                              fontSize: 12,
-                              fontFamily: appTextFontFamily(context),
+                            _CardActionButton(
+                              buttonKey: const Key('settings-issue-link'),
+                              icon: Icons.bug_report_outlined,
+                              label: t.aboutIssueAction,
+                              onPressed: () => _openLink(
+                                context,
+                                Uri.parse(kRepositoryIssuesUrl),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ],
@@ -173,6 +293,86 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 「关于」卡片里的文字按钮（复制链接 / 提交 Issue）。
+class _CardActionButton extends StatelessWidget {
+  const _CardActionButton({
+    required this.buttonKey,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final Key buttonKey;
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      key: buttonKey,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 16),
+      label: Text(label),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.primary,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        textStyle: TextStyle(
+          fontSize: 12,
+          fontFamily: appTextFontFamily(context),
+        ),
+      ),
+    );
+  }
+}
+
+/// 开发者信息卡片里的胶囊链接按钮（GitHub / 邮箱）。
+class _DeveloperLinkButton extends StatelessWidget {
+  const _DeveloperLinkButton({
+    required this.buttonKey,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Key buttonKey;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceHigh,
+      shape: StadiumBorder(side: BorderSide(color: AppColors.outline)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: buttonKey,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: AppColors.primary),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: appTextFontFamily(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

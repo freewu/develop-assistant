@@ -80,7 +80,8 @@
   卡片列表进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮；参考页里的类 / 方法 / 函数 / 属性条目均附带使用示例，完全离线。
 
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
-  桌面端「关闭窗口时收进系统托盘」开关、命令数据规模与生成日期、关于与仓库链接。
+  桌面端「关闭窗口时收进系统托盘」开关、命令数据规模与生成日期、开发者信息（头像，点击打开 GitHub / 邮箱）、
+  关于与仓库链接、提交 Issue。
 
 ## 支持平台
 
@@ -116,6 +117,7 @@ lib/
   models/command_models.dart      命令速查的数据模型
   services/command_store.dart     内置 SQLite 数据源（只读查询）
   services/tray_service.dart      桌面端系统托盘 + 关窗收进托盘
+  services/external_link.dart     打开外部链接（浏览器 / 邮件客户端，原生通道）
   services/settings_store*.dart   本地设置存储（桌面/移动写文件）
   state/                   设置控制器、外观刷新通知
   theme/app_theme.dart     深/浅两套配色，品牌色 #0C8918
@@ -133,6 +135,7 @@ lib/
       bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/ pbkdf2_calc/ scrypt_calc/ hkdf_calc/  各工具三件套
   ui/settings_page.dart    设置页
 assets/
+  developer/avatar.png     设置页开发者头像
   db/commands.db           命令速查数据库（构建期生成，勿手改）
   db/handbook.db           手册数据库（构建期生成，勿手改）
   handbook/                手册语言品牌图标（Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular）

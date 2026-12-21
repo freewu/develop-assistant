@@ -85,6 +85,13 @@ abstract class AppStrings {
   String get aboutRepo;
   String get aboutRepoAction;
   String get aboutLinkCopied;
+
+  /// 设置页的开发者信息与问题反馈。
+  String get settingsDeveloper;
+  String get developerRole;
+  String get aboutIssue;
+  String get aboutIssueAction;
+  String get linkOpenFailed;
   String get settingsFootnote;
 }
 
@@ -180,6 +187,16 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get aboutLinkCopied => '仓库链接已复制';
   @override
+  String get settingsDeveloper => '开发者';
+  @override
+  String get developerRole => '开发助手作者';
+  @override
+  String get aboutIssue => '问题反馈';
+  @override
+  String get aboutIssueAction => '提交 Issue';
+  @override
+  String get linkOpenFailed => '无法打开链接，请稍后重试';
+  @override
   String get settingsFootnote => '设置保存在本机，不会上传。';
 }
 
@@ -274,6 +291,16 @@ class _ZhHantStrings extends AppStrings {
   String get aboutRepoAction => '複製連結';
   @override
   String get aboutLinkCopied => '已複製倉庫連結';
+  @override
+  String get settingsDeveloper => '開發者';
+  @override
+  String get developerRole => '開發助手作者';
+  @override
+  String get aboutIssue => '問題回報';
+  @override
+  String get aboutIssueAction => '提交 Issue';
+  @override
+  String get linkOpenFailed => '無法開啟連結，請稍後再試';
   @override
   String get settingsFootnote => '設定儲存在本機，不會上傳。';
 }
@@ -374,6 +401,16 @@ class _EnStrings extends AppStrings {
   @override
   String get aboutLinkCopied => 'Repository link copied';
   @override
+  String get settingsDeveloper => 'Developer';
+  @override
+  String get developerRole => 'Author of Develop Assistant';
+  @override
+  String get aboutIssue => 'Feedback';
+  @override
+  String get aboutIssueAction => 'Submit an issue';
+  @override
+  String get linkOpenFailed => 'Could not open the link. Please try again.';
+  @override
   String get settingsFootnote => 'Settings stay on this device.';
 }
 
@@ -468,6 +505,16 @@ class _JaStrings extends AppStrings {
   String get aboutRepoAction => 'リンクをコピー';
   @override
   String get aboutLinkCopied => 'リポジトリのリンクをコピーしました';
+  @override
+  String get settingsDeveloper => '開発者';
+  @override
+  String get developerRole => '開発アシスタントの作者';
+  @override
+  String get aboutIssue => 'フィードバック';
+  @override
+  String get aboutIssueAction => 'Issue を送信';
+  @override
+  String get linkOpenFailed => 'リンクを開けませんでした。もう一度お試しください。';
   @override
   String get settingsFootnote => '設定はこの端末にのみ保存されます。';
 }
@@ -571,6 +618,17 @@ class _EsStrings extends AppStrings {
   String get aboutRepoAction => 'Copiar enlace';
   @override
   String get aboutLinkCopied => 'Enlace del repositorio copiado';
+  @override
+  String get settingsDeveloper => 'Desarrollador';
+  @override
+  String get developerRole => 'Autor de Develop Assistant';
+  @override
+  String get aboutIssue => 'Comentarios';
+  @override
+  String get aboutIssueAction => 'Enviar un issue';
+  @override
+  String get linkOpenFailed =>
+      'No se pudo abrir el enlace. Inténtalo de nuevo.';
   @override
   String get settingsFootnote => 'Los ajustes se quedan en este dispositivo.';
 }

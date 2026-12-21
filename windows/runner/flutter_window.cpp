@@ -1,8 +1,33 @@
 #include "flutter_window.h"
 
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
+#include <shellapi.h>
+
 #include <optional>
+#include <string>
 
 #include "flutter/generated_plugin_registrant.h"
+
+namespace {
+
+// Opens a URL with the system default browser or mail client.
+std::wstring Utf8ToWide(const std::string& utf8) {
+  if (utf8.empty()) return std::wstring();
+  const int size = ::MultiByteToWideChar(
+      CP_UTF8, MB_ERR_INVALID_CHARS, utf8.data(),
+      static_cast<int>(utf8.size()), nullptr, 0);
+  if (size <= 0) return std::wstring();
+  std::wstring wide(size, L'\0');
+  if (::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8.data(),
+                            static_cast<int>(utf8.size()), wide.data(),
+                            size) <= 0) {
+    return std::wstring();
+  }
+  return wide;
+}
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -25,6 +50,34 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+
+  flutter::MethodChannel<> external_link_channel(
+      flutter_controller_->engine()->messenger(),
+      "develop_assistant/external_link",
+      &flutter::StandardMethodCodec::GetInstance());
+  external_link_channel.SetMethodCallHandler(
+      [](const flutter::MethodCall<>& call,
+         std::unique_ptr<flutter::MethodResult<>> result) {
+        if (call.method_name() != "open") {
+          result->NotImplemented();
+          return;
+        }
+        const auto* uri = std::get_if<std::string>(call.arguments());
+        if (uri == nullptr || uri->empty()) {
+          result->Success(flutter::EncodableValue(false));
+          return;
+        }
+        const std::wstring wide_uri = Utf8ToWide(*uri);
+        if (wide_uri.empty()) {
+          result->Success(flutter::EncodableValue(false));
+          return;
+        }
+        const INT_PTR opened = reinterpret_cast<INT_PTR>(::ShellExecuteW(
+            nullptr, L"open", wide_uri.c_str(), nullptr, nullptr,
+            SW_SHOWNORMAL));
+        result->Success(flutter::EncodableValue(opened > 32));
+      });
+
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {

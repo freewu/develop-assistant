@@ -107,6 +107,8 @@ flutter:
     - assets/tray/menu/
     # 手册语言品牌图标（Java / PHP / Python / C++）。
     - assets/handbook/
+    # 设置页开发者头像。
+    - assets/developer/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

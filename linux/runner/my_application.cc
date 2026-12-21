@@ -1,6 +1,7 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
+#include <gio/gio.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
@@ -10,9 +11,51 @@
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  FlMethodChannel* external_link_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+// 用系统默认程序打开浏览器或邮件客户端。
+static void external_link_method_call_cb(FlMethodChannel* channel,
+                                         FlMethodCall* method_call,
+                                         gpointer user_data) {
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (g_strcmp0(fl_method_call_get_name(method_call), "open") != 0) {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  } else {
+    FlValue* args = fl_method_call_get_args(method_call);
+    gboolean opened = FALSE;
+    if (args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_STRING) {
+      g_autoptr(GError) error = nullptr;
+      opened = g_app_info_launch_default_for_uri(
+          fl_value_get_string(args), nullptr, &error);
+      if (!opened && error != nullptr) {
+        g_warning("Failed to open external link: %s", error->message);
+      }
+    }
+    g_autoptr(FlValue) value = fl_value_new_bool(opened);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(value));
+  }
+  g_autoptr(GError) error = nullptr;
+  if (!fl_method_call_respond(method_call, response, &error)) {
+    g_warning("Failed to send response: %s", error->message);
+  }
+}
+
+static void create_external_link_channel(MyApplication* self, FlView* view) {
+  if (self->external_link_channel != nullptr) {
+    return;
+  }
+  FlEngine* engine = fl_view_get_engine(view);
+  FlBinaryMessenger* messenger = fl_engine_get_binary_messenger(engine);
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->external_link_channel = fl_method_channel_new(
+      messenger, "develop_assistant/external_link", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->external_link_channel, external_link_method_call_cb, nullptr,
+      nullptr);
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -74,6 +117,7 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  create_external_link_channel(self, view);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -121,6 +165,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->external_link_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
