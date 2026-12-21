@@ -278,7 +278,6 @@ class _Header extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           t.settingsTitle,
-          key: const Key('settings-title'),
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         const SizedBox(width: 10),
