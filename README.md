@@ -1,6 +1,6 @@
 # 开发助手 (develop-assistant)
 
-使用 Flutter 开发的应用「开发助手」：**命令速查** + 内置工具 + 手册（编程教程）+ 设置，四个 tab，全部离线可用。
+使用 Flutter 开发的应用「开发助手」：**命令速查** + 内置工具 + 手册（编程教程）+ 设置，四个 tab 通过顶部固定导航切换，全部离线可用。
 
 官网（简体中文 / 繁體中文 / English / 日本語 / Español）：<https://freewu.github.io/develop-assistant/>
 

@@ -835,6 +835,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    // 顶部导航占去一点高度后，列表按需构建；往下滚到 Erlang 的 Core 分区。
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('handbook-section-285')),
+      160,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('handbook-tree-list')),
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(find.byKey(const Key('handbook-section-285')), findsOneWidget);
     await tester.enterText(
       find.byKey(const Key('handbook-search')),
