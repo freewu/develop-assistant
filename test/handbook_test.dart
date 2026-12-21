@@ -58,7 +58,7 @@ void main() {
 
     // 一级页以卡片列表展示全部语言手册，而不是直接展开目录树。
     expect(find.byKey(const Key('handbook-title')), findsOneWidget);
-    expect(find.text('32 部手册 · 7155 篇文章'), findsOneWidget);
+    expect(find.text('32 部手册 · 7356 篇文章'), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-java')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-php')), findsOneWidget);
     expect(find.byKey(const Key('handbook-card-python')), findsOneWidget);
@@ -1072,6 +1072,107 @@ void main() {
     expect(spans.length, greaterThan(1));
     final colors = {for (final span in spans) span.style?.color}..remove(null);
     expect(colors.length, greaterThan(1));
+  });
+
+  testWidgets('手册页：Go 手册包含 Effective Go 与标准库示例', (tester) async {
+    await pumpHandbook(tester);
+
+    final card = find.byKey(const Key('handbook-card-go'));
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('handbook-tree-pane')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-67')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('handbook-section-67')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('handbook-section-339')), findsOneWidget);
+    expect(find.byKey(const Key('handbook-section-340')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'release in 2009',
+    );
+    await tester.pumpAndSettle();
+    final introHit = find.byKey(
+      const Key('handbook-hit-go-effective-introduction'),
+    );
+    await tester.ensureVisible(introHit);
+    await tester.tap(introHit);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'Effective Go: Introduction',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Go · Effective Go',
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('handbook-content-pane')),
+        matching: find.textContaining('Note: This document was written'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'Library routines must often return',
+    );
+    await tester.pumpAndSettle();
+    final errorsHit = find.byKey(const Key('handbook-hit-go-effective-errors'));
+    await tester.ensureVisible(errorsHit);
+    await tester.tap(errorsHit);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'Effective Go: Errors',
+    );
+    final effectiveCode = tester.widget<SelectableText>(
+      codeBlockFinder().first,
+    );
+    final effectiveSpans = effectiveCode.textSpan!.children!.cast<TextSpan>();
+    expect(effectiveSpans.length, greaterThan(1));
+    final effectiveColors = {
+      for (final span in effectiveSpans) span.style?.color,
+    }..remove(null);
+    expect(effectiveColors.length, greaterThan(1));
+
+    await tester.enterText(
+      find.byKey(const Key('handbook-search')),
+      'Append formats using the default formats',
+    );
+    await tester.pumpAndSettle();
+    final fmtHit = find.byKey(const Key('handbook-hit-go-std-fmt'));
+    await tester.ensureVisible(fmtHit);
+    await tester.tap(fmtHit);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-article-title'))).data,
+      'fmt',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('handbook-breadcrumb'))).data,
+      'Go · Standard Library',
+    );
+    expect(find.text('Example (Formats)'), findsWidgets);
+    final examples = tester
+        .widgetList<SelectableText>(codeBlockFinder())
+        .where(
+          (widget) =>
+              widget.textSpan?.toPlainText().contains('func main()') ?? false,
+        )
+        .toList();
+    expect(examples, isNotEmpty);
+    final exampleSpans = examples.first.textSpan!.children!.cast<TextSpan>();
+    expect(exampleSpans.length, greaterThan(1));
+    final exampleColors = {for (final span in exampleSpans) span.style?.color}
+      ..remove(null);
+    expect(exampleColors.length, greaterThan(1));
   });
 
   testWidgets('手册页：Ruby 手册可打开并展示类文档与使用示例', (tester) async {

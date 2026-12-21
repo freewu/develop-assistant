@@ -48,7 +48,7 @@
     },
     "handbook": {
       "title": "Manuales sin conexión",
-      "desc": "32 libros · 7155 tutoriales y referencias de API, de Java a extensiones de Chrome / VS Code, eBPF y el manual de Just, legibles totalmente sin conexión.",
+      "desc": "32 libros · 7356 tutoriales y referencias de API, de Java a extensiones de Chrome / VS Code, eBPF, el manual de Just y la biblioteca estándar de Go, legibles totalmente sin conexión.",
       "b1": "Java (incluidas las API de Oracle Java 8 y Java SE 27), PHP, Python, C++, C, C#, Go, Rust",
       "b2": "React, Node.js, Vue, Angular, HTML, CSS, JavaScript, TypeScript",
       "b3": "Kotlin, Bash, Swift, MongoDB, PostgreSQL, MySQL, SQLite, Dart, Ruby, Erlang, extensiones de Chrome, extensiones de VS Code, Just",

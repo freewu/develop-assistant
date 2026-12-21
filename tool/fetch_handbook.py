@@ -2,7 +2,8 @@
 """抓取 w3schools 的 Java / PHP / Python / C++ / C / Go / Rust / C# / React / Node.js / Vue / Angular /
 HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart 教程与参考页，
 以及 Oracle Java SE 27 API 文档的模块 / 包摘要页、Chrome 扩展 API、VS Code Extension API、
-eBPF 官方文档（docs.ebpf.io）与 Just 官方手册（just.systems/man），生成离线手册数据库。
+eBPF 官方文档（docs.ebpf.io）、Just 官方手册（just.systems/man）与 Go 官方文档
+（Effective Go、pkg.go.dev 标准库），生成离线手册数据库。
 
 用法::
 
@@ -18,6 +19,7 @@ eBPF 官方文档（docs.ebpf.io）与 Just 官方手册（just.systems/man）�
     tool/.cache/vscodedocs/ # VS Code Extension API 抓取到的原始页面（不入库，可删）
     tool/.cache/ebpfdocs/   # eBPF 文档抓取到的页面（只留正文，不入库，可删）
     tool/.cache/justdocs/   # Just 手册抓取到的页面（不入库，可删）
+    tool/.cache/godocs/     # Go Effective Go 与标准库包文档（不入库，可删）
 
 侧栏 `#sidenav` 按 `<h2>` 分区，每个分区取标题匹配的页面链接（参考手册只取
 顶级页面，过滤掉 `ref_*` / `func_*` 之类的函数级页面）。正文 `#main` 解析成
@@ -4719,6 +4721,638 @@ def load_justdocs_books(refresh: bool) -> list[dict]:
     ]
 
 
+# ---------------------------------------------------------------------------
+# Go 官方文档（Effective Go：go.dev/doc/effective_go + 标准库：pkg.go.dev/std）
+# ---------------------------------------------------------------------------
+
+GODOCS_CACHE = ROOT / 'tool' / '.cache' / 'godocs'
+GODOCS_PAGES = GODOCS_CACHE / 'pages'
+GODOCS_STD_URL = 'https://pkg.go.dev/std'
+EFFECTIVE_GO_URL = 'https://go.dev/doc/effective_go'
+
+_GODOCS_SKIP_TAGS = {
+    'script', 'style', 'noscript', 'iframe', 'svg', 'button', 'form', 'input',
+    'img', 'source', 'picture', 'video', 'audio', 'canvas', 'hr', 'label',
+    'summary', 'nav', 'footer',
+}
+_GODOCS_SKIP_CLASSES = {
+    'Documentation-idLink', 'Documentation-sinceVersion', 'Documentation-toc',
+    'Documentation-declarationLink', 'Documentation-deprecatedBody',
+    'Documentation-exampleButtonsContainer', 'Documentation-exampleError',
+    'Documentation-exampleOutputContainer', 'Documentation-exampleOutputLabel',
+    'Documentation-exampleDetailsHeader', 'Documentation-empty',
+    'Documentation-source',
+}
+_GODOCS_BLOCK_TAGS = {
+    'address', 'article', 'aside', 'blockquote', 'details', 'div', 'dl',
+    'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3',
+    'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'main', 'menu', 'nav', 'ol',
+    'p', 'pre', 'section', 'table', 'ul',
+}
+_GODOCS_TAG_RE = re.compile(
+    r'<!--.*?-->|<![^>]*>|<(/?)([a-zA-Z][a-zA-Z0-9]*)(?:\s[^>]*)?>', re.S
+)
+
+
+def _godocs_fix_p(html_text: str) -> str:
+    """补上 HTML 中可省略的 </p>：Effective Go 有段落没闭合，html.parser 会把后续标题吞进 <p>。"""
+    out: list[str] = []
+    pos = 0
+    p_open = False
+    skip: str | None = None
+    for match in _GODOCS_TAG_RE.finditer(html_text):
+        tag_text = match.group(0)
+        if tag_text.startswith('<!'):
+            continue
+        closing = match.group(1) == '/'
+        tag = (match.group(2) or '').lower()
+        if skip is not None:
+            if closing and tag == skip:
+                skip = None
+            continue
+        if not closing and tag in {'script', 'style'}:
+            skip = tag
+            continue
+        if not closing:
+            if tag == 'p':
+                if p_open:
+                    out.append(html_text[pos:match.start()])
+                    out.append('</p>')
+                    pos = match.start()
+                p_open = True
+            elif tag in _GODOCS_BLOCK_TAGS and p_open:
+                out.append(html_text[pos:match.start()])
+                out.append('</p>')
+                pos = match.start()
+                p_open = False
+        elif tag == 'p':
+            p_open = False
+    if pos == 0:
+        return html_text
+    out.append(html_text[pos:])
+    return ''.join(out)
+
+
+def _godocs_pre_text(el: Tag) -> str:
+    text = el.get_text('')
+    text = text.replace('\xa0', ' ').replace('\r\n', '\n').replace('\r', '\n')
+    lines = [line.rstrip() for line in text.split('\n')]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if not lines:
+        return ''
+    return textwrap.dedent('\n'.join(lines)).strip('\n')
+
+
+def _godocs_heading_text(el: Tag) -> str:
+    parts: list[str] = []
+    for node in el.find_all(string=True):
+        skip = False
+        parent = node.parent
+        while isinstance(parent, Tag) and parent is not el:
+            if set(parent.get('class') or []) & _GODOCS_SKIP_CLASSES:
+                skip = True
+                break
+            parent = parent.parent
+        if not skip:
+            parts.append(str(node))
+    return _clean(''.join(parts)).replace('¶', '').strip()
+
+
+def _godocs_example(details: Tag, out: list[dict]) -> None:
+    summary = details.find('summary', recursive=False)
+    title = _clean(summary.get_text('')).replace('¶', '').strip() if summary is not None else ''
+    body = details.find(class_='Documentation-exampleDetailsBody') or details
+    code_el = body.find('pre', class_='Documentation-exampleCode')
+    output_el = body.find(class_='Documentation-exampleOutput')
+    if code_el is not None:
+        code = _godocs_pre_text(code_el)
+        if code:
+            block = {'type': 'code', 'lang': 'go', 'text': code}
+            if title:
+                block['title'] = title
+            out.append(block)
+    if output_el is not None:
+        output = _godocs_pre_text(output_el)
+        if output:
+            out.append({'type': 'note', 'kind': 'note', 'text': f'Output:\n{output}'})
+    for child in list(body.children):
+        if not isinstance(child, Tag) or child is code_el:
+            continue
+        classes = set(child.get('class') or [])
+        if 'Documentation-exampleOutputContainer' in classes or child is output_el:
+            continue
+        if 'Documentation-exampleButtonsContainer' in classes:
+            continue
+        _godocs_walk(child, out)
+
+
+def _godocs_dl(el: Tag, out: list[dict]) -> None:
+    for child in el.find_all(['dt', 'dd'], recursive=False):
+        if child.name == 'dt':
+            text = _clean(child.get_text(''))
+            if text:
+                out.append({'type': 'heading', 'level': 4, 'text': text})
+        else:
+            for sub in list(child.children):
+                _godocs_walk(sub, out)
+
+
+def _godocs_walk(el: Tag | NavigableString, out: list[dict]) -> None:
+    if isinstance(el, NavigableString) or not isinstance(el, Tag):
+        return
+    if el.name in _GODOCS_SKIP_TAGS:
+        return
+    classes = set(el.get('class') or [])
+    if classes & _GODOCS_SKIP_CLASSES:
+        return
+    if el.name in {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}:
+        if classes & {
+            'Documentation-overviewHeader', 'Documentation-constantsHeader',
+            'Documentation-variablesHeader', 'Documentation-functionsHeader',
+            'Documentation-typesHeader', 'Documentation-examplesHeader',
+            'Documentation-indexHeader',
+        }:
+            return
+        text = _godocs_heading_text(el)
+        if text:
+            level = max(2, int(el.name[1]) - 1)
+            out.append({'type': 'heading', 'level': level, 'text': text})
+        return
+    if el.name == 'p':
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'p', 'text': text})
+        return
+    if el.name == 'pre':
+        code = _godocs_pre_text(el)
+        if code:
+            out.append({'type': 'code', 'lang': 'go', 'text': code})
+        return
+    if el.name == 'table':
+        block = _ebpf_table_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    if el.name in {'ul', 'ol'}:
+        _ebpf_list_blocks(el, out)
+        return
+    if el.name == 'dl':
+        _godocs_dl(el, out)
+        return
+    if el.name == 'blockquote':
+        parts = [_clean(p.get_text('')) for p in el.find_all('p')]
+        if not parts:
+            parts = [_clean(el.get_text(' '))]
+        text = '\n'.join(part for part in parts if part)
+        if text:
+            out.append({'type': 'note', 'kind': 'note', 'text': text})
+        return
+    if 'Documentation-declaration' in classes:
+        pre = el.find('pre')
+        code = _godocs_pre_text(pre) if pre is not None else _clean(el.get_text(''))
+        if code:
+            out.append({'type': 'code', 'lang': 'go', 'text': code})
+        return
+    if 'Documentation-exampleDetails' in classes or (
+        el.name == 'details' and el.find(class_='Documentation-exampleDetailsBody') is not None
+    ):
+        _godocs_example(el, out)
+        return
+    if 'Documentation-deprecatedDetails' in classes:
+        body = el.find(class_='Documentation-deprecatedItemBody') or el
+        for child in list(body.children):
+            _godocs_walk(child, out)
+        return
+    if el.name == 'details':
+        summary = el.find('summary', recursive=False)
+        for child in list(el.children):
+            if child is summary:
+                continue
+            _godocs_walk(child, out)
+        return
+    before = len(out)
+    for child in list(el.children):
+        _godocs_walk(child, out)
+    if len(out) == before and el.name in {
+        'div', 'section', 'article', 'main', 'body', 'span', 'figure',
+        'td', 'th', 'li', 'dd',
+    }:
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'p', 'text': text})
+
+
+def _godocs_description(blocks: list[dict]) -> str:
+    desc = ''
+    for block in blocks:
+        if block.get('type') != 'p':
+            continue
+        text = _clean(str(block.get('text', '')))
+        if len(text) >= 25 and not text.endswith(':'):
+            desc = text
+            break
+    if not desc:
+        for block in blocks:
+            if block.get('type') == 'p':
+                desc = _clean(str(block.get('text', '')))
+                break
+    if len(desc) > 260:
+        desc = desc[:257].rstrip() + '...'
+    return desc
+
+
+def _godocs_header(out: list[dict], container: Tag, level: int) -> Tag | None:
+    header = container.find(
+        class_=lambda value: value and any(
+            name in value
+            for name in (
+                'Documentation-functionHeader', 'Documentation-typeFuncHeader',
+                'Documentation-typeMethodHeader', 'Documentation-typeHeader',
+            )
+        )
+    )
+    if header is None:
+        return None
+    hid = str(header.get('id') or '')
+    classes = set(header.get('class') or [])
+    kind = str(header.get('data-kind') or '')
+    if 'Documentation-typeHeader' in classes or kind == 'type':
+        text = f'type {hid}' if hid else _godocs_heading_text(header)
+    elif (
+        kind == 'function'
+        or 'Documentation-functionHeader' in classes
+        or 'Documentation-typeFuncHeader' in classes
+    ):
+        text = f'func {hid}' if hid else _godocs_heading_text(header)
+    else:
+        text = hid or _godocs_heading_text(header)
+    if header.find(class_='Documentation-deprecatedTag') is not None:
+        text = f'{text} (deprecated)'
+    if text:
+        out.append({'type': 'heading', 'level': level, 'text': text})
+    return header
+
+
+def _godocs_content(container: Tag) -> tuple[Tag, Tag | None]:
+    dep = None
+    for child in container.children:
+        if (
+            isinstance(child, Tag)
+            and child.name == 'details'
+            and 'Documentation-deprecatedDetails' in (child.get('class') or [])
+        ):
+            dep = child
+            break
+    if dep is not None:
+        body = dep.find(class_='Documentation-deprecatedItemBody') or dep
+        return body, dep
+    return container, None
+
+
+def _godocs_emit_declaration(content: Tag, out: list[dict]) -> None:
+    decl = None
+    for child in content.children:
+        if isinstance(child, Tag) and 'Documentation-declaration' in (child.get('class') or []):
+            decl = child
+            break
+    if decl is None:
+        decl = content.find(class_='Documentation-declaration')
+    if decl is None:
+        return
+    pre = decl.find('pre')
+    code = _godocs_pre_text(pre) if pre is not None else _clean(decl.get_text(''))
+    if code:
+        out.append({'type': 'code', 'lang': 'go', 'text': code})
+    decl.extract()
+
+
+def _godocs_func_block(container: Tag, out: list[dict], level: int = 3) -> None:
+    header = _godocs_header(out, container, level)
+    if header is None:
+        _godocs_walk(container, out)
+        return
+    content, _dep = _godocs_content(container)
+    _godocs_emit_declaration(content, out)
+    for child in list(content.children):
+        if child is header:
+            continue
+        _godocs_walk(child, out)
+
+
+def _godocs_type_block(container: Tag, out: list[dict]) -> None:
+    header = _godocs_header(out, container, 3)
+    if header is None:
+        _godocs_walk(container, out)
+        return
+    content, _dep = _godocs_content(container)
+    _godocs_emit_declaration(content, out)
+    for child in list(content.children):
+        if child is header:
+            continue
+        if isinstance(child, Tag):
+            classes = set(child.get('class') or [])
+            if 'Documentation-typeFunc' in classes or 'Documentation-typeMethod' in classes:
+                _godocs_func_block(child, out, 4)
+                continue
+        _godocs_walk(child, out)
+
+
+def _godocs_section_empty(sec: Tag) -> bool:
+    if sec.find(class_='Documentation-empty') is not None and not sec.find_all(class_='Documentation-declaration'):
+        return True
+    return not _clean(sec.get_text(''))
+
+
+def parse_godocs_package(
+    html_text: str, fallback_title: str
+) -> tuple[str, str, list[dict]]:
+    soup = BeautifulSoup(_godocs_fix_p(html_text), 'html.parser')
+    content = soup.select_one('.Documentation-content')
+    if content is None:
+        return fallback_title, '', []
+    blocks: list[dict] = []
+    overview = content.find('section', class_='Documentation-overview')
+    if overview is not None and not _godocs_section_empty(overview):
+        tmp: list[dict] = []
+        for child in list(overview.children):
+            if not isinstance(child, Tag):
+                continue
+            classes = set(child.get('class') or [])
+            if 'Documentation-overviewHeader' in classes:
+                continue
+            if child.find(class_='Documentation-toc') is not None:
+                continue
+            _godocs_walk(child, tmp)
+        if tmp:
+            blocks.append({'type': 'heading', 'level': 2, 'text': 'Overview'})
+            blocks.extend(tmp)
+    for class_name, title in [
+        ('Documentation-constants', 'Constants'),
+        ('Documentation-variables', 'Variables'),
+    ]:
+        sec = content.find('section', class_=class_name)
+        if sec is None or _godocs_section_empty(sec):
+            continue
+        tmp = []
+        for child in list(sec.children):
+            _godocs_walk(child, tmp)
+        if tmp:
+            blocks.append({'type': 'heading', 'level': 2, 'text': title})
+            blocks.extend(tmp)
+    sec = content.find('section', class_='Documentation-functions')
+    if sec is not None:
+        tmp = []
+        for fn in sec.find_all('div', class_='Documentation-function', recursive=False):
+            _godocs_func_block(fn, tmp, 3)
+        if tmp:
+            blocks.append({'type': 'heading', 'level': 2, 'text': 'Functions'})
+            blocks.extend(tmp)
+    sec = content.find('section', class_='Documentation-types')
+    if sec is not None:
+        tmp = []
+        for ty in sec.find_all('div', class_='Documentation-type', recursive=False):
+            _godocs_type_block(ty, tmp)
+        if tmp:
+            blocks.append({'type': 'heading', 'level': 2, 'text': 'Types'})
+            blocks.extend(tmp)
+    cleaned: list[dict] = []
+    for block in blocks:
+        if cleaned and block == cleaned[-1]:
+            continue
+        cleaned.append(block)
+    return fallback_title, _godocs_description(cleaned), cleaned
+
+
+def _effective_walk(el: Tag | NavigableString, out: list[dict]) -> None:
+    if isinstance(el, NavigableString) or not isinstance(el, Tag):
+        return
+    if el.name in _GODOCS_SKIP_TAGS:
+        return
+    classes = set(el.get('class') or [])
+    if classes & {'TOC', 'SiteBreadcrumb'}:
+        return
+    if el.name == 'h1':
+        return
+    if el.name in {'h2', 'h3', 'h4', 'h5', 'h6'}:
+        text = _clean(el.get_text('')).replace('¶', '').strip()
+        if text:
+            out.append({'type': 'heading', 'level': max(2, int(el.name[1]) - 1), 'text': text})
+        return
+    if el.name == 'pre':
+        code = _godocs_pre_text(el)
+        if code:
+            out.append({'type': 'code', 'lang': 'go', 'text': code})
+        return
+    if el.name == 'div':
+        if 'code' in classes:
+            for child in list(el.children):
+                _effective_walk(child, out)
+            return
+        if 'Note' in classes:
+            text = _clean(el.get_text(' '))
+            if text:
+                out.append({'type': 'note', 'kind': 'note', 'text': text})
+            return
+        for child in list(el.children):
+            _effective_walk(child, out)
+        return
+    if el.name == 'p':
+        text = _clean(el.get_text(''))
+        if text:
+            out.append({'type': 'p', 'text': text})
+        return
+    if el.name == 'blockquote':
+        text = _clean(el.get_text(' '))
+        if text:
+            out.append({'type': 'note', 'kind': 'note', 'text': text})
+        return
+    if el.name in {'ul', 'ol'}:
+        _ebpf_list_blocks(el, out)
+        return
+    if el.name == 'dl':
+        _godocs_dl(el, out)
+        return
+    if el.name == 'table':
+        block = _ebpf_table_block(el)
+        if block is not None:
+            out.append(block)
+        return
+    for child in list(el.children):
+        _effective_walk(child, out)
+
+
+def parse_effective_go_pages(html_text: str) -> list[tuple[str, str, list[dict]]]:
+    soup = BeautifulSoup(_godocs_fix_p(html_text), 'html.parser')
+    article = soup.select_one('article.Doc.Article') or soup.select_one('article')
+    if article is None:
+        return []
+    headings = [node for node in article.children if isinstance(node, Tag) and node.name == 'h2']
+    prelude: list[dict] = []
+    if headings:
+        for child in list(article.children):
+            if child is headings[0]:
+                break
+            if isinstance(child, Tag):
+                _effective_walk(child, prelude)
+    pages: list[tuple[str, str, list[dict]]] = []
+    for heading in headings:
+        hid = str(heading.get('id') or '').strip()
+        title = _clean(heading.get_text(''))
+        if not hid or not title:
+            continue
+        blocks: list[dict] = []
+        if hid == 'introduction' and prelude:
+            blocks.extend(prelude)
+        node = heading.next_sibling
+        while node is not None:
+            if isinstance(node, Tag) and node.name == 'h2':
+                break
+            if isinstance(node, Tag):
+                _effective_walk(node, blocks)
+            node = node.next_sibling
+        cleaned: list[dict] = []
+        for block in blocks:
+            if cleaned and block == cleaned[-1]:
+                continue
+            cleaned.append(block)
+        pages.append((hid, title, cleaned))
+    return pages
+
+
+def _godocs_fetch(url: str, cache: Path, refresh: bool, min_bytes: int) -> str:
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    if cache.exists() and not refresh:
+        return cache.read_text(encoding='utf-8')
+    last: Exception | None = None
+    for attempt in range(1, 7):
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=45)
+            if resp.status_code == 429:
+                time.sleep(5 * attempt)
+                last = RuntimeError('HTTP 429 Too Many Requests')
+                continue
+            resp.raise_for_status()
+            resp.encoding = 'utf-8'
+            if len(resp.text) < min_bytes:
+                raise ValueError(f'响应过短 ({len(resp.text)} 字节)')
+            cache.write_text(resp.text, encoding='utf-8')
+            return resp.text
+        except Exception as exc:  # noqa: BLE001 - 失败重试后继续
+            last = exc
+            time.sleep(1.5 * attempt)
+    raise RuntimeError(f'抓取失败 {url}: {last}')
+
+
+def _parse_godocs_std_links(html_text: str) -> list[tuple[str, str]]:
+    soup = BeautifulSoup(html_text, 'html.parser')
+    links: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for link in soup.select('main a[href]'):
+        href = str(link.get('href') or '')
+        if not href.startswith('/') or '@' not in href:
+            continue
+        pkg, version = href.lstrip('/').split('@', 1)
+        if (
+            not pkg
+            or pkg == 'std'
+            or '/internal' in pkg
+            or pkg.startswith('internal')
+            or '/vendor' in pkg
+            or pkg.startswith('vendor')
+        ):
+            continue
+        if pkg in seen:
+            continue
+        seen.add(pkg)
+        links.append((pkg, version))
+    return links
+
+
+def load_godocs_sections(refresh: bool) -> list[tuple[str, list[dict]]]:
+    """抓取 Go 官方 Effective Go 与标准库包文档，返回要并入 Go 手册的分区列表。"""
+    print(f'读取 Go 标准库索引 {GODOCS_STD_URL}')
+    std_html = _godocs_fetch(GODOCS_STD_URL, GODOCS_CACHE / 'std.html', refresh, 5000)
+    links = _parse_godocs_std_links(std_html)
+    print(f'  Go 标准库: {len(links)} 个包')
+    print(f'读取 Effective Go {EFFECTIVE_GO_URL}')
+    effective_html = _godocs_fetch(
+        EFFECTIVE_GO_URL, GODOCS_CACHE / 'effective_go.html', refresh, 5000
+    )
+    effective_pages: list[dict] = []
+    for hid, title, blocks in parse_effective_go_pages(effective_html):
+        if not blocks:
+            continue
+        slug = 'go-effective-' + re.sub(r'[^a-z0-9]+', '-', hid.lower()).strip('-')
+        effective_pages.append({
+            'slug': slug,
+            'title': f'Effective Go: {title}',
+            'url': f'{EFFECTIVE_GO_URL}#{hid}',
+            'description': _godocs_description(blocks),
+            'blocks': blocks,
+        })
+    print(f'  Effective Go: {len(effective_pages)} 篇')
+
+    jobs: list[dict] = []
+    for pkg, version in links:
+        cache = GODOCS_PAGES / (pkg.replace('/', '__') + '.html')
+        jobs.append({
+            'pkg': pkg,
+            'version': version,
+            'url': f'https://pkg.go.dev/{pkg}@{version}',
+            'cache': cache,
+        })
+    results: dict[str, str] = {}
+    done = 0
+    failed: list[str] = []
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {
+            pool.submit(_godocs_fetch, job['url'], job['cache'], refresh, 1000): job['pkg']
+            for job in jobs
+        }
+        for future in as_completed(futures):
+            pkg = futures[future]
+            try:
+                results[pkg] = future.result()
+            except Exception as exc:  # noqa: BLE001 - 单包失败不阻断整库构建
+                failed.append(pkg)
+                print(f'  ! Go 标准库包抓取失败 {pkg}: {exc}', file=sys.stderr)
+            done += 1
+            if done % 25 == 0 or done == len(jobs):
+                print(f'  Go 标准库抓取进度 {done}/{len(jobs)}')
+
+    std_pages: list[dict] = []
+    empty = 0
+    for job in jobs:
+        pkg = job['pkg']
+        raw = results.get(pkg)
+        if raw is None:
+            continue
+        _title, description, blocks = parse_godocs_package(raw, pkg)
+        if not blocks:
+            empty += 1
+            continue
+        std_pages.append({
+            'slug': 'go-std-' + pkg.replace('/', '-'),
+            'title': pkg,
+            'url': job['url'],
+            'description': description,
+            'blocks': blocks,
+        })
+    print(
+        f'  Go 标准库: {len(std_pages)} 篇'
+        + (f' · 跳过空包 {empty} 篇' if empty else '')
+        + (f' · 失败 {len(failed)} 篇' if failed else '')
+    )
+    sections: list[tuple[str, list[dict]]] = []
+    if effective_pages:
+        sections.append(('Effective Go', effective_pages))
+    if std_pages:
+        sections.append(('Standard Library', std_pages))
+    return sections
+
 # 参考资料表格（类 / 方法 / 函数 / 属性）缺少使用示例时，从 EXAMPLES 里补充
 # `Usage Examples` 小节（每个条目一个带标题的代码块，紧跟在对应表格后面）。
 # 表头首列 → 条目类型；只有包含 Description 列的这些表格会被识别。
@@ -4987,46 +5621,56 @@ def build(books: list[dict], output: Path) -> None:
     page_id = 0
     section_id = 0
     total_pages = 0
+    section_plan: list[tuple[bool, int, int, str, list[dict]]] = []
     for hb_pos, book in enumerate(books):
         db.execute(
             'INSERT INTO handbook(id, slug, name, home_url, position) VALUES(?, ?, ?, ?, ?)',
             (hb_pos + 1, book['slug'], book['name'], book['home'], hb_pos),
         )
+        extra_sections = int(book.get('extra_sections') or 0)
+        first_extra = len(book['sections']) - extra_sections
         for sec_pos, (sec_title, pages) in enumerate(book['sections']):
-            section_id += 1
-            sec_id = section_id
-            db.execute(
-                'INSERT INTO section(id, handbook_id, title, position) VALUES(?, ?, ?, ?)',
-                (sec_id, hb_pos + 1, sec_title, sec_pos),
+            section_plan.append(
+                (sec_pos >= first_extra, hb_pos + 1, sec_pos, sec_title, pages)
             )
-            for page_pos, page in enumerate(pages):
-                page_id += 1
-                total_pages += 1
-                blocks_json = json.dumps(page['blocks'], ensure_ascii=False)
-                search_parts = [
+    # 后加的手册分区排在所有既有分区 / 文章之后取 id，
+    # 既有 section id（测试与深链依赖）保持不变，展示顺序仍按 position。
+    section_plan.sort(key=lambda item: item[0])
+    for _is_extra, hb_id, sec_pos, sec_title, pages in section_plan:
+        section_id += 1
+        sec_id = section_id
+        db.execute(
+            'INSERT INTO section(id, handbook_id, title, position) VALUES(?, ?, ?, ?)',
+            (sec_id, hb_id, sec_title, sec_pos),
+        )
+        for page_pos, page in enumerate(pages):
+            page_id += 1
+            total_pages += 1
+            blocks_json = json.dumps(page['blocks'], ensure_ascii=False)
+            search_parts = [
+                page['title'],
+                page['description'],
+                *(_block_text(b) for b in page['blocks']),
+            ]
+            search_text = _clean(' '.join(search_parts))
+            db.execute(
+                'INSERT INTO page(id, handbook_id, section_id, slug, title, url, '
+                'description, blocks, search_text, position) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                (
+                    page_id,
+                    hb_id,
+                    sec_id,
+                    page['slug'],
                     page['title'],
+                    page['url'],
                     page['description'],
-                    *(_block_text(b) for b in page['blocks']),
-                ]
-                search_text = _clean(' '.join(search_parts))
-                db.execute(
-                    'INSERT INTO page(id, handbook_id, section_id, slug, title, url, '
-                    'description, blocks, search_text, position) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    (
-                        page_id,
-                        hb_pos + 1,
-                        sec_id,
-                        page['slug'],
-                        page['title'],
-                        page['url'],
-                        page['description'],
-                        blocks_json,
-                        search_text,
-                        page_pos,
-                    ),
-                )
+                    blocks_json,
+                    search_text,
+                    page_pos,
+                ),
+            )
     db.execute(
-        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn + code.visualstudio.com + docs.ebpf.io + just.systems')"
+        "INSERT INTO meta(key, value) VALUES('source', 'w3schools.com + docs.oracle.com + docs.ruby-lang.org + erlang.org + developer.chrome.google.cn + code.visualstudio.com + docs.ebpf.io + just.systems + go.dev/doc/effective_go + pkg.go.dev/std')"
     )
     db.execute("INSERT INTO meta(key, value) VALUES('generated_at', ?)", (now,))
     db.execute("INSERT INTO meta(key, value) VALUES('page_total', ?)", (str(total_pages),))
@@ -5135,6 +5779,12 @@ def main() -> None:
     books.extend(load_vscodedocs_books(args.refresh))
     books.extend(load_ebpfdocs_books(args.refresh))
     books.extend(load_justdocs_books(args.refresh))
+    go_sections = load_godocs_sections(args.refresh)
+    for book in books:
+        if book['slug'] == 'go':
+            book['sections'].extend(go_sections)
+            book['extra_sections'] = len(go_sections)
+            break
     apply_examples(books)
     build(books, Path(args.output))
 

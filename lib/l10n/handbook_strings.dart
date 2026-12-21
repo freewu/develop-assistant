@@ -146,7 +146,7 @@ class _ZhHans extends HandbookStrings {
   @override
   String get taglineCs => 'C# 语法、面向对象、集合、LINQ 与 .NET 基础';
   @override
-  String get taglineGo => 'Go 语法、数据类型、函数、结构体与并发基础';
+  String get taglineGo => 'Go 语法、Effective Go 实践与标准库参考';
   @override
   String get taglineRust => 'Rust 语法、所有权、借用、数据结构与错误处理';
   @override
@@ -254,7 +254,7 @@ class _ZhHant extends HandbookStrings {
   @override
   String get taglineCs => 'C# 語法、物件導向、集合、LINQ 與 .NET 基礎';
   @override
-  String get taglineGo => 'Go 語法、資料型別、函式、結構體與並發基礎';
+  String get taglineGo => 'Go 語法、Effective Go 實踐與標準函式庫參考';
   @override
   String get taglineRust => 'Rust 語法、所有權、借用、資料結構與錯誤處理';
   @override
@@ -369,7 +369,7 @@ class _En extends HandbookStrings {
   String get taglineCs => 'C# syntax, OOP, collections, LINQ and .NET basics';
   @override
   String get taglineGo =>
-      'Go syntax, types, functions, structs and concurrency basics';
+      'Go syntax, Effective Go practices and standard library reference';
   @override
   String get taglineRust =>
       'Rust syntax, ownership, borrowing, data structures and error handling';
@@ -504,7 +504,7 @@ class _Ja extends HandbookStrings {
   @override
   String get taglineCs => 'C# の構文、OOP、コレクション、LINQ、.NET の基礎';
   @override
-  String get taglineGo => 'Go の構文、データ型、関数、構造体、並行処理の基礎';
+  String get taglineGo => 'Go の構文、Effective Go の実践、標準ライブラリリファレンス';
   @override
   String get taglineRust => 'Rust の構文、所有権、借用、データ構造、エラー処理';
   @override
@@ -622,7 +622,7 @@ class _Es extends HandbookStrings {
       'Sintaxis, POO, colecciones, LINQ y fundamentos de .NET en C#';
   @override
   String get taglineGo =>
-      'Sintaxis, tipos, funciones, estructuras y concurrencia de Go';
+      'Sintaxis de Go, Effective Go y referencia de la biblioteca estándar';
   @override
   String get taglineRust =>
       'Sintaxis, propiedad, préstamos, estructuras y errores de Rust';

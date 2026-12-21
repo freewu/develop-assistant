@@ -48,7 +48,7 @@
     },
     "handbook": {
       "title": "オフラインマニュアル",
-      "desc": "32 冊・7155 ページのチュートリアルと API リファレンスを Java から Chrome / VS Code 拡張、eBPF、Just マニュアルまで完全オフラインで閲覧。",
+      "desc": "32 冊・7356 ページのチュートリアルと API リファレンスを Java から Chrome / VS Code 拡張、eBPF、Just、Go 標準ライブラリまで完全オフラインで閲覧。",
       "b1": "Java（Oracle Java 8 API・Java SE 27 API を含む）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
       "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart、Ruby、Erlang、Chrome 拡張、VS Code 拡張、Just",

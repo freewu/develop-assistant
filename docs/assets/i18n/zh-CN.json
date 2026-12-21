@@ -48,7 +48,7 @@
     },
     "handbook": {
       "title": "离线手册",
-      "desc": "32 部 · 7155 篇教程与 API 参考，从 Java 到 Chrome / VS Code 扩展、eBPF 与 Just 文档，完全离线阅读。",
+      "desc": "32 部 · 7356 篇教程与 API 参考，从 Java 到 Chrome / VS Code 扩展、eBPF、Just 与 Go 标准库文档，完全离线阅读。",
       "b1": "Java（含 Oracle Java 8 / Java SE 27 API）、PHP、Python、C++、C、C#、Go、Rust",
       "b2": "React、Node.js、Vue、Angular、HTML、CSS、JavaScript、TypeScript",
       "b3": "Kotlin、Bash、Swift、MongoDB、PostgreSQL、MySQL、SQLite、Dart、Ruby、Erlang、Chrome 扩展、VS Code 扩展、Just 手册",

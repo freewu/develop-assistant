@@ -25,7 +25,7 @@ class HandbookStore {
   static const String assetPath = 'assets/db/handbook.db';
 
   /// 缓存文件名带版本：数据换版本时旧缓存自动失效。
-  static const String _cacheName = 'handbook-v19.db';
+  static const String _cacheName = 'handbook-v20.db';
 
   static Future<HandbookStore> instance() {
     final opened = _instance;
