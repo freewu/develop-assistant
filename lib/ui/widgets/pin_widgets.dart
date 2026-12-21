@@ -1,7 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_i18n.dart';
 import '../../theme/app_theme.dart';
+
+/// 图钉统一向右倾斜 30°。
+const double _pinTilt = math.pi / 6;
 
 /// 卡片右上角的图钉按钮：置顶后填充主色图标，未置顶只显示描边图标。
 class PinButton extends StatelessWidget {
@@ -16,14 +21,7 @@ class PinButton extends StatelessWidget {
     return Tooltip(
       message: pinned ? t.unpin : t.pin,
       child: Material(
-        color: AppColors.surface,
-        shape: CircleBorder(
-          side: BorderSide(
-            color: pinned
-                ? AppColors.primary.withValues(alpha: 0.45)
-                : AppColors.outline,
-          ),
-        ),
+        type: MaterialType.transparency,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -31,10 +29,13 @@ class PinButton extends StatelessWidget {
           child: SizedBox(
             width: 26,
             height: 26,
-            child: Icon(
-              pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-              size: 14,
-              color: color,
+            child: Transform.rotate(
+              angle: _pinTilt,
+              child: Icon(
+                pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                size: 14,
+                color: color,
+              ),
             ),
           ),
         ),
@@ -62,7 +63,14 @@ class PinnedSectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(top: 14, bottom: 8),
       child: Row(
         children: [
-          Icon(Icons.push_pin_rounded, size: 13, color: AppColors.primary),
+          Transform.rotate(
+            angle: _pinTilt,
+            child: Icon(
+              Icons.push_pin_rounded,
+              size: 13,
+              color: AppColors.primary,
+            ),
+          ),
           const SizedBox(width: 6),
           Text(
             title,
