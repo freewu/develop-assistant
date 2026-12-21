@@ -38,6 +38,9 @@ abstract class CommandStrings {
   String get searchClear;
   String get searchResults;
   String get sheetResults;
+
+  /// 置顶命令分区的标题。
+  String get pinnedTitle;
   String get searchEmpty;
   String get searchEmptyHint;
 
@@ -89,6 +92,8 @@ class _ZhHans extends CommandStrings {
   String get searchResults => '搜索结果';
   @override
   String get sheetResults => '匹配的命令集';
+  @override
+  String get pinnedTitle => '置顶命令';
   @override
   String get searchEmpty => '没有匹配的命令';
   @override
@@ -146,6 +151,8 @@ class _ZhHant extends CommandStrings {
   String get searchResults => '搜尋結果';
   @override
   String get sheetResults => '符合的命令集';
+  @override
+  String get pinnedTitle => '置頂命令';
   @override
   String get searchEmpty => '沒有符合的命令';
   @override
@@ -205,6 +212,8 @@ class _En extends CommandStrings {
   String get searchResults => 'Search results';
   @override
   String get sheetResults => 'Matching command sets';
+  @override
+  String get pinnedTitle => 'Pinned commands';
   @override
   String get searchEmpty => 'No matching command';
   @override
@@ -266,6 +275,8 @@ class _Ja extends CommandStrings {
   @override
   String get sheetResults => '一致するコマンド集';
   @override
+  String get pinnedTitle => 'ピン留めしたコマンド';
+  @override
   String get searchEmpty => '一致するコマンドがありません';
   @override
   String get searchEmptyHint => 'restart、backup、kubectl など別のキーワードを試してください。';
@@ -325,6 +336,8 @@ class _Es extends CommandStrings {
   String get searchResults => 'Resultados';
   @override
   String get sheetResults => 'Conjuntos de comandos';
+  @override
+  String get pinnedTitle => 'Comandos fijados';
   @override
   String get searchEmpty => 'Ningún comando coincide';
   @override

@@ -6,6 +6,7 @@ import '../../services/handbook_store.dart';
 import '../../state/app_appearance.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/pin_widgets.dart';
 import 'handbook_book_page.dart';
 import 'handbook_language_icon.dart';
 import 'handbook_style.dart';
@@ -27,7 +28,8 @@ class HandbookPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: currentSettings ?? appAppearanceRevision,
-      builder: (context, _) => const _HandbookListBody(),
+      // 不能返回 const：置顶变化后要真的重建。
+      builder: (context, _) => _HandbookListBody(),
     );
   }
 }
@@ -55,6 +57,16 @@ class _HandbookListBodyState extends State<_HandbookListBody>
       MaterialPageRoute<void>(
         builder: (_) => HandbookBookPage(store: store, book: book),
       ),
+    );
+  }
+
+  Future<void> _togglePin(Handbook book) async {
+    final settings = currentSettings;
+    if (settings == null) return;
+    await togglePinWithFeedback(
+      context,
+      toggle: () => settings.togglePinned(PinnedKind.handbook, book.slug),
+      limit: settings.pinnedLimit,
     );
   }
 
@@ -158,15 +170,60 @@ class _HandbookListBodyState extends State<_HandbookListBody>
         ),
       );
     }
+    final settings = currentSettings;
+    final pinnedIds = settings?.pinnedHandbooks ?? const <String>[];
+    final pinnedLimit =
+        settings?.pinnedLimit ?? SettingsController.defaultPinnedLimit;
+    final pinned = <Handbook>[];
+    final others = <Handbook>[];
+    for (final book in data.books) {
+      if (pinnedIds.contains(book.slug)) {
+        pinned.add(book);
+      } else {
+        others.add(book);
+      }
+    }
     return SingleChildScrollView(
       key: const Key('handbook-grid'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 10,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final book in data.books)
-            _HandbookCard(book: book, onTap: () => _open(data.store, book)),
+          if (pinned.isNotEmpty) ...[
+            PinnedSectionHeader(
+              key: const Key('handbook-pinned'),
+              title: ht.pinnedTitle,
+              count: pinned.length,
+              limit: pinnedLimit,
+            ),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final book in pinned)
+                  _HandbookCard(
+                    book: book,
+                    pinned: true,
+                    onTap: () => _open(data.store, book),
+                    onTogglePin: () => _togglePin(book),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+          ],
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final book in others)
+                _HandbookCard(
+                  book: book,
+                  pinned: false,
+                  onTap: () => _open(data.store, book),
+                  onTogglePin: () => _togglePin(book),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -174,12 +231,19 @@ class _HandbookListBodyState extends State<_HandbookListBody>
 }
 
 /// 手册卡片：尺寸与「工具」页的小卡片一致（168 × 118），
-/// 沿用渐变风格，保留品牌图标、名称、简介与统计。
+/// 沿用渐变风格，保留品牌图标、名称、简介与统计，右上角带图钉。
 class _HandbookCard extends StatelessWidget {
-  const _HandbookCard({required this.book, required this.onTap});
+  const _HandbookCard({
+    required this.book,
+    required this.pinned,
+    required this.onTap,
+    required this.onTogglePin,
+  });
 
   final Handbook book;
+  final bool pinned;
   final VoidCallback onTap;
+  final VoidCallback onTogglePin;
 
   @override
   Widget build(BuildContext context) {
@@ -199,90 +263,107 @@ class _HandbookCard extends StatelessWidget {
             ],
           ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          border: Border.all(
+            color: color.withValues(alpha: pinned ? 0.55 : 0.3),
+          ),
         ),
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            key: Key('handbook-card-${book.slug}'),
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          color.withValues(alpha: 0.9),
-                          color.withValues(alpha: 0.55),
-                        ],
-                      ),
-                    ),
-                    child: HandbookLanguageIcon(
-                      slug: book.slug,
-                      size: 18,
-                      color: AppColors.onSwatchLight,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    book.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: Text(
-                      ht.tagline(book.slug),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 10.5,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.article_outlined,
-                        size: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          '${ht.pageCount(book.pageCount)} · '
-                          '${ht.sectionCount(book.sectionCount)}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 10.5,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: InkWell(
+                  key: Key('handbook-card-${book.slug}'),
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                color.withValues(alpha: 0.9),
+                                color.withValues(alpha: 0.55),
+                              ],
+                            ),
+                          ),
+                          child: HandbookLanguageIcon(
+                            slug: book.slug,
+                            size: 18,
+                            color: AppColors.onSwatchLight,
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        Text(
+                          book.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Expanded(
+                          child: Text(
+                            ht.tagline(book.slug),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 10.5,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.article_outlined,
+                              size: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${ht.pageCount(book.pageCount)} · '
+                                '${ht.sectionCount(book.sectionCount)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 10.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
+              Positioned(
+                top: 2,
+                right: 2,
+                child: PinButton(
+                  key: Key('handbook-pin-${book.slug}'),
+                  pinned: pinned,
+                  onPressed: onTogglePin,
+                ),
+              ),
+            ],
           ),
         ),
       ),

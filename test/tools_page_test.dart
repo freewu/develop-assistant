@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
+import 'package:develop_assistant/services/settings_store.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
 import 'package:develop_assistant/ui/tools/tool_info.dart';
 import 'package:flutter/foundation.dart';
@@ -28,14 +29,17 @@ Rect _searchBorderRect(WidgetTester tester, Key key) {
 }
 
 void main() {
-  Future<void> pumpTools(WidgetTester tester) async {
+  Future<void> pumpTools(
+    WidgetTester tester, {
+    SettingsController? settings,
+  }) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
       DevelopAssistantApp(
-        settings: SettingsController(language: AppLanguage.zhHans),
+        settings: settings ?? SettingsController(language: AppLanguage.zhHans),
       ),
     );
     await tester.pumpAndSettle();
@@ -66,6 +70,68 @@ void main() {
     await tester.enterText(find.byKey(const Key('tools-search')), 'zzzz');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tools-search-empty')), findsOneWidget);
+  });
+
+  testWidgets('工具页置顶：置顶项排在最前，搜索时不单独分组', (tester) async {
+    final store = _MemoryStore();
+    final controller = SettingsController(
+      store: store,
+      language: AppLanguage.zhHans,
+    );
+    await pumpTools(tester, settings: controller);
+
+    expect(find.byKey(const Key('tools-pinned')), findsNothing);
+
+    // 先点目录里靠后的 base58，再点靠前的 base64；置顶区仍按目录顺序排列。
+    await tester.tap(find.byKey(const Key('tool-pin-base58')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tools-pinned')), findsOneWidget);
+    expect(find.text('置顶工具'), findsOneWidget);
+    expect(find.text('已置顶 1 / 3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tool-pin-base64')));
+    await tester.pumpAndSettle();
+    expect(find.text('已置顶 2 / 3'), findsOneWidget);
+    expect(controller.pinnedTools, ['base58', 'base64']);
+    expect(store.values['pinned_tools'], '["base58","base64"]');
+    expect(
+      tester.getTopLeft(find.byKey(const Key('tool-base64'))).dx,
+      lessThan(tester.getTopLeft(find.byKey(const Key('tool-base58'))).dx),
+    );
+
+    // 搜索时不再单独展示置顶分区，但卡片上的图钉状态保留。
+    await tester.enterText(find.byKey(const Key('tools-search')), 'Base64');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tools-pinned')), findsNothing);
+    expect(find.byKey(const Key('tool-base64')), findsOneWidget);
+    expect(find.byKey(const Key('tool-pin-base64')), findsOneWidget);
+
+    // 清空搜索后置顶分区恢复。
+    await tester.tap(find.byKey(const Key('tools-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tools-pinned')), findsOneWidget);
+  });
+
+  testWidgets('工具页达到置顶上限时给出提示', (tester) async {
+    final store = _MemoryStore();
+    await store.write('pinned_tools', '["base64","base58","morse"]');
+    final controller = SettingsController(
+      store: store,
+      language: AppLanguage.zhHans,
+    );
+    await pumpTools(tester, settings: controller);
+
+    expect(find.byKey(const Key('tools-pinned')), findsOneWidget);
+    expect(find.text('已置顶 3 / 3'), findsOneWidget);
+
+    final pinUrl = find.byKey(const Key('tool-pin-url'));
+    await tester.ensureVisible(pinUrl);
+    await tester.pumpAndSettle();
+    await tester.tap(pinUrl);
+    await tester.pumpAndSettle();
+
+    expect(find.text('每个页面最多置顶 3 项，可在设置页调整上限'), findsOneWidget);
+    expect(controller.pinnedTools, ['base64', 'base58', 'morse']);
   });
 
   testWidgets('打开 Base64 工具：编码 / 解码 / 复制', (tester) async {
@@ -206,7 +272,14 @@ void main() {
     expect(find.text('( 13 )'), findsOneWidget);
     expect(find.text('( 23 )'), findsOneWidget);
     final list = find.byType(ListView).first;
-    for (final label in ['( 4 )', '( 11 )', '( 7 )', '( 9 )', '( 32 )', '( 15 )']) {
+    for (final label in [
+      '( 4 )',
+      '( 11 )',
+      '( 7 )',
+      '( 9 )',
+      '( 32 )',
+      '( 15 )',
+    ]) {
       await tester.dragUntilVisible(
         find.text(label),
         list,
@@ -1227,4 +1300,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(fieldText('sm9-output'), 'hello SM9');
   });
+}
+
+/// 内存版设置存储，避免测试读写开发机上的真实配置。
+class _MemoryStore extends SettingsStore {
+  _MemoryStore([Map<String, String>? seed]) : values = {...?seed};
+
+  final Map<String, String> values;
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(values);
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
 }

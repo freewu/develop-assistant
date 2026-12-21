@@ -98,6 +98,9 @@ abstract class HandbookStrings {
   String get searchHint;
   String get searchClear;
   String get searchResults;
+
+  /// 置顶手册分区的标题。
+  String get pinnedTitle;
   String get searchEmpty;
   String get searchEmptyHint;
 
@@ -204,6 +207,8 @@ class _ZhHans extends HandbookStrings {
   String get searchClear => '清空搜索';
   @override
   String get searchResults => '搜索结果';
+  @override
+  String get pinnedTitle => '置顶手册';
   @override
   String get searchEmpty => '没有找到相关内容';
   @override
@@ -312,6 +317,8 @@ class _ZhHant extends HandbookStrings {
   String get searchClear => '清除搜尋';
   @override
   String get searchResults => '搜尋結果';
+  @override
+  String get pinnedTitle => '置頂手冊';
   @override
   String get searchEmpty => '找不到相關內容';
   @override
@@ -452,6 +459,8 @@ class _En extends HandbookStrings {
   @override
   String get searchResults => 'Search results';
   @override
+  String get pinnedTitle => 'Pinned handbooks';
+  @override
   String get searchEmpty => 'No matching content';
   @override
   String get searchEmptyHint =>
@@ -564,6 +573,8 @@ class _Ja extends HandbookStrings {
   String get searchClear => '検索をクリア';
   @override
   String get searchResults => '検索結果';
+  @override
+  String get pinnedTitle => 'ピン留めしたハンドブック';
   @override
   String get searchEmpty => '一致する内容がありません';
   @override
@@ -704,6 +715,8 @@ class _Es extends HandbookStrings {
   String get searchClear => 'Limpiar búsqueda';
   @override
   String get searchResults => 'Resultados';
+  @override
+  String get pinnedTitle => 'Manuales fijados';
   @override
   String get searchEmpty => 'No se encontró contenido';
   @override

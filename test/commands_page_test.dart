@@ -250,10 +250,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('cheatsheet-search')), findsOneWidget);
     expect(find.text('基础语法与对象操作'), findsOneWidget);
-    expect(
-      find.textContaining('tc qdisc del dev eth0 root'),
-      findsWidgets,
-    );
+    expect(find.textContaining('tc qdisc del dev eth0 root'), findsWidgets);
   });
 
   testWidgets('命令页：nc 速查（自定义整理）能搜到并打开', (tester) async {
@@ -298,6 +295,85 @@ void main() {
     expect(find.byKey(const Key('cheatsheet-search')), findsOneWidget);
     expect(find.text('一分钟性能排查'), findsOneWidget);
     expect(find.textContaining('mpstat -P ALL 1'), findsWidgets);
+  });
+
+  testWidgets('命令页置顶：置顶项排在最前，筛选和搜索时不单独分组', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final store = _MemoryStore();
+    final controller = SettingsController(
+      store: store,
+      language: AppLanguage.zhHans,
+    );
+    await tester.pumpWidget(DevelopAssistantApp(settings: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('commands-pinned')), findsNothing);
+    await tester.tap(
+      find.byKey(const Key('cheatsheet-pin-windows-cmd-commands')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('commands-pinned')), findsOneWidget);
+    expect(find.text('置顶命令'), findsOneWidget);
+    expect(find.text('已置顶 1 / 3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('cheatsheet-pin-linux-commands')));
+    await tester.pumpAndSettle();
+    expect(find.text('已置顶 2 / 3'), findsOneWidget);
+    // 存储保持点击顺序，展示按目录顺序重排（linux 在 windows 之前）。
+    expect(controller.pinnedCommands, [
+      'windows-cmd-commands',
+      'linux-commands',
+    ]);
+    expect(
+      store.values['pinned_commands'],
+      '["windows-cmd-commands","linux-commands"]',
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const Key('cheatsheet-linux-commands'))).dx,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byKey(const Key('cheatsheet-windows-cmd-commands')),
+            )
+            .dx,
+      ),
+    );
+
+    // 分类筛选时不单独展示置顶分区。
+    await tester.tap(find.byKey(const Key('commands-category')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('文本处理与查找').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('commands-pinned')), findsNothing);
+
+    // 切回全部分类后恢复；搜索时也不单独展示置顶分区。
+    await tester.tap(find.byKey(const Key('commands-category')));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.text('全部'),
+      find.byType(ListView).last,
+      const Offset(0, 80),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('commands-pinned')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('commands-search')), 'git');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('commands-pinned')), findsNothing);
+    // 搜索命中命令集卡片里的图钉仍反映置顶状态。
+    expect(
+      find.byKey(const Key('cheatsheet-pin-git-ops-commands')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('commands-search-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('commands-pinned')), findsOneWidget);
   });
 
   testWidgets('命令页：没有结果时给出空态', (tester) async {
@@ -351,9 +427,13 @@ void main() {
 
 /// 内存版设置存储，避免测试读写开发机上的真实配置。
 class _MemoryStore extends SettingsStore {
-  @override
-  Future<Map<String, String>> readAll() async => const <String, String>{};
+  _MemoryStore([Map<String, String>? seed]) : values = {...?seed};
+
+  final Map<String, String> values;
 
   @override
-  Future<void> write(String key, String value) async {}
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(values);
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
 }

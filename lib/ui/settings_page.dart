@@ -128,6 +128,33 @@ class SettingsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
+                SettingsCard(
+                  icon: Icons.push_pin_rounded,
+                  title: t.settingsPinned,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppSelect<int>(
+                        key: const Key('settings-pinned-limit'),
+                        label: t.settingsPinnedLimit,
+                        value: controller.pinnedLimit,
+                        items: SettingsController.pinnedLimitOptions,
+                        labelOf: (value) => '$value',
+                        onChanged: controller.setPinnedLimit,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        t.settingsPinnedHint,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10.5,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 const CommandDataSetting(),
                 const SizedBox(height: 12),
                 SettingsCard(

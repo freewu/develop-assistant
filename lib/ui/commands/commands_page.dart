@@ -7,9 +7,18 @@ import '../../state/app_appearance.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/filter_bar.dart';
+import '../widgets/pin_widgets.dart';
 import 'cheatsheet_page.dart';
 import 'command_actions.dart';
 import 'command_icon.dart';
+
+const SliverGridDelegateWithMaxCrossAxisExtent _sheetGridDelegate =
+    SliverGridDelegateWithMaxCrossAxisExtent(
+      maxCrossAxisExtent: 168,
+      mainAxisExtent: 118,
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+    );
 
 /// 「命令」页：以应用商店的风格列出 90 部命令速查手册。
 ///
@@ -22,10 +31,11 @@ class CommandsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 页面在内嵌 Navigator 的路由里，外层 setState 不会重跑路由 builder，
-    // 所以自己监听设置：主题 / 语言切换后要立刻刷新。
+    // 所以自己监听设置：置顶 / 主题 / 语言切换后要立刻刷新。
     return ListenableBuilder(
       listenable: currentSettings ?? appAppearanceRevision,
-      builder: (context, _) => const _CommandsBody(),
+      // 不能返回 const：置顶变化后要真的重建。
+      builder: (context, _) => _CommandsBody(),
     );
   }
 }
@@ -60,6 +70,16 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
   void _open(CheatSheet sheet) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => CheatSheetPage(sheet: sheet)),
+    );
+  }
+
+  Future<void> _togglePin(CheatSheet sheet) async {
+    final settings = currentSettings;
+    if (settings == null) return;
+    await togglePinWithFeedback(
+      context,
+      toggle: () => settings.togglePinned(PinnedKind.command, sheet.slug),
+      limit: settings.pinnedLimit,
     );
   }
 
@@ -128,13 +148,19 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
     final sheetHits = _searching
         ? store.searchSheets(_query)
         : const <CheatSheet>[];
+    final settings = currentSettings;
+    final pinnedIds = settings?.pinnedCommands ?? const <String>[];
+    final pinnedLimit =
+        settings?.pinnedLimit ?? SettingsController.defaultPinnedLimit;
 
     return Column(
       children: [
         _header(store),
         _filterRow(categories),
         Expanded(
-          child: _searching ? _results(hits, sheetHits, store) : _grid(sheets),
+          child: _searching
+              ? _results(hits, sheetHits, store, pinnedIds)
+              : _grid(sheets, pinnedIds, pinnedLimit),
         ),
       ],
     );
@@ -256,21 +282,84 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
     );
   }
 
-  Widget _grid(List<CheatSheet> sheets) {
+  Widget _grid(
+    List<CheatSheet> sheets,
+    List<String> pinnedIds,
+    int pinnedLimit,
+  ) {
     if (sheets.isEmpty) return _emptyState();
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 168,
-        mainAxisExtent: 118,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-      ),
-      itemCount: sheets.length,
-      itemBuilder: (context, index) {
-        final sheet = sheets[index];
-        return _SheetCard(sheet: sheet, onTap: () => _open(sheet));
-      },
+    final filtered = _category != null;
+    final pinned = <CheatSheet>[];
+    final others = <CheatSheet>[];
+    for (final sheet in sheets) {
+      if (!filtered && pinnedIds.contains(sheet.slug)) {
+        pinned.add(sheet);
+      } else {
+        others.add(sheet);
+      }
+    }
+    if (filtered || pinned.isEmpty) {
+      return GridView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        gridDelegate: _sheetGridDelegate,
+        itemCount: sheets.length,
+        itemBuilder: (context, index) {
+          final sheet = sheets[index];
+          return _SheetCard(
+            sheet: sheet,
+            pinned: pinnedIds.contains(sheet.slug),
+            onTap: () => _open(sheet),
+            onTogglePin: () => _togglePin(sheet),
+          );
+        },
+      );
+    }
+    return CustomScrollView(
+      key: const Key('commands-pinned-scroll'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          sliver: SliverToBoxAdapter(
+            child: PinnedSectionHeader(
+              key: const Key('commands-pinned'),
+              title: ct.pinnedTitle,
+              count: pinned.length,
+              limit: pinnedLimit,
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          sliver: SliverGrid(
+            gridDelegate: _sheetGridDelegate,
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final sheet = pinned[index];
+              return _SheetCard(
+                sheet: sheet,
+                pinned: true,
+                onTap: () => _open(sheet),
+                onTogglePin: () => _togglePin(sheet),
+              );
+            }, childCount: pinned.length),
+          ),
+        ),
+        if (others.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            sliver: SliverGrid(
+              gridDelegate: _sheetGridDelegate,
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final sheet = others[index];
+                return _SheetCard(
+                  sheet: sheet,
+                  pinned: false,
+                  onTap: () => _open(sheet),
+                  onTogglePin: () => _togglePin(sheet),
+                );
+              }, childCount: others.length),
+            ),
+          ),
+      ],
     );
   }
 
@@ -281,6 +370,7 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
     List<CommandEntry> hits,
     List<CheatSheet> sheetHits,
     CommandStore store,
+    List<String> pinnedIds,
   ) {
     if (hits.isEmpty && sheetHits.isEmpty) return _emptyState();
     return CustomScrollView(
@@ -305,7 +395,12 @@ class _CommandsBodyState extends State<_CommandsBody> with AppAppearanceAware {
               ),
               delegate: SliverChildBuilderDelegate((context, index) {
                 final sheet = sheetHits[index];
-                return _SheetCard(sheet: sheet, onTap: () => _open(sheet));
+                return _SheetCard(
+                  sheet: sheet,
+                  pinned: pinnedIds.contains(sheet.slug),
+                  onTap: () => _open(sheet),
+                  onTogglePin: () => _togglePin(sheet),
+                );
               }, childCount: sheetHits.length),
             ),
           ),
@@ -558,12 +653,19 @@ class _CategorySelect extends StatelessWidget {
   }
 }
 
-/// 商店风格的速查卡片：图标 + 名称 + 命令条数。
+/// 商店风格的速查卡片：图标 + 名称 + 命令条数，右上角带图钉。
 class _SheetCard extends StatelessWidget {
-  const _SheetCard({required this.sheet, required this.onTap});
+  const _SheetCard({
+    required this.sheet,
+    required this.pinned,
+    required this.onTap,
+    required this.onTogglePin,
+  });
 
   final CheatSheet sheet;
+  final bool pinned;
   final VoidCallback onTap;
+  final VoidCallback onTogglePin;
 
   @override
   Widget build(BuildContext context) {
@@ -580,64 +682,81 @@ class _SheetCard extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.28)),
+        border: Border.all(
+          color: color.withValues(alpha: pinned ? 0.55 : 0.28),
+        ),
       ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          key: Key('cheatsheet-${sheet.slug}'),
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        color.withValues(alpha: 0.9),
-                        color.withValues(alpha: 0.55),
-                      ],
-                    ),
-                  ),
-                  child: Icon(
-                    commandIcon(sheet.icon),
-                    size: 18,
-                    color: AppColors.onSwatchLight,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: InkWell(
+                key: Key('cheatsheet-${sheet.slug}'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              color.withValues(alpha: 0.9),
+                              color.withValues(alpha: 0.55),
+                            ],
+                          ),
+                        ),
+                        child: Icon(
+                          commandIcon(sheet.icon),
+                          size: 18,
+                          color: AppColors.onSwatchLight,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: Text(
+                          sheet.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        ct.sheetCommands(sheet.commandCount),
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: Text(
-                    sheet.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  ct.sheetCommands(sheet.commandCount),
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 10.5,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            Positioned(
+              top: 2,
+              right: 2,
+              child: PinButton(
+                key: Key('cheatsheet-pin-${sheet.slug}'),
+                pinned: pinned,
+                onPressed: onTogglePin,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -60,7 +60,8 @@
       "b1": "Tema oscuro / claro / seguir al sistema",
       "b2": "简体中文 / 繁體中文 / English / 日本語 / Español",
       "b3": "Bandeja del sistema en escritorio: al cerrar sigue en ejecución; cambia idioma y tema desde su menú",
-      "b4": "Barra lateral en pantallas anchas y navegación inferior en estrechas, cómodo con ratón o táctil"
+      "b4": "Barra lateral en pantallas anchas y navegación inferior en estrechas, cómodo con ratón o táctil",
+      "b5": "Fija tarjetas con la chincheta; los elementos fijados aparecen primero y el límite por página se ajusta en Ajustes"
     }
   },
   "shots": {
@@ -72,7 +73,7 @@
     "hash": "Calculadora de hash",
     "handbook": "Manuales sin conexión: 32 libros",
     "handbookReading": "Lectura: árbol + resaltado de sintaxis",
-    "settings": "Ajustes: tema, idioma, desarrollador y bandeja",
+    "settings": "Ajustes: tema, idioma, fijados, desarrollador y bandeja",
     "light": "Tema claro",
     "prev": "Captura anterior",
     "next": "Captura siguiente",

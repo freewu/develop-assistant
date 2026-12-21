@@ -1,5 +1,6 @@
 import 'package:develop_assistant/app.dart';
 import 'package:develop_assistant/l10n/app_language.dart';
+import 'package:develop_assistant/services/settings_store.dart';
 import 'package:develop_assistant/state/settings_controller.dart';
 import 'package:develop_assistant/theme/app_theme.dart';
 import 'package:develop_assistant/ui/handbook/handbook_language_icon.dart';
@@ -12,6 +13,7 @@ void main() {
     WidgetTester tester, {
     Size? size,
     AppThemeMode themeMode = AppThemeMode.system,
+    SettingsController? settings,
   }) async {
     tester.view.physicalSize = size ?? const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
@@ -19,10 +21,12 @@ void main() {
 
     await tester.pumpWidget(
       DevelopAssistantApp(
-        settings: SettingsController(
-          language: AppLanguage.zhHans,
-          themeMode: themeMode,
-        ),
+        settings:
+            settings ??
+            SettingsController(
+              language: AppLanguage.zhHans,
+              themeMode: themeMode,
+            ),
       ),
     );
     await tester.pumpAndSettle();
@@ -51,6 +55,41 @@ void main() {
     );
     expect(icon.color, AppColors.onSwatchLight);
     expect(icon.color, isNot(AppColors.onPrimary));
+  });
+
+  testWidgets('手册页置顶：置顶项排在列表最前并保持目录顺序', (tester) async {
+    final store = _MemoryStore();
+    final controller = SettingsController(
+      store: store,
+      language: AppLanguage.zhHans,
+    );
+    await pumpHandbook(tester, settings: controller);
+
+    expect(find.byKey(const Key('handbook-pinned')), findsNothing);
+
+    // 先置顶靠后的 rust，再置顶靠前的 java；置顶区按目录顺序排列。
+    await tester.tap(find.byKey(const Key('handbook-pin-rust')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('handbook-pinned')), findsOneWidget);
+    expect(find.text('置顶手册'), findsOneWidget);
+    expect(find.text('已置顶 1 / 3'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('handbook-pin-java')));
+    await tester.pumpAndSettle();
+    expect(find.text('已置顶 2 / 3'), findsOneWidget);
+    expect(controller.pinnedHandbooks, ['rust', 'java']);
+    expect(store.values['pinned_handbooks'], '["rust","java"]');
+    expect(
+      tester.getTopLeft(find.byKey(const Key('handbook-card-java'))).dx,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('handbook-card-rust'))).dx,
+      ),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('handbook-card-rust'))),
+      const Size(168, 118),
+    );
+    expect(find.text('32 部手册 · 7356 篇文章'), findsOneWidget);
   });
 
   testWidgets('手册页：列表卡片进入 PHP 阅读页，目录与搜索可切换文章', (tester) async {
@@ -1203,4 +1242,17 @@ void main() {
     );
     expect(codeBlockFinder(), findsWidgets);
   });
+}
+
+/// 内存版设置存储，避免测试读写开发机上的真实配置。
+class _MemoryStore extends SettingsStore {
+  _MemoryStore([Map<String, String>? seed]) : values = {...?seed};
+
+  final Map<String, String> values;
+
+  @override
+  Future<Map<String, String>> readAll() async => Map<String, String>.of(values);
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
 }

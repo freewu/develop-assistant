@@ -60,7 +60,8 @@
       "b1": "Dark / light / follow system theme",
       "b2": "简体中文 / 繁體中文 / English / 日本語 / Español",
       "b3": "Desktop tray: closing the window keeps it running; switch language and theme from the tray menu",
-      "b4": "Side rail on wide screens, bottom bar on narrow ones — comfortable with mouse or touch"
+      "b4": "Side rail on wide screens, bottom bar on narrow ones — comfortable with mouse or touch",
+      "b5": "Pin cards with the pushpin; pinned items stay on top, and the per-page limit is adjustable in Settings"
     }
   },
   "shots": {
@@ -72,7 +73,7 @@
     "hash": "Hash calculator",
     "handbook": "Offline handbooks: 32 books",
     "handbookReading": "Reading view: tree + syntax highlighting",
-    "settings": "Settings: theme, language, developer and tray",
+    "settings": "Settings: theme, language, pinning, developer and tray",
     "light": "Light theme",
     "prev": "Previous screenshot",
     "next": "Next screenshot",

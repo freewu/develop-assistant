@@ -59,6 +59,13 @@ abstract class AppStrings {
   /// 搜索框里清空按钮的提示。
   String get toolsSearchClear;
 
+  /// 工具页置顶分区标题、图钉提示与计数。
+  String get toolsPinned;
+  String get pin;
+  String get unpin;
+  String pinnedCount(int count, int limit);
+  String pinLimitReached(int limit);
+
   String get settingsTitle;
   String get settingsSubtitle;
   String get settingsAppearance;
@@ -72,6 +79,11 @@ abstract class AppStrings {
   String get settingsWindow;
   String get settingsTrayMinimize;
   String get settingsTrayHint;
+
+  /// 设置页置顶设置卡片。
+  String get settingsPinned;
+  String get settingsPinnedLimit;
+  String get settingsPinnedHint;
 
   /// 系统托盘菜单里的两个动作。
   String get trayShowWindow;
@@ -145,6 +157,17 @@ class _ZhHansStrings extends AppStrings {
   String get toolsSearchEmptyHint => '换个关键词试试，或者点右边的叉清空搜索框。';
   @override
   String get toolsSearchClear => '清空搜索';
+
+  @override
+  String get toolsPinned => '置顶工具';
+  @override
+  String get pin => '置顶';
+  @override
+  String get unpin => '取消置顶';
+  @override
+  String pinnedCount(int count, int limit) => '已置顶 $count / $limit';
+  @override
+  String pinLimitReached(int limit) => '每个页面最多置顶 $limit 项，可在设置页调整上限';
   @override
   String get settingsTitle => '设置';
   @override
@@ -167,6 +190,14 @@ class _ZhHansStrings extends AppStrings {
   String get settingsTrayMinimize => '关闭窗口时收进系统托盘';
   @override
   String get settingsTrayHint => '关掉窗口后应用仍在托盘里运行，点托盘图标或菜单项可以恢复。';
+  @override
+  String get settingsPinned => '置顶';
+  @override
+  String get settingsPinnedLimit => '每页置顶数量';
+  @override
+  String get settingsPinnedHint =>
+      '点工具、命令或手册卡片右上角的图钉即可置顶或取消，置顶项排在所在页面最前面；每个页面分别计算上限。';
+
   @override
   String get trayShowWindow => '显示主界面';
   @override
@@ -249,6 +280,17 @@ class _ZhHantStrings extends AppStrings {
   String get toolsSearchEmptyHint => '換個關鍵字試試，或點右邊的叉清空搜尋框。';
   @override
   String get toolsSearchClear => '清空搜尋';
+
+  @override
+  String get toolsPinned => '置頂工具';
+  @override
+  String get pin => '置頂';
+  @override
+  String get unpin => '取消置頂';
+  @override
+  String pinnedCount(int count, int limit) => '已置頂 $count / $limit';
+  @override
+  String pinLimitReached(int limit) => '每個頁面最多置頂 $limit 項，可在設定頁調整上限';
   @override
   String get settingsTitle => '設定';
   @override
@@ -271,6 +313,14 @@ class _ZhHantStrings extends AppStrings {
   String get settingsTrayMinimize => '關閉視窗時收進系統匣';
   @override
   String get settingsTrayHint => '關掉視窗後應用程式仍在系統匣執行，點圖示或選單項即可恢復。';
+  @override
+  String get settingsPinned => '置頂';
+  @override
+  String get settingsPinnedLimit => '每頁置頂數量';
+  @override
+  String get settingsPinnedHint =>
+      '點工具、命令或手冊卡片右上角的圖釘即可置頂或取消，置頂項目排在所在頁面最前面；每個頁面分別計算上限。';
+
   @override
   String get trayShowWindow => '顯示主畫面';
   @override
@@ -354,6 +404,18 @@ class _EnStrings extends AppStrings {
       'Try another keyword, or tap the cross to clear the search.';
   @override
   String get toolsSearchClear => 'Clear search';
+
+  @override
+  String get toolsPinned => 'Pinned tools';
+  @override
+  String get pin => 'Pin';
+  @override
+  String get unpin => 'Unpin';
+  @override
+  String pinnedCount(int count, int limit) => 'Pinned $count / $limit';
+  @override
+  String pinLimitReached(int limit) =>
+      'You can pin up to $limit items per page; change it in Settings';
   @override
   String get settingsTitle => 'Settings';
   @override
@@ -379,6 +441,14 @@ class _EnStrings extends AppStrings {
   @override
   String get settingsTrayHint =>
       'The app keeps running in the tray after the window closes; click the tray icon or its menu to bring it back.';
+  @override
+  String get settingsPinned => 'Pinning';
+  @override
+  String get settingsPinnedLimit => 'Pin limit per page';
+  @override
+  String get settingsPinnedHint =>
+      'Tap the pin at the top-right of a tool, command or handbook card to pin or unpin it. Pinned items come first on their page; the limit applies to each page separately.';
+
   @override
   String get trayShowWindow => 'Show window';
   @override
@@ -461,6 +531,18 @@ class _JaStrings extends AppStrings {
   String get toolsSearchEmptyHint => '別のキーワードを試すか、右の × で検索をクリアしてください。';
   @override
   String get toolsSearchClear => '検索をクリア';
+
+  @override
+  String get toolsPinned => 'ピン留めしたツール';
+  @override
+  String get pin => 'ピン留め';
+  @override
+  String get unpin => 'ピン留めを解除';
+  @override
+  String pinnedCount(int count, int limit) => 'ピン留め $count / $limit';
+  @override
+  String pinLimitReached(int limit) =>
+      '1 ページあたり最大 $limit 件までピン留めできます。設定で変更できます';
   @override
   String get settingsTitle => '設定';
   @override
@@ -483,6 +565,14 @@ class _JaStrings extends AppStrings {
   String get settingsTrayMinimize => '閉じるときタスクトレイに格納する';
   @override
   String get settingsTrayHint => '閉じてもトレイで動作を続け、アイコンやメニューから元に戻せます。';
+  @override
+  String get settingsPinned => 'ピン留め';
+  @override
+  String get settingsPinnedLimit => '1 ページあたりの上限';
+  @override
+  String get settingsPinnedHint =>
+      'ツール・コマンド・ハンドブックのカード右上のピンを押すとピン留め／解除できます。ピン留めした項目は各ページの先頭に表示され、上限はページごとに適用されます。';
+
   @override
   String get trayShowWindow => 'ウインドウを表示';
   @override
@@ -569,6 +659,18 @@ class _EsStrings extends AppStrings {
       'Prueba con otra palabra o toca la cruz para limpiar la búsqueda.';
   @override
   String get toolsSearchClear => 'Limpiar búsqueda';
+
+  @override
+  String get toolsPinned => 'Herramientas fijadas';
+  @override
+  String get pin => 'Fijar';
+  @override
+  String get unpin => 'Quitar';
+  @override
+  String pinnedCount(int count, int limit) => 'Fijados $count / $limit';
+  @override
+  String pinLimitReached(int limit) =>
+      'Puedes fijar hasta $limit elementos por página; cámbialo en Ajustes';
   @override
   String get settingsTitle => 'Ajustes';
   @override
@@ -594,6 +696,14 @@ class _EsStrings extends AppStrings {
   @override
   String get settingsTrayHint =>
       'La aplicación sigue en la bandeja tras cerrar la ventana; pulsa el icono o su menú para recuperarla.';
+  @override
+  String get settingsPinned => 'Elementos fijados';
+  @override
+  String get settingsPinnedLimit => 'Límite por página';
+  @override
+  String get settingsPinnedHint =>
+      'Toca el alfiler en la esquina superior derecha de una tarjeta de herramienta, comando o manual para fijarla o quitarla. Los elementos fijados aparecen primero en su página; el límite se aplica a cada página por separado.';
+
   @override
   String get trayShowWindow => 'Mostrar ventana';
   @override

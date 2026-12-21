@@ -89,7 +89,125 @@ void main() {
       expect(strings.aboutIssue, isNotEmpty);
       expect(strings.aboutIssueAction, isNotEmpty);
       expect(strings.linkOpenFailed, isNotEmpty);
+      expect(strings.toolsPinned, isNotEmpty);
+      expect(strings.pin, isNotEmpty);
+      expect(strings.unpin, isNotEmpty);
+      expect(strings.pinnedCount(2, 3), isNotEmpty);
+      expect(strings.pinLimitReached(3), isNotEmpty);
+      expect(strings.settingsPinned, isNotEmpty);
+      expect(strings.settingsPinnedLimit, isNotEmpty);
+      expect(strings.settingsPinnedHint, isNotEmpty);
     }
+  });
+
+  test('置顶列表按分区持久化，到达上限后拒绝新增', () async {
+    final store = _MemoryStore();
+    final controller = SettingsController(store: store);
+    expect(controller.pinnedLimit, SettingsController.defaultPinnedLimit);
+
+    expect(await controller.togglePinned(PinnedKind.tool, 'base64'), isTrue);
+    expect(await controller.togglePinned(PinnedKind.tool, 'base58'), isTrue);
+    expect(await controller.togglePinned(PinnedKind.tool, 'morse'), isTrue);
+    expect(controller.isPinned(PinnedKind.tool, 'base64'), isTrue);
+    expect(await controller.togglePinned(PinnedKind.tool, 'url'), isFalse);
+    expect(controller.pinnedTools, ['base64', 'base58', 'morse']);
+    expect(store.values['pinned_tools'], '["base64","base58","morse"]');
+
+    // 每个页面分区各自计算上限。
+    expect(
+      await controller.togglePinned(PinnedKind.command, 'linux-commands'),
+      isTrue,
+    );
+    expect(controller.pinnedCommands, ['linux-commands']);
+    expect(controller.pinnedHandbooks, isEmpty);
+    expect(controller.pinnedTools, ['base64', 'base58', 'morse']);
+
+    final reloaded = SettingsController(store: store);
+    await reloaded.load();
+    expect(reloaded.pinnedLimit, 3);
+    expect(reloaded.pinnedTools, ['base64', 'base58', 'morse']);
+    expect(reloaded.pinnedCommands, ['linux-commands']);
+
+    // 取消置顶后空出名额。
+    expect(await controller.togglePinned(PinnedKind.tool, 'base58'), isTrue);
+    expect(await controller.togglePinned(PinnedKind.tool, 'url'), isTrue);
+    expect(controller.pinnedTools, ['base64', 'morse', 'url']);
+  });
+
+  test('调小置顶上限会截掉各分区末尾并写回', () async {
+    final store = _MemoryStore();
+    final controller = SettingsController(store: store);
+    await controller.setPinnedLimit(5);
+    for (final id in ['a', 'b', 'c', 'd', 'e']) {
+      expect(await controller.togglePinned(PinnedKind.tool, id), isTrue);
+    }
+    for (final id in ['x', 'y', 'z']) {
+      expect(await controller.togglePinned(PinnedKind.command, id), isTrue);
+    }
+    expect(store.values['pinned_limit'], '5');
+
+    await controller.setPinnedLimit(2);
+    expect(controller.pinnedLimit, 2);
+    expect(controller.pinnedTools, ['a', 'b']);
+    expect(controller.pinnedCommands, ['x', 'y']);
+    expect(store.values['pinned_limit'], '2');
+    expect(store.values['pinned_tools'], '["a","b"]');
+    expect(store.values['pinned_commands'], '["x","y"]');
+
+    // 超出范围的值被夹到 2 ~ 5。
+    await controller.setPinnedLimit(99);
+    expect(controller.pinnedLimit, 5);
+    await controller.setPinnedLimit(1);
+    expect(controller.pinnedLimit, 2);
+  });
+
+  test('损坏的置顶数据不会影响启动', () async {
+    final store = _MemoryStore({
+      'pinned_limit': '99',
+      'pinned_tools': 'not-json',
+      'pinned_commands': '{"a":1}',
+      'pinned_handbooks': '["java", 3, ""]',
+    });
+    final controller = SettingsController(store: store);
+    await controller.load();
+    expect(controller.pinnedLimit, SettingsController.maxPinnedLimit);
+    expect(controller.pinnedTools, isEmpty);
+    expect(controller.pinnedCommands, isEmpty);
+    expect(controller.pinnedHandbooks, ['java']);
+  });
+
+  testWidgets('设置页可以调整每页置顶上限并写回设置', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final store = _MemoryStore();
+    final controller = SettingsController(
+      store: store,
+      language: AppLanguage.zhHans,
+    );
+    await tester.pumpWidget(DevelopAssistantApp(settings: controller));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('设置').first);
+    await tester.pumpAndSettle();
+
+    final select = find.byKey(const Key('settings-pinned-limit'));
+    await tester.dragUntilVisible(
+      select,
+      find.byType(ListView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('每页置顶数量'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: select, matching: find.text('3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5').last);
+    await tester.pumpAndSettle();
+
+    expect(controller.pinnedLimit, 5);
+    expect(store.values['pinned_limit'], '5');
   });
 
   testWidgets('设置页展示开发者头像与提交 Issue 链接', (tester) async {

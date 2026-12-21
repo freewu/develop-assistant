@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_i18n.dart';
 import '../state/app_appearance.dart';
+import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'tools/tool_catalog.dart';
 import 'widgets/filter_bar.dart';
+import 'widgets/pin_widgets.dart';
 
 /// 「工具」页：按分类分组的应用墙，样式对齐 magic-tools 的应用商店——
 ///
@@ -19,11 +21,11 @@ class ToolsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 工具页在工具 tab 的内嵌 Navigator 里，外层 setState 不会重跑路由 builder，
-    // 所以自己监听外观变化：切主题 / 语言后列表要跟着重建。
+    // 所以自己监听设置与外观变化：置顶、切主题 / 语言后列表要跟着重建。
     return ListenableBuilder(
-      listenable: appAppearanceRevision,
-      // 不能返回 const：语言 / 配色切换后要真的重建，否则文案不会跟着变
-      builder: (context, _) => const _ToolsBody(),
+      listenable: currentSettings ?? appAppearanceRevision,
+      // 不能返回 const：置顶 / 语言 / 配色切换后要真的重建，否则列表不会更新。
+      builder: (context, _) => _ToolsBody(),
     );
   }
 }
@@ -55,6 +57,16 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
   void _clearSearch() {
     _search.clear();
     setState(() => _query = '');
+  }
+
+  Future<void> _togglePin(ToolInfo tool) async {
+    final settings = currentSettings;
+    if (settings == null) return;
+    await togglePinWithFeedback(
+      context,
+      toggle: () => settings.togglePinned(PinnedKind.tool, tool.id),
+      limit: settings.pinnedLimit,
+    );
   }
 
   /// 只保留分类名 / 工具名 / 卖点命中关键词的工具。
@@ -102,12 +114,42 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     }
 
     final matched = _matched;
+    final filtering = _searching || _category != null;
+    final settings = currentSettings;
+    final pinnedIds = settings?.pinnedTools ?? const <String>[];
+    final pinnedLimit =
+        settings?.pinnedLimit ?? SettingsController.defaultPinnedLimit;
+    final pinned = <ToolInfo>[];
+    final others = <ToolInfo>[];
+    final source = filtering
+        ? matched
+        : <ToolInfo>[
+            for (final tool in kTools)
+              if (tool.isAvailable) tool,
+          ];
+    for (final tool in source) {
+      if (!filtering && pinnedIds.contains(tool.id)) {
+        pinned.add(tool);
+      } else {
+        others.add(tool);
+      }
+    }
+    final showPinned = !filtering && pinned.isNotEmpty;
+    final grouped = filtering ? matched : others;
     return Column(
       children: [
         _buildHeader(matched.length),
         _buildToolbar(),
         Expanded(
-          child: matched.isEmpty ? _emptyResults() : _categoryGroups(matched),
+          child: matched.isEmpty
+              ? _emptyResults()
+              : _categoryGroups(
+                  grouped,
+                  pinned: pinned,
+                  pinnedIds: pinnedIds,
+                  pinnedLimit: pinnedLimit,
+                  showPinned: showPinned,
+                ),
         ),
       ],
     );
@@ -223,8 +265,14 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
     );
   }
 
-  /// 分类分组列表：虚线分割 + 一行小卡片。
-  Widget _categoryGroups(List<ToolInfo> matched) {
+  /// 分类分组列表：可以前置一个置顶分区（虚线分割 + 一行小卡片）。
+  Widget _categoryGroups(
+    List<ToolInfo> matched, {
+    required List<ToolInfo> pinned,
+    required List<String> pinnedIds,
+    required int pinnedLimit,
+    required bool showPinned,
+  }) {
     final groups = <(ToolCategory, List<ToolInfo>)>[
       for (final category in ToolCategory.values)
         if (matched.any((tool) => tool.category == category))
@@ -236,13 +284,45 @@ class _ToolsBodyState extends State<_ToolsBody> with AppAppearanceAware {
             ],
           ),
     ];
+    final offset = showPinned ? 1 : 0;
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      itemCount: groups.length,
+      itemCount: groups.length + offset,
       itemBuilder: (context, index) {
-        final (category, tools) = groups[index];
-        return _ToolGroup(category: category, tools: tools);
+        if (showPinned && index == 0) {
+          return Column(
+            key: const Key('tools-pinned'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PinnedSectionHeader(
+                title: t.toolsPinned,
+                count: pinned.length,
+                limit: pinnedLimit,
+              ),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final tool in pinned)
+                    _ToolTile(
+                      key: Key('tool-${tool.id}'),
+                      tool: tool,
+                      pinned: true,
+                      onTogglePin: () => _togglePin(tool),
+                    ),
+                ],
+              ),
+            ],
+          );
+        }
+        final (category, tools) = groups[index - offset];
+        return _ToolGroup(
+          category: category,
+          tools: tools,
+          pinnedIds: pinnedIds,
+          onTogglePin: _togglePin,
+        );
       },
     );
   }
@@ -400,10 +480,17 @@ class _CategoryDropdown extends StatelessWidget {
 
 /// 一个分类：虚线分割（名称 + 数量）+ 该分类下的小卡片。
 class _ToolGroup extends StatelessWidget {
-  const _ToolGroup({required this.category, required this.tools});
+  const _ToolGroup({
+    required this.category,
+    required this.tools,
+    required this.pinnedIds,
+    required this.onTogglePin,
+  });
 
   final ToolCategory category;
   final List<ToolInfo> tools;
+  final List<String> pinnedIds;
+  final ValueChanged<ToolInfo> onTogglePin;
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +520,7 @@ class _ToolGroup extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _DashedLine(
+                child: DashedLine(
                   color: AppColors.textSecondary.withValues(alpha: 0.28),
                 ),
               ),
@@ -445,7 +532,12 @@ class _ToolGroup extends StatelessWidget {
           runSpacing: 10,
           children: [
             for (final tool in tools)
-              _ToolTile(key: Key('tool-${tool.id}'), tool: tool),
+              _ToolTile(
+                key: Key('tool-${tool.id}'),
+                tool: tool,
+                pinned: pinnedIds.contains(tool.id),
+                onTogglePin: () => onTogglePin(tool),
+              ),
           ],
         ),
       ],
@@ -453,53 +545,19 @@ class _ToolGroup extends StatelessWidget {
   }
 }
 
-/// 一条水平虚线（1px，4px 实 / 4px 空）。
-class _DashedLine extends StatelessWidget {
-  const _DashedLine({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 1,
-      child: CustomPaint(
-        painter: _DashedLinePainter(color),
-        size: Size.infinite,
-      ),
-    );
-  }
-}
-
-class _DashedLinePainter extends CustomPainter {
-  const _DashedLinePainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1;
-    const dash = 4.0;
-    const gap = 4.0;
-    for (double x = 0; x < size.width; x += dash + gap) {
-      final end = (x + dash).clamp(0.0, size.width);
-      canvas.drawLine(Offset(x, 0.5), Offset(end, 0.5), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedLinePainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
 /// 一个工具卡片：图标 + 名称 + 卖点，尺寸与配色对齐「命令」页的手册卡片
-/// （168 × 118，左上角渐变色块 + 圆角边框，悬停高亮）。
+/// （168 × 118，左上角渐变色块 + 圆角边框，悬停高亮，右上角图钉）。
 class _ToolTile extends StatefulWidget {
-  const _ToolTile({super.key, required this.tool});
+  const _ToolTile({
+    super.key,
+    required this.tool,
+    required this.pinned,
+    required this.onTogglePin,
+  });
 
   final ToolInfo tool;
+  final bool pinned;
+  final VoidCallback onTogglePin;
 
   @override
   State<_ToolTile> createState() => _ToolTileState();
@@ -532,68 +590,85 @@ class _ToolTileState extends State<_ToolTile> {
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: accent.withValues(alpha: _hovered ? 0.55 : 0.28),
+              color: accent.withValues(
+                alpha: _hovered || widget.pinned ? 0.55 : 0.28,
+              ),
             ),
           ),
           child: Material(
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () =>
-                  Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: tool.pageBuilder)),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            accent.withValues(alpha: 0.9),
-                            accent.withValues(alpha: 0.55),
-                          ],
-                        ),
-                      ),
-                      child: Icon(
-                        tool.icon,
-                        size: 18,
-                        color: AppColors.onSwatchLight,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () => Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute<void>(builder: tool.pageBuilder)),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  accent.withValues(alpha: 0.9),
+                                  accent.withValues(alpha: 0.55),
+                                ],
+                              ),
+                            ),
+                            child: Icon(
+                              tool.icon,
+                              size: 18,
+                              color: AppColors.onSwatchLight,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Expanded(
+                            child: Text(
+                              tool.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                height: 1.2,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            tool.tagline,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: Text(
-                        tool.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          height: 1.2,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tool.tagline,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 10.5,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Positioned(
+                  top: 2,
+                  right: 2,
+                  child: PinButton(
+                    key: Key('tool-pin-${tool.id}'),
+                    pinned: widget.pinned,
+                    onPressed: widget.onTogglePin,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

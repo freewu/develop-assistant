@@ -10,14 +10,14 @@
   **97 部速查 · 14304 条命令**，覆盖 13 个领域（系统与 Shell、文本处理、网络诊断、压测、容器与 Kubernetes、
   Web 服务与负载均衡、数据库、消息队列、存储与对象存储、监控与可观测、CI/CD 与 IaC、安全与证书、虚拟化）。
   - 顶部搜索框在**全部**手册的命令与说明里检索，结果带出处（手册 · 分组）。
-  - 领域筛选条按分类缩小范围。
+  - 领域筛选条按分类缩小范围；卡片右上角图钉可置顶常用速查，置顶项排在最前。
   - 除站点分类页收录的 90 部速查外，还补入了未在分类页列出的
     [ADB 命令大全](https://tool.geek.cab/tools/adb-commands)（42 条，归入「系统与 Shell」），
     以及按外部教程整理的 awk / grep / supervisor / tc / nc / Linux 性能自定义速查（见 `tool/custom_sheets.json`）。
   - 手册详情页：分组折叠浏览、页内搜索、点击整行或右侧按钮一键复制；
     另有「常用组合」「常见问题 / 实战要点」「关于」等卡片。
 - **工具**：开发者小工具（已从 [magic-tools](https://github.com/freewu/magic-tools) 迁入**编解码** 13 个、
-  **加解密** 23 个、**哈希** 4 个、**值计算** 11 个、**网络** 32 个，共 114 个），列表页支持搜索。工程计算类工具已整体移除，其余分类陆续迁入。
+  **加解密** 23 个、**哈希** 4 个、**值计算** 11 个、**网络** 32 个，共 114 个），列表页支持搜索与置顶（卡片右上角图钉）。工程计算类工具已整体移除，其余分类陆续迁入。
 
   | 编解码 | 说明 |
   | --- | --- |
@@ -77,11 +77,13 @@
   | VLAN | VLAN 校验、VLAN 规划与配置生成、VLAN 隔离可视化 |
 
 - **手册**：内置 w3schools 的 **Java / PHP / Python / C++ / C / C# / Go / Rust / React / Node.js / Vue / Angular / HTML / CSS / JavaScript / TypeScript / Kotlin / Bash / Swift / MongoDB / PostgreSQL / MySQL / SQLite / Dart** 教程与参考，以及 **Oracle Java 8 API**、**Java SE 27 API** 的包文档与 **Ruby 4.0** 核心类 / 标准库文档、**Erlang/OTP 29** 模块 API / 系统指南、**Chrome Extensions Manifest V3** 的 API、权限与清单文件格式参考、**VS Code Extension API** 参考与 **eBPF 官方文档（docs.ebpf.io）** 的概念 / 程序类型 / 映射类型 / 辅助函数 / 系统调用 / KFuncs / Libbpf API 参考，**Just 官方手册（just.systems/man）** 的配方、参数、依赖、模块与语法参考，以及 **Go Effective Go 与标准库（pkg.go.dev/std）** 的语法实践 / 包 API / 示例参考（共 32 部 · 7356 篇），
-  卡片列表进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮；参考页里的类 / 方法 / 函数 / 属性条目均附带使用示例，完全离线。
+  卡片列表支持置顶，进入单部手册后左树右文浏览，支持全手册搜索与代码块语法高亮；参考页里的类 / 方法 / 函数 / 属性条目均附带使用示例，完全离线。
 
 - **设置**：主题模式（跟随系统 / 浅色 / 深色）、界面语言（简中 / 繁中 / 英 / 日 / 西）、
-  桌面端「关闭窗口时收进系统托盘」开关、命令数据规模与生成日期、开发者头像（点击打开 GitHub）、
-  关于与仓库链接、提交 Issue。
+  每页置顶数量（2 / 3 / 4 / 5，默认 3）、桌面端「关闭窗口时收进系统托盘」开关、
+  命令数据规模与生成日期、开发者头像（点击打开 GitHub）、关于与仓库链接、提交 Issue。
+  命令、工具、手册页的卡片右上角都有图钉，置顶项排在最前（搜索或筛选时不单独分组），
+  到达上限时给出提示，调小上限会截掉各分区末尾的置顶项。
 
 ## 支持平台
 
@@ -119,7 +121,7 @@ lib/
   services/tray_service.dart      桌面端系统托盘 + 关窗收进托盘
   services/external_link.dart     打开外部链接（浏览器 / 邮件客户端，原生通道）
   services/settings_store*.dart   本地设置存储（桌面/移动写文件）
-  state/                   设置控制器、外观刷新通知
+  state/                   设置控制器（含置顶列表）、外观刷新通知
   theme/app_theme.dart     深/浅两套配色，品牌色 #0C8918
   ui/commands/             命令页（列表、详情、图标映射、复制动作）
   ui/handbook/             手册页（卡片列表、左树右文阅读、代码语法高亮、搜索）
@@ -133,6 +135,7 @@ lib/
       hash_value/ sha3_hash/ keccak_hash/ hmac_hash/  各工具三件套
     value/                 值计算分类：byte_utils / check_core / crc_core / complement_core / ppi_core / kdf_core 纯算法
       bcc_check/ lrc_check/ crc_check/ complement_calc/ ppi_calc/ pbkdf2_calc/ scrypt_calc/ hkdf_calc/  各工具三件套
+  ui/widgets/pin_widgets.dart 卡片图钉按钮、置顶分区标题与超出上限提示
   ui/settings_page.dart    设置页
 assets/
   developer/avatar.png     设置页开发者头像
