@@ -19,11 +19,9 @@ const String kRepositoryUrl = 'https://github.com/freewu/develop-assistant';
 /// 「关于」里提交问题的地址。
 const String kRepositoryIssuesUrl = '$kRepositoryUrl/issues/new';
 
-/// 开发者信息（展示名、GitHub 主页、邮箱与头像资源）。
-const String kDeveloperName = 'bluefrog';
+/// 开发者头像（点击跳转 GitHub 主页）与地址。
 const String kDeveloperGithubUrl = 'https://github.com/freewu';
 const String kDeveloperGithubLabel = 'GitHub @freewu';
-const String kDeveloperEmail = 'bluefrog.wu@gmail.com';
 const String kDeveloperAvatarAsset = 'assets/developer/avatar.png';
 
 /// 「设置」页：主题模式（跟随系统 / 浅色 / 深色）与界面语言。
@@ -135,91 +133,32 @@ class SettingsPage extends StatelessWidget {
                 SettingsCard(
                   icon: Icons.person_outline_rounded,
                   title: t.settingsDeveloper,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Tooltip(
-                        message: kDeveloperGithubLabel,
-                        child: Material(
-                          color: AppColors.surfaceHigh,
-                          shape: CircleBorder(
-                            side: BorderSide(color: AppColors.outline),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Tooltip(
+                      message: kDeveloperGithubLabel,
+                      child: Material(
+                        color: AppColors.surfaceHigh,
+                        shape: CircleBorder(
+                          side: BorderSide(color: AppColors.outline),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          key: const Key('settings-developer-avatar'),
+                          customBorder: const CircleBorder(),
+                          onTap: () => _openLink(
+                            context,
+                            Uri.parse(kDeveloperGithubUrl),
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            key: const Key('settings-developer-avatar'),
-                            customBorder: const CircleBorder(),
-                            onTap: () => _openLink(
-                              context,
-                              Uri.parse(kDeveloperGithubUrl),
-                            ),
-                            child: Image.asset(
-                              kDeveloperAvatarAsset,
-                              width: 54,
-                              height: 54,
-                              fit: BoxFit.cover,
-                            ),
+                          child: Image.asset(
+                            kDeveloperAvatarAsset,
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              kDeveloperName,
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              t.developerRole,
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 11,
-                                height: 1.4,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: [
-                                _DeveloperLinkButton(
-                                  buttonKey: const Key(
-                                    'settings-developer-github',
-                                  ),
-                                  icon: Icons.code_rounded,
-                                  label: kDeveloperGithubLabel,
-                                  onTap: () => _openLink(
-                                    context,
-                                    Uri.parse(kDeveloperGithubUrl),
-                                  ),
-                                ),
-                                _DeveloperLinkButton(
-                                  buttonKey: const Key(
-                                    'settings-developer-email',
-                                  ),
-                                  icon: Icons.mail_outline_rounded,
-                                  label: kDeveloperEmail,
-                                  onTap: () => _openLink(
-                                    context,
-                                    Uri(
-                                      scheme: 'mailto',
-                                      path: kDeveloperEmail,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -324,53 +263,6 @@ class _CardActionButton extends StatelessWidget {
         textStyle: TextStyle(
           fontSize: 12,
           fontFamily: appTextFontFamily(context),
-        ),
-      ),
-    );
-  }
-}
-
-/// 开发者信息卡片里的胶囊链接按钮（GitHub / 邮箱）。
-class _DeveloperLinkButton extends StatelessWidget {
-  const _DeveloperLinkButton({
-    required this.buttonKey,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final Key buttonKey;
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surfaceHigh,
-      shape: StadiumBorder(side: BorderSide(color: AppColors.outline)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: buttonKey,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 13, color: AppColors.primary),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.primary,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: appTextFontFamily(context),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

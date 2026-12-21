@@ -88,7 +88,6 @@ abstract class AppStrings {
 
   /// 设置页的开发者信息与问题反馈。
   String get settingsDeveloper;
-  String get developerRole;
   String get aboutIssue;
   String get aboutIssueAction;
   String get linkOpenFailed;
@@ -189,7 +188,6 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get settingsDeveloper => '开发者';
   @override
-  String get developerRole => '开发助手作者';
   @override
   String get aboutIssue => '问题反馈';
   @override
@@ -294,7 +292,6 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get settingsDeveloper => '開發者';
   @override
-  String get developerRole => '開發助手作者';
   @override
   String get aboutIssue => '問題回報';
   @override
@@ -403,7 +400,6 @@ class _EnStrings extends AppStrings {
   @override
   String get settingsDeveloper => 'Developer';
   @override
-  String get developerRole => 'Author of Develop Assistant';
   @override
   String get aboutIssue => 'Feedback';
   @override
@@ -508,7 +504,6 @@ class _JaStrings extends AppStrings {
   @override
   String get settingsDeveloper => '開発者';
   @override
-  String get developerRole => '開発アシスタントの作者';
   @override
   String get aboutIssue => 'フィードバック';
   @override
@@ -621,7 +616,6 @@ class _EsStrings extends AppStrings {
   @override
   String get settingsDeveloper => 'Desarrollador';
   @override
-  String get developerRole => 'Autor de Develop Assistant';
   @override
   String get aboutIssue => 'Comentarios';
   @override

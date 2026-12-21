@@ -86,14 +86,13 @@ void main() {
     for (final language in AppLanguage.values) {
       final strings = AppStrings.of(language);
       expect(strings.settingsDeveloper, isNotEmpty);
-      expect(strings.developerRole, isNotEmpty);
       expect(strings.aboutIssue, isNotEmpty);
       expect(strings.aboutIssueAction, isNotEmpty);
       expect(strings.linkOpenFailed, isNotEmpty);
     }
   });
 
-  testWidgets('设置页展示开发者头像、GitHub、邮箱与提交 Issue 链接', (tester) async {
+  testWidgets('设置页展示开发者头像与提交 Issue 链接', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -128,7 +127,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('开发者'), findsOneWidget);
-    expect(find.text(kDeveloperName), findsOneWidget);
+    expect(find.byKey(const Key('settings-developer-github')), findsNothing);
+    expect(find.byKey(const Key('settings-developer-email')), findsNothing);
+    expect(find.text('bluefrog.wu@gmail.com'), findsNothing);
     final avatarImage = tester.widget<Image>(
       find.descendant(of: avatar, matching: find.byType(Image)),
     );
@@ -137,14 +138,6 @@ void main() {
     await tester.tap(avatar);
     await tester.pumpAndSettle();
     expect(opened.last, Uri.parse(kDeveloperGithubUrl));
-
-    await tester.tap(find.byKey(const Key('settings-developer-github')));
-    await tester.pumpAndSettle();
-    expect(opened.last, Uri.parse(kDeveloperGithubUrl));
-
-    await tester.tap(find.byKey(const Key('settings-developer-email')));
-    await tester.pumpAndSettle();
-    expect(opened.last, Uri(scheme: 'mailto', path: kDeveloperEmail));
 
     final issueLink = find.byKey(const Key('settings-issue-link'));
     await tester.dragUntilVisible(
