@@ -44,6 +44,8 @@ dart := if wsl == "1" {
   "dart"
 }
 python := if os() == "windows" { "python" } else { "python3" }
+# just dev 使用的桌面端目标：Windows 用 windows，macOS 用 macos，其它平台留空。
+dev_target := if os() == "windows" { "windows" } else if os() == "macos" { "macos" } else { "" }
 
 # ---------------------------------------------------------------- 默认
 # 列出全部命令
@@ -65,6 +67,16 @@ upgrade:
 [group('开发')]
 run *args:
     @{{flutter}} run {{args}}
+
+# 按当前系统启动桌面端调试（Windows → windows，macOS → macos）
+[group('开发')]
+dev *args:
+    @[ -n "{{dev_target}}" ] || { \
+      echo "✗ just dev 仅支持 Windows / macOS。"; \
+      echo "  Linux 请用 just linux；Android / iOS 请用 just android / just ios。"; \
+      exit 1; }; \
+      echo "  调试目标：{{dev_target}}"; \
+      {{flutter}} run -d {{dev_target}} {{args}}
 
 # 在 Windows 桌面上调试
 [group('开发')]
