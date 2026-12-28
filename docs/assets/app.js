@@ -55,24 +55,39 @@ function lookup(dict, key) {
   }, dict);
 }
 
-function applyTranslations(dict) {
+// 启动时把需要翻译的节点和属性一次性收集好，切换语言时不再重复查询 DOM。
+const i18nNodes = [];
+const i18nAttrs = [];
+function collectI18nNodes() {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const value = lookup(dict, el.dataset.i18n);
-    if (typeof value === 'string') {
-      el.textContent = value.replaceAll('{version}', APP_VERSION);
-    }
+    i18nNodes.push({ el, key: el.dataset.i18n });
   });
   document.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+    const pairs = [];
     el.dataset.i18nAttr.split(',').forEach((pair) => {
       const [attr, key] = pair.split(':').map((s) => s.trim());
-      if (!attr || !key) return;
-      const value = lookup(dict, key);
-      if (typeof value === 'string') {
-        el.setAttribute(attr, value.replaceAll('{version}', APP_VERSION));
-      }
+      if (attr && key) pairs.push([attr, key]);
     });
+    if (pairs.length) i18nAttrs.push({ el, pairs });
   });
-  if (typeof dict?.meta?.title === 'string') {
+}
+
+function applyTranslations(dict) {
+  for (const { el, key } of i18nNodes) {
+    const value = lookup(dict, key);
+    if (typeof value !== 'string') continue;
+    const next = value.replaceAll('{version}', APP_VERSION);
+    if (el.textContent !== next) el.textContent = next;
+  }
+  for (const { el, pairs } of i18nAttrs) {
+    for (const [attr, key] of pairs) {
+      const value = lookup(dict, key);
+      if (typeof value !== 'string') continue;
+      const next = value.replaceAll('{version}', APP_VERSION);
+      if (el.getAttribute(attr) !== next) el.setAttribute(attr, next);
+    }
+  }
+  if (typeof dict?.meta?.title === 'string' && document.title !== dict.meta.title) {
     document.title = dict.meta.title;
   }
 }
@@ -92,39 +107,81 @@ function detectLang() {
   return DEFAULT_LANG;
 }
 
-async function loadLocale(lang) {
-  const response = await fetch(`assets/i18n/${lang}.json`, { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json();
+// 语言包很小且静态，按语言缓存 Promise / JSON，切换时不再重复走网络。
+const localePromises = new Map();
+const localeCache = new Map();
+
+function loadLocale(lang) {
+  const cached = localeCache.get(lang);
+  if (cached) return Promise.resolve(cached);
+  const pending = localePromises.get(lang);
+  if (pending) return pending;
+  const promise = fetch(`assets/i18n/${lang}.json?v=${encodeURIComponent(APP_VERSION)}`)
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((dict) => {
+      localeCache.set(lang, dict);
+      localePromises.delete(lang);
+      return dict;
+    })
+    .catch((error) => {
+      localePromises.delete(lang);
+      throw error;
+    });
+  localePromises.set(lang, promise);
+  return promise;
 }
+
+// 首屏渲染后空闲时预取其它语言包，用户第一次点切换也能立即生效。
+function prefetchLocales() {
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+  idle(() => {
+    for (const lang of LANGS) {
+      if (lang.code === currentLang) continue;
+      loadLocale(lang.code).catch(() => {
+        // 预取失败不打扰用户，真正切换时会重试。
+      });
+    }
+  });
+}
+
+let currentLang = DEFAULT_LANG;
+let langRequestId = 0;
 
 function setupLanguages() {
   const select = document.getElementById('lang-select');
-  let current = detectLang();
-  select.value = current;
+  currentLang = detectLang();
+  select.value = currentLang;
+  collectI18nNodes();
 
   const setLang = async (lang) => {
+    const requestId = ++langRequestId;
     try {
       const dict = await loadLocale(lang);
+      // 快速连续切换时只应用最后一次选择，避免旧请求覆盖新语言。
+      if (requestId !== langRequestId) return;
       applyTranslations(dict);
       document.documentElement.lang = lang;
-      current = lang;
+      currentLang = lang;
       writeStorage(LANG_KEY, lang);
       select.value = lang;
     } catch (error) {
       console.warn(`[site] 无法加载语言包 ${lang}:`, error);
-      if (lang !== DEFAULT_LANG) select.value = current;
+      if (requestId === langRequestId) select.value = currentLang;
     }
   };
 
   select.addEventListener('change', () => setLang(select.value));
 
   // 首屏：HTML 里写的是简体中文，其它语言才需要拉语言包。
-  if (current !== DEFAULT_LANG) {
-    setLang(current);
+  if (currentLang !== DEFAULT_LANG) {
+    setLang(currentLang);
   } else {
-    writeStorage(LANG_KEY, current);
+    writeStorage(LANG_KEY, currentLang);
   }
+  prefetchLocales();
 }
 
 // 轮播图链接指向当前主题对应的原图，方便点击查看大图。
