@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const K8sResourcePage();
 
 ToolInfo get k8sResourceCalcTool => ToolInfo(
   id: 'k8s_resource_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kK8sResourceLang,
   icon: Icons.hub_rounded,
   color: AppColors.orange,

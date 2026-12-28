@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const NvrCalcPage();
 
 ToolInfo get nvrCalcTool => ToolInfo(
   id: 'nvr_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kNvrCalcLang,
   icon: Icons.videocam_rounded,
   color: AppColors.tertiary,

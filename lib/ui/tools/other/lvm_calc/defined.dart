@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const LvmCalcPage();
 
 ToolInfo get lvmCalcTool => ToolInfo(
   id: 'lvm_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kLvmCalcLang,
   icon: Icons.view_sidebar_rounded,
   color: AppColors.orange,

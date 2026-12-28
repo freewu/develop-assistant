@@ -46,6 +46,9 @@ abstract class AppStrings {
   /// 网络工具分类名。
   String get toolsCategoryNetwork;
 
+  /// 运维工具分类名。
+  String get toolsCategoryOps;
+
   /// 工具页搜索框的提示语。
   String get toolsSearchHint;
 
@@ -147,6 +150,8 @@ class _ZhHansStrings extends AppStrings {
   String get toolsCategoryOther => '其他';
   @override
   String get toolsCategoryNetwork => '网络工具';
+  @override
+  String get toolsCategoryOps => '运维工具';
   @override
   String get toolsSearchHint => '搜索工具名称 / 分类名';
   @override
@@ -271,6 +276,8 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get toolsCategoryNetwork => '網路工具';
   @override
+  String get toolsCategoryOps => '運維工具';
+  @override
   String get toolsSearchHint => '搜尋工具名稱 / 分類名';
   @override
   String get toolsSearchResults => '搜尋結果';
@@ -393,6 +400,8 @@ class _EnStrings extends AppStrings {
   String get toolsCategoryOther => 'Other';
   @override
   String get toolsCategoryNetwork => 'Network';
+  @override
+  String get toolsCategoryOps => 'Ops';
   @override
   String get toolsSearchHint => 'Search tool or category name';
   @override
@@ -522,6 +531,8 @@ class _JaStrings extends AppStrings {
   @override
   String get toolsCategoryNetwork => 'ネットワークツール';
   @override
+  String get toolsCategoryOps => '運用ツール';
+  @override
   String get toolsSearchHint => 'ツール名 / 分類名で検索';
   @override
   String get toolsSearchResults => '検索結果';
@@ -647,6 +658,8 @@ class _EsStrings extends AppStrings {
   String get toolsCategoryOther => 'Otros';
   @override
   String get toolsCategoryNetwork => 'Herramientas de red';
+  @override
+  String get toolsCategoryOps => 'Operaciones';
   @override
   @override
   String get toolsSearchHint => 'Buscar herramienta o categoría';

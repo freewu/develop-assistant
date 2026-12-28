@@ -85,6 +85,15 @@ import 'network/vlan_planner/defined.dart';
 import 'network/vlan_visualizer/defined.dart';
 import 'network/vlsm_calc/defined.dart';
 import 'network/wildcard_mask/defined.dart';
+import 'ops/config_generator/defined.dart';
+import 'ops/dmesg_filter/defined.dart';
+import 'ops/fstab_gen/defined.dart';
+import 'ops/lsblk_parser/defined.dart';
+import 'ops/quota_planner/defined.dart';
+import 'ops/ssh_key_gen/defined.dart';
+import 'ops/sshd_gen/defined.dart';
+import 'ops/sysctl_gen/defined.dart';
+import 'ops/systemd_gen/defined.dart';
 import 'other/chmod/defined.dart';
 import 'other/config_convert/defined.dart';
 import 'other/color_convert/defined.dart';
@@ -208,6 +217,16 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   bcryptCalcTool,
   cmacCalcTool,
   kmacCalcTool,
+  // 运维工具
+  fstabGenTool,
+  sysctlGenTool,
+  systemdGenTool,
+  quotaPlannerTool,
+  dmesgFilterTool,
+  lsblkParserTool,
+  sshdGenTool,
+  configGeneratorTool,
+  sshKeyGenTool,
   // 其他
   configConvertTool,
   jsonlConvertTool,

@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const NginxConfigPage();
 
 ToolInfo get nginxConfigTool => ToolInfo(
   id: 'nginx_config',
-  category: ToolCategory.generator,
+  category: ToolCategory.ops,
   lang: kNginxConfigLang,
   icon: Icons.dns_rounded,
   color: AppColors.secondary,

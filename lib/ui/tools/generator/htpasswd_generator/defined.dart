@@ -10,7 +10,7 @@ Widget _builder(BuildContext context) => const HtpasswdGeneratorPage();
 /// 「htpasswd 生成」的工具卡片元数据。
 ToolInfo get htpasswdGeneratorTool => ToolInfo(
   id: 'htpasswd_generator',
-  category: ToolCategory.generator,
+  category: ToolCategory.ops,
   lang: kHtpasswdGeneratorLang,
   icon: Icons.key_rounded,
   color: AppColors.orange,

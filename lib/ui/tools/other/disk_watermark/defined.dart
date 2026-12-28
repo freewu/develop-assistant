@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const DiskWatermarkPage();
 
 ToolInfo get diskWatermarkTool => ToolInfo(
   id: 'disk_watermark',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kDiskWatermarkLang,
   icon: Icons.water_rounded,
   color: AppColors.secondary,

@@ -380,6 +380,7 @@ IconData _toolCategoryIcon(ToolCategory? category) => switch (category) {
   ToolCategory.formatter => Icons.auto_fix_high_rounded,
   ToolCategory.generator => Icons.auto_awesome_rounded,
   ToolCategory.network => Icons.lan_rounded,
+  ToolCategory.ops => Icons.miscellaneous_services_rounded,
   ToolCategory.other => Icons.widgets_rounded,
   null => Icons.apps_rounded,
 };
@@ -392,6 +393,7 @@ Color _toolCategoryColor(ToolCategory? category) => switch (category) {
   ToolCategory.formatter => AppColors.primary,
   ToolCategory.generator => AppColors.violet,
   ToolCategory.network => AppColors.secondary,
+  ToolCategory.ops => AppColors.primary,
   ToolCategory.other => AppColors.warning,
   null => AppColors.textSecondary,
 };

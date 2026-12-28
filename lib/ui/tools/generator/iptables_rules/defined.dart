@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const IptablesPage();
 
 ToolInfo get iptablesRulesTool => ToolInfo(
   id: 'iptables_rules',
-  category: ToolCategory.generator,
+  category: ToolCategory.ops,
   lang: kIptablesLang,
   icon: Icons.security_rounded,
   color: AppColors.secondary,

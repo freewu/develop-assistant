@@ -1,3 +1,23 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:develop_assistant/ui/tools/ops/config_generator/config_core.dart'
+    as netcfg;
+import 'package:develop_assistant/ui/tools/ops/dmesg_filter/dmesg_core.dart'
+    as dmesg;
+import 'package:develop_assistant/ui/tools/ops/fstab_gen/fstab_core.dart'
+    as fstab;
+import 'package:develop_assistant/ui/tools/ops/lsblk_parser/lsblk_core.dart'
+    as lsblk;
+import 'package:develop_assistant/ui/tools/ops/quota_planner/quota_core.dart'
+    as quota;
+import 'package:develop_assistant/ui/tools/ops/ssh_key_gen/ssh_key_core.dart'
+    as sshkey;
+import 'package:develop_assistant/ui/tools/ops/sshd_gen/sshd_core.dart' as sshd;
+import 'package:develop_assistant/ui/tools/ops/sysctl_gen/sysctl_core.dart'
+    as sysctl;
+import 'package:develop_assistant/ui/tools/ops/systemd_gen/systemd_core.dart'
+    as systemd;
 import 'package:develop_assistant/ui/tools/generator/fail2ban_gen/fail2ban_core.dart'
     as f2b;
 import 'package:develop_assistant/ui/tools/generator/firewall_gen/firewall_core.dart'
@@ -427,6 +447,718 @@ void main() {
       );
       expect(sudo.overallSudoRisk(risks), sudo.SudoRiskLevel.high);
       expect(risks.map((r) => r.text), anyElement(contains('全部命令')));
+    });
+  });
+  group('fstab 挂载配置生成器', () {
+    test('预设与解析', () {
+      expect(fstab.kFstabPresets.map((p) => p.key), <String>[
+        'system',
+        'data',
+        'nfs',
+        'tmpfs',
+        'bind',
+      ]);
+      final sys = fstab.fstabPresetEntries('system');
+      expect(sys, hasLength(3));
+      expect(fstab.fstabPresetEntries('nope'), isEmpty);
+      expect(fstab.kDefaultFstabEntry.fsType, fstab.FstabFsType.ext4);
+      final parsed = fstab.parseFstab(
+        '# c\n\n/dev/sdb1 /data ext4 defaults,noatime 0 2\n/dev/sdc1 none swap sw 0 0\n',
+      );
+      expect(parsed, hasLength(2));
+      expect(parsed[0].mountPoint, '/data');
+      expect(parsed[0].options, 'defaults,noatime');
+      expect(parsed[1].fsType, fstab.FstabFsType.swap);
+    });
+
+    test('校验与生成', () {
+      final sys = fstab.fstabPresetEntries('system');
+      expect(fstab.validateFstab(sys), isEmpty);
+      final text = fstab.buildFstab(sys);
+      expect(text, contains('# /etc/fstab'));
+      expect(text, contains('UUID='));
+      final bad = fstab.kDefaultFstabEntry.copy()
+        ..mountPoint = 'relative'
+        ..options = 'defaults, bad';
+      expect(fstab.validateFstab(<fstab.FstabEntry>[bad]), isNotEmpty);
+      final cmds = fstab.buildApplyCommands(sys);
+      expect(cmds, contains('sudo mount -a'));
+      expect(cmds, contains('findmnt --verify --verbose'));
+    });
+  });
+
+  group('sysctl 参数生成器', () {
+    test('预设与选择', () {
+      expect(sysctl.kSysctlPresets.map((p) => p.key), <String>[
+        'basic',
+        'web',
+        'db',
+        'k8s',
+        'security',
+      ]);
+      expect(sysctl.kSysctlParamMap.containsKey('net.ipv4.ip_forward'), isTrue);
+      final merged = sysctl.applySysctlPreset(<String, String>{
+        'net.ipv4.ip_forward': '1',
+      }, sysctl.kSysctlPresets.first);
+      expect(merged.length, greaterThan(1));
+      expect(merged['net.ipv4.ip_forward'], '1');
+    });
+
+    test('校验与输出', () {
+      expect(
+        sysctl.validateSysctlValue('net.core.somaxconn', ''),
+        contains('不能为空'),
+      );
+      expect(
+        sysctl.validateSysctlValue('net.core.somaxconn', '1\n2'),
+        contains('换行'),
+      );
+      expect(
+        sysctl.validateSysctlValue('net.ipv4.ip_local_port_range', '32768'),
+        contains('格式'),
+      );
+      expect(
+        sysctl.validateSysctlValue(
+          'net.ipv4.ip_local_port_range',
+          '60000 30000',
+        ),
+        contains('1 <= start < end'),
+      );
+      expect(
+        sysctl.validateSysctlValue(
+          'net.ipv4.ip_local_port_range',
+          '1024 65000',
+        ),
+        isNull,
+      );
+      expect(
+        sysctl.buildSysctlConfig(<String, String>{}),
+        contains('# 尚未选择任何参数'),
+      );
+      expect(sysctl.buildSysctlCommand(<String, String>{}), 'sysctl -w');
+      final selected = <String, String>{'net.ipv4.ip_forward': '1'};
+      final cfg = sysctl.buildSysctlConfig(selected);
+      expect(cfg, contains('# /etc/sysctl.d/99-tuning.conf'));
+      expect(cfg, contains('net.ipv4.ip_forward = 1'));
+      expect(
+        sysctl.buildSysctlCommand(selected),
+        'sysctl -w net.ipv4.ip_forward="1"',
+      );
+      expect(
+        sysctl.validateSysctlSelection(<String, String>{
+          'net.ipv4.ip_forward': '',
+        }),
+        isNotEmpty,
+      );
+    });
+  });
+
+  group('systemd 服务生成器', () {
+    test('名称清洗与模板', () {
+      expect(systemd.systemdUnitName('foo'), 'foo.service');
+      expect(systemd.systemdUnitName('my app/1'), 'my-app-1.service');
+      expect(systemd.systemdUnitName(''), 'myapp.service');
+      expect(systemd.kSystemdTemplates.map((t) => t.key), <String>[
+        'node',
+        'python',
+        'oneshot',
+      ]);
+      final one = systemd.systemdTemplateConfig('oneshot');
+      expect(one.type, systemd.SystemdType.oneshot);
+    });
+
+    test('校验与生成', () {
+      final def = systemd.kDefaultSystemdConfig;
+      expect(systemd.validateSystemd(def), isEmpty);
+      expect(
+        systemd.validateSystemd(def.copyWith(name: '')),
+        contains('服务名不能为空'),
+      );
+      expect(
+        systemd.validateSystemd(def.copyWith(description: '')),
+        contains('Description 不能为空'),
+      );
+      expect(
+        systemd.validateSystemd(def.copyWith(execStart: '')),
+        contains('ExecStart 不能为空'),
+      );
+      expect(
+        systemd.validateSystemd(def.copyWith(execStart: 'node app.js')),
+        contains('ExecStart 必须使用绝对路径'),
+      );
+      expect(
+        systemd.validateSystemd(
+          def.copyWith(
+            type: systemd.SystemdType.oneshot,
+            restart: systemd.RestartPolicy.always,
+          ),
+        ),
+        anyElement(contains('Type=oneshot')),
+      );
+      expect(
+        systemd.validateSystemd(def.copyWith(limitNofile: 'abc')),
+        contains('LimitNOFILE 必须是数字或 软限:硬限'),
+      );
+      expect(
+        systemd.validateSystemd(def.copyWith(restartSec: 'abc')),
+        contains('RestartSec 必须是秒数或带 s / min 的时长'),
+      );
+      final unit = systemd.buildSystemdUnitFile(def);
+      expect(unit, contains('[Unit]'));
+      expect(unit, contains('[Service]'));
+      expect(unit, contains('[Install]'));
+      expect(unit, contains('StandardOutput=journal'));
+      expect(unit, contains('StandardError=journal'));
+      final one = systemd.systemdTemplateConfig('oneshot');
+      expect(
+        systemd.buildSystemdUnitFile(one),
+        contains('RemainAfterExit=yes'),
+      );
+      final cmds = systemd.buildSystemdInstallCommands(def);
+      expect(
+        cmds,
+        contains(
+          'sudo tee /etc/systemd/system/${systemd.systemdUnitName(def.name)} > /dev/null',
+        ),
+      );
+      expect(cmds, contains('sudo systemctl daemon-reload'));
+      expect(cmds, contains('sudo systemctl enable --now'));
+      expect(cmds, contains('journalctl -u'));
+      expect(systemd.RestartPolicy.onFailure.value, 'on-failure');
+    });
+  });
+
+  group('quota 配额规划器', () {
+    test('默认输入计算', () {
+      final p = quota.computeQuotaPlan(quota.kDefaultQuotaInput);
+      expect(p.quotaTotalGB, 1000);
+      expect(p.neededPhysicalGB, 1100);
+      expect(p.requiredFiles, 1000000);
+      expect(p.avgUsageGB, closeTo(488.28125, 1e-6));
+      expect(p.inodeAvailable, 1100 * 65536);
+      expect(p.inodeMargin, 1100 * 65536 - 1000000);
+      expect(p.capacityFiles, 2048000);
+      expect(p.capacityEnough, isTrue);
+      expect(p.inodeEnough, isTrue);
+      expect(p.verdict, quota.QuotaVerdict.ok);
+    });
+
+    test('校验与命令', () {
+      final def = quota.kDefaultQuotaInput;
+      expect(quota.validateQuotaInput(def), isEmpty);
+      expect(
+        quota.validateQuotaInput(def.copyWith(users: 0)),
+        contains('用户数必须是大于 0 的整数'),
+      );
+      expect(
+        quota.validateQuotaInput(def.copyWith(quotaPerUserGB: 0)),
+        contains('单用户容量配额必须大于 0'),
+      );
+      expect(
+        quota.validateQuotaInput(def.copyWith(reservePct: 95)),
+        contains('容量预留比例应在 0-90 之间'),
+      );
+      expect(
+        quota.validateQuotaInput(def.copyWith(filesPerUser: 0)),
+        contains('单用户文件数必须是大于 0 的整数'),
+      );
+      expect(
+        quota.validateQuotaInput(def.copyWith(avgFileSizeKB: 0)),
+        contains('平均文件大小必须大于 0'),
+      );
+      expect(
+        quota.validateQuotaInput(
+          def.copyWith(inodeMode: quota.InodeMode.manual, inodeLimit: 0),
+        ),
+        contains('手动 inode 上限必须是大于 0 的整数'),
+      );
+      expect(
+        quota.validateQuotaInput(def.copyWith(mountPoint: 'data')),
+        contains('挂载点必须以 / 开头'),
+      );
+      expect(
+        quota.validateQuotaInput(def.copyWith(device: 'dev/sdb1')),
+        contains('设备路径必须以 / 开头'),
+      );
+      expect(quota.suggestedBytesPerInode(1), 16384);
+      expect(quota.suggestedBytesPerInode(999999), 1048576);
+      expect(quota.suggestedBytesPerInode(512) % 4096, 0);
+      final ext4 = quota.buildQuotaCommands(def);
+      expect(ext4, contains('mkfs.ext4 -i '));
+      expect(ext4, contains('mount -o remount,usrquota,grpquota /data'));
+      expect(ext4, contains('quotacheck -cum /data && quotaon -vug /data'));
+      expect(ext4, contains('setquota -u <用户>'));
+      expect(ext4, contains('repquota -a | grep /data'));
+      final xfs = quota.buildQuotaCommands(def.copyWith(fs: quota.QuotaFs.xfs));
+      expect(xfs, contains('mkfs.xfs -f /dev/sdb1'));
+      expect(xfs, contains("xfs_quota -x -c 'enable' /data"));
+      expect(xfs, contains("xfs_quota -x -c 'report -uh' /data"));
+      expect(quota.formatQuotaGB(1000.0), contains('1000'));
+    });
+  });
+
+  group('dmesg 日志过滤器', () {
+    test('关键字与级别解析', () {
+      expect(dmesg.kDmesgKeywordGroups, hasLength(7));
+      expect(dmesg.kDmesgTotalKeywords, 23);
+      expect(
+        dmesg.countDmesgKeywords(
+          enabledGroups: dmesg.kDmesgAllGroupKeys,
+          customKeywords: '',
+        ),
+        23,
+      );
+      expect(
+        dmesg.parseDmesgLogLevel('<4>[  200.1] usb 1-1: reset').level,
+        'warn',
+      );
+      expect(dmesg.parseDmesgLogLevel('<4>[  200.1] usb 1-1: reset').rank, 4);
+      expect(
+        dmesg.parseDmesgLogLevel('kern  :warn  : [  300.0] e1000e').level,
+        'warn',
+      );
+      expect(dmesg.parseDmesgLogLevel('<3>[  201.2] I/O error').level, 'err');
+      expect(dmesg.parseDmesgLogLevel('plain message').level, isNull);
+    });
+
+    test('过滤、去重与命令', () {
+      final opts = dmesg.kDefaultDmesgFilterOptions;
+      final r = dmesg.filterDmesg(dmesg.kDmesgSample, opts);
+      expect(r.totalLines, 10);
+      expect(r.duplicateRemoved, 1);
+      expect(r.uniqueLines, r.matchedLines - 1);
+      final ext = r.entries
+          .where((e) => e.raw.contains('EXT4-fs error'))
+          .toList();
+      expect(ext, hasLength(1));
+      expect(ext.first.count, 2);
+      expect(dmesg.parseDmesgCustomKeywords('foo, bar\nbaz'), <String>[
+        'foo',
+        'bar',
+        'baz',
+      ]);
+      expect(
+        dmesg.buildDmesgHighlightPattern(
+          dmesg.kDefaultDmesgFilterOptions.copyWith(enabledGroups: <String>[]),
+        ),
+        isNull,
+      );
+      expect(
+        dmesg.buildDmesgCommand(
+          dmesg.kDefaultDmesgFilterOptions.copyWith(enabledGroups: <String>[]),
+        ),
+        contains('请至少选择一个关键字分组'),
+      );
+      final cmd = dmesg.buildDmesgCommand(opts);
+      expect(cmd, contains("dmesg -T | grep -Ei '"));
+      expect(cmd, contains('dmesg -T --level=err,warn'));
+      expect(cmd, contains("awk '!seen[\$0]++'"));
+      expect(cmd, contains('dmesg -T -w'));
+      final errOnly = dmesg.filterDmesg(
+        dmesg.kDmesgSample,
+        opts.copyWith(minLevel: dmesg.DmesgLevelFilter.err),
+      );
+      expect(errOnly.entries.every((e) => e.level == 'err'), isTrue);
+    });
+  });
+
+  group('lsblk 解析器', () {
+    test('解析样本与统计', () {
+      final r = lsblk.parseLsblk(lsblk.kLsblkSample);
+      expect(r.errors, isEmpty);
+      expect(r.nodes, hasLength(5));
+      expect(
+        r.nodes.map((n) => n.name),
+        containsAll(<String>['sda', 'sda1', 'sda2', 'sda3', 'sdb']),
+      );
+      expect(r.stats.total, 5);
+      expect(r.stats.disks, 2);
+      expect(r.stats.parts, 3);
+      expect(r.stats.lvms, 0);
+      expect(r.stats.mounted, 1);
+      expect(r.stats.unmounted, 1);
+      expect(
+        r.issues.map((i) => i.code),
+        containsAll(<lsblk.LsblkIssueCode>[
+          lsblk.LsblkIssueCode.emptyDisk,
+          lsblk.LsblkIssueCode.unmounted,
+          lsblk.LsblkIssueCode.noFs,
+        ]),
+      );
+    });
+
+    test('错误与输出', () {
+      expect(
+        lsblk.parseLsblk('').errors,
+        contains('未找到 lsblk 表头行（需包含 NAME 以及 TYPE/FSTYPE/SIZE 等列名）'),
+      );
+      expect(
+        lsblk.parseLsblk('NAME SIZE TYPE FSTYPE MOUNTPOINTS\n').errors,
+        contains('未解析到设备行，请确认粘贴了完整的 lsblk 输出'),
+      );
+      final r = lsblk.parseLsblk(lsblk.kLsblkSample);
+      final table = lsblk.formatLsblkDeviceTable(r.nodes);
+      expect(table, contains('NAME'));
+      expect(table.split('\n').first, contains('TYPE'));
+      expect(table, contains('sda'));
+      final disk = r.nodes.firstWhere((n) => n.name == 'sda');
+      final cmds = lsblk.getLsblkDeviceCommands(disk);
+      expect(cmds, contains('sudo fdisk -l /dev/sda'));
+      expect(cmds, contains('sudo parted /dev/sda print'));
+      final luks = lsblk.LsblkNode(
+        name: 'sdc1',
+        size: '10G',
+        type: 'part',
+        fstype: 'crypto_LUKS',
+        fsver: '',
+        label: '',
+        uuid: '',
+        mountpoints: const <String>[],
+        depth: 1,
+        parent: 'sdc',
+        rawName: 'sdc1',
+      );
+      expect(
+        lsblk.getLsblkDeviceCommands(luks),
+        contains('sudo cryptsetup open /dev/sdc1 cryptdata'),
+      );
+      final lvm = lsblk.LsblkNode(
+        name: 'vg-lv',
+        size: '10G',
+        type: 'lvm',
+        fstype: 'xfs',
+        fsver: '',
+        label: '',
+        uuid: '',
+        mountpoints: const <String>['/data'],
+        depth: 0,
+        parent: null,
+        rawName: 'vg-lv',
+      );
+      final lvmCmds = lsblk.getLsblkDeviceCommands(lvm);
+      expect(
+        lvmCmds,
+        contains(
+          'sudo lvextend -l +100%FREE /dev/vg-lv && sudo xfs_growfs /data',
+        ),
+      );
+      final part = lsblk.LsblkNode(
+        name: 'sdd1',
+        size: '10G',
+        type: 'part',
+        fstype: '',
+        fsver: '',
+        label: '',
+        uuid: '',
+        mountpoints: const <String>[],
+        depth: 1,
+        parent: 'sdd',
+        rawName: 'sdd1',
+      );
+      expect(
+        lsblk.getLsblkDeviceCommands(part),
+        contains('sudo mkfs.ext4 /dev/sdd1'),
+      );
+    });
+  });
+
+  group('sshd 配置生成器', () {
+    test('默认配置与生成', () {
+      const def = sshd.kDefaultSshdConfig;
+      expect(sshd.validateSshd(def), isEmpty);
+      final cfg = sshd.buildSshdConfig(def);
+      expect(cfg, contains('# /etc/ssh/sshd_config.d/99-custom.conf'));
+      expect(cfg, contains('PermitRootLogin prohibit-password'));
+      expect(cfg, contains('PasswordAuthentication no'));
+      expect(cfg, contains('Subsystem sftp internal-sftp'));
+      expect(cfg, contains('# AllowUsers user1 user2'));
+      expect(sshd.kSshdPresets.map((p) => p.key), <String>[
+        'hardened',
+        'key-only',
+        'intranet',
+      ]);
+      expect(sshd.kSshdPermitRootOptions.length, 4);
+      expect(sshd.SshdLogLevel.verbose.value, 'VERBOSE');
+      expect(
+        sshd.SshdSftpSubsystem.libexecOpenssh.value,
+        '/usr/libexec/openssh/sftp-server',
+      );
+    });
+
+    test('校验与命令', () {
+      const def = sshd.kDefaultSshdConfig;
+      List<String> errs(sshd.SshdConfig c) => sshd
+          .validateSshd(c)
+          .where((i) => i.isError)
+          .map((i) => i.message)
+          .toList();
+      List<String> warns(sshd.SshdConfig c) => sshd
+          .validateSshd(c)
+          .where((i) => !i.isError)
+          .map((i) => i.message)
+          .toList();
+      expect(errs(def.copyWith(port: 0)), contains('端口必须是 1-65535 的整数'));
+      expect(
+        errs(def.copyWith(listenAddress: 'bad ip')),
+        contains('ListenAddress 格式不正确'),
+      );
+      expect(
+        errs(def.copyWith(maxAuthTries: 20)),
+        contains('MaxAuthTries 建议为 1-10'),
+      );
+      expect(
+        warns(def.copyWith(maxAuthTries: 8)),
+        contains('MaxAuthTries 大于 6 会放宽暴力破解尝试空间'),
+      );
+      expect(
+        errs(def.copyWith(maxSessions: 0)),
+        contains('MaxSessions 必须大于等于 1'),
+      );
+      expect(
+        errs(def.copyWith(clientAliveInterval: -1)),
+        contains('ClientAliveInterval 不能为负数'),
+      );
+      expect(
+        errs(def.copyWith(clientAliveCountMax: -1)),
+        contains('ClientAliveCountMax 不能为负数'),
+      );
+      expect(
+        errs(def.copyWith(loginGraceTime: 'abc')),
+        contains('LoginGraceTime 格式不正确（如 30s / 2m）'),
+      );
+      expect(
+        errs(def.copyWith(banner: 'issue.net')),
+        contains('Banner 必须是绝对路径'),
+      );
+      expect(
+        errs(def.copyWith(allowUsers: 'a, b')),
+        contains('用户/组列表条目用空格分隔，不要用逗号'),
+      );
+      expect(
+        errs(def.copyWith(permitEmptyPasswords: true)),
+        contains('禁止 PermitEmptyPasswords yes'),
+      );
+      expect(
+        warns(
+          def.copyWith(
+            pubkeyAuthentication: false,
+            passwordAuthentication: false,
+            kbdInteractiveAuthentication: false,
+          ),
+        ),
+        contains('公钥、密码、键盘交互认证全部关闭，将无法登录'),
+      );
+      expect(
+        warns(def.copyWith(permitRootLogin: sshd.SshdPermitRootLogin.yes)),
+        contains('允许 root 密码登录风险很高，建议改为 prohibit-password 或 no'),
+      );
+      expect(
+        warns(def.copyWith(passwordAuthentication: true)),
+        contains('开启密码登录会面临暴力破解风险，建议仅使用密钥'),
+      );
+      expect(
+        warns(def.copyWith(x11Forwarding: true)),
+        contains('X11 转发会扩大攻击面，如非必要建议关闭'),
+      );
+      expect(
+        warns(def.copyWith(allowTcpForwarding: sshd.SshdForwardMode.yes)),
+        contains('允许任意 TCP 转发可被用作隧道，建议限制为 local 或 no'),
+      );
+      expect(
+        warns(def.copyWith(allowAgentForwarding: true)),
+        contains('Agent 转发会暴露本机密钥，建议关闭'),
+      );
+      expect(warns(def.copyWith(useDNS: true)), contains('UseDNS yes 会拖慢登录速度'));
+      expect(
+        warns(def.copyWith(gssapiAuthentication: true)),
+        contains('GSSAPI 认证一般不需要，建议关闭'),
+      );
+      expect(
+        warns(def.copyWith(passwordAuthentication: true, usePAM: false)),
+        contains('密码认证通常需要 UsePAM yes'),
+      );
+      final cmds = sshd.buildSshdTestCommands(def);
+      expect(
+        cmds,
+        contains('sudo sshd -t -f /etc/ssh/sshd_config.d/99-custom.conf'),
+      );
+      expect(cmds, contains('sudo sshd -T | grep -Ei'));
+      expect(
+        cmds,
+        contains('sudo systemctl reload sshd || sudo systemctl reload ssh'),
+      );
+      expect(cmds, contains('ssh -p 22'));
+      expect(cmds, contains("ss -tlnp | grep ':22'"));
+    });
+  });
+
+  group('网络设备配置生成器', () {
+    test('设备与主机名', () {
+      expect(netcfg.kNetDeviceList.map((d) => d.keyName), <String>[
+        'cisco-router',
+        'cisco-switch',
+        'huawei-router',
+        'huawei-switch',
+        'h3c-switch',
+      ]);
+      expect(netcfg.kNetConfigTypeList.map((c) => c.keyName), <String>[
+        'basic',
+        'vlan',
+        'ospf',
+        'bgp',
+        'acl',
+        'nat',
+      ]);
+      expect(
+        netcfg.netVendorOf(netcfg.NetDeviceKey.ciscoRouter),
+        netcfg.NetVendor.cisco,
+      );
+      expect(
+        netcfg.netVendorOf(netcfg.NetDeviceKey.huaweiSwitch),
+        netcfg.NetVendor.huawei,
+      );
+      expect(
+        netcfg.netVendorOf(netcfg.NetDeviceKey.h3cSwitch),
+        netcfg.NetVendor.h3c,
+      );
+      expect(netcfg.netIsSwitch(netcfg.NetDeviceKey.ciscoSwitch), isTrue);
+      expect(netcfg.netIsSwitch(netcfg.NetDeviceKey.huaweiRouter), isFalse);
+      expect(netcfg.sanitizeNetHostname('R 1/主'), 'R1');
+      expect(
+        netcfg.sanitizeNetHostname('', netcfg.NetDeviceKey.ciscoSwitch),
+        'SW1',
+      );
+      expect(netcfg.sanitizeNetHostname(''), 'R1');
+    });
+
+    test('生成各厂商配置', () {
+      final cisco = netcfg.generateNetConfig(
+        netcfg.NetDeviceKey.ciscoSwitch,
+        netcfg.NetConfigType.basic,
+        '',
+      );
+      expect(cisco, contains('hostname SW1'));
+      expect(cisco, contains('spanning-tree mode rapid-pvst'));
+      expect(cisco, contains('vlan 10'));
+      final router = netcfg.generateNetConfig(
+        netcfg.NetDeviceKey.ciscoRouter,
+        netcfg.NetConfigType.nat,
+        'edge',
+      );
+      expect(router, contains('hostname edge'));
+      expect(router, contains('ip nat inside source list NAT-INSIDE'));
+      final huawei = netcfg.generateNetConfig(
+        netcfg.NetDeviceKey.huaweiRouter,
+        netcfg.NetConfigType.ospf,
+        'hw',
+      );
+      expect(huawei, contains('sysname hw'));
+      expect(huawei, contains('ospf 1 router-id 1.1.1.1'));
+      final h3c = netcfg.generateNetConfig(
+        netcfg.NetDeviceKey.h3cSwitch,
+        netcfg.NetConfigType.vlan,
+        'sw',
+      );
+      expect(h3c, contains('sysname sw'));
+      expect(h3c, contains('port trunk permit vlan 10 20 99'));
+      final acl = netcfg.generateNetConfig(
+        netcfg.NetDeviceKey.huaweiSwitch,
+        netcfg.NetConfigType.acl,
+        'a',
+      );
+      expect(acl, contains('acl 3000'));
+    });
+  });
+
+  group('SSH 密钥生成器', () {
+    test('默认选项与文件名', () {
+      expect(sshkey.kDefaultSshKeyOptions.kind, sshkey.SshKeyKind.ed25519);
+      expect(sshkey.sshKeyFileName(sshkey.SshKeyKind.ed25519), 'id_ed25519');
+      expect(sshkey.sshKeyFileName(sshkey.SshKeyKind.rsa), 'id_rsa');
+      expect(sshkey.sshKeyFileName(sshkey.SshKeyKind.ecdsa), 'id_ecdsa');
+      expect(
+        sshkey.sshKeyFileName(
+          sshkey.SshKeyKind.ecdsa,
+          sshkey.SshEcdsaCurve.p384,
+        ),
+        'id_ecdsa_p384',
+      );
+      expect(sshkey.sshCryptoAvailable(), isTrue);
+    });
+
+    test('Ed25519 公钥推导符合 RFC 8032 向量', () {
+      List<int> hex(String s) => <int>[
+        for (var i = 0; i < s.length; i += 2)
+          int.parse(s.substring(i, i + 2), radix: 16),
+      ];
+      String toHex(List<int> b) =>
+          b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+      const seedHex =
+          '9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60';
+      const pubHex =
+          'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a';
+      final pub = sshkey.ed25519PublicKey(hex(seedHex));
+      expect(toHex(pub), pubHex);
+    });
+
+    test('OpenSSH 私钥容器格式与指纹', () {
+      final pubBlob = <int>[0, 0, 0, 11, ...'ssh-ed25519'.codeUnits];
+      final pem = sshkey.buildOpenSshPrivateKey(
+        pubBlob,
+        'ssh-ed25519',
+        <Uint8List>[Uint8List(4), Uint8List(8)],
+        'me@host',
+      );
+      expect(pem.startsWith('-----BEGIN OPENSSH PRIVATE KEY-----\n'), isTrue);
+      expect(
+        pem.trimRight().endsWith('-----END OPENSSH PRIVATE KEY-----'),
+        isTrue,
+      );
+      final raw = base64Decode(
+        pem
+            .replaceAll(RegExp(r'-----[^-]+-----'), '')
+            .replaceAll(RegExp(r'\s+'), ''),
+      );
+      expect(String.fromCharCodes(raw.sublist(0, 15)), 'openssh-key-v1\u0000');
+      final text = String.fromCharCodes(raw);
+      expect(text, contains('ssh-ed25519'));
+      expect(text, contains('me@host'));
+      expect(text, isNot(contains('aes256-ctr')));
+      final fp = sshkey.fingerprintOfBlob(<int>[1, 2, 3, 4]);
+      expect(fp.startsWith('SHA256:'), isTrue);
+      expect(fp, isNot(contains('=')));
+    });
+
+    test('生成密钥对', () async {
+      final ed = await sshkey.generateSshKey(
+        const sshkey.SshKeyOptions(comment: 'me@host'),
+      );
+      expect(ed.kind, sshkey.SshKeyKind.ed25519);
+      expect(ed.keyType, 'ssh-ed25519');
+      expect(ed.publicKey, startsWith('ssh-ed25519 '));
+      expect(ed.publicKey, endsWith(' me@host'));
+      expect(ed.privateKey, contains('BEGIN OPENSSH PRIVATE KEY'));
+      expect(ed.fingerprint, startsWith('SHA256:'));
+      expect(ed.bits, 256);
+      final ec = await sshkey.generateSshKey(
+        const sshkey.SshKeyOptions(
+          kind: sshkey.SshKeyKind.ecdsa,
+          ecdsaCurve: sshkey.SshEcdsaCurve.p256,
+        ),
+      );
+      expect(ec.keyType, 'ecdsa-sha2-nistp256');
+      expect(ec.bits, 256);
+      expect(ec.publicKey, startsWith('ecdsa-sha2-nistp256 '));
+      expect(ec.privateKey, contains('BEGIN OPENSSH PRIVATE KEY'));
+      final rsa = await sshkey.generateSshKey(
+        sshkey.sshKeyOptionsForAlgo(sshkey.SshKeyAlgo.rsa2048, 'ops@host'),
+      );
+      expect(rsa.kind, sshkey.SshKeyKind.rsa);
+      expect(rsa.keyType, 'ssh-rsa');
+      expect(rsa.bits, 2048);
+      expect(rsa.publicKey, startsWith('ssh-rsa '));
+      expect(rsa.publicKey, endsWith(' ops@host'));
+      expect(rsa.fingerprint, startsWith('SHA256:'));
     });
   });
 }

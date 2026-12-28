@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const TcRulesPage();
 
 ToolInfo get tcRulesTool => ToolInfo(
   id: 'tc_rules',
-  category: ToolCategory.generator,
+  category: ToolCategory.ops,
   lang: kTcRulesLang,
   icon: Icons.traffic_rounded,
   color: AppColors.secondary,

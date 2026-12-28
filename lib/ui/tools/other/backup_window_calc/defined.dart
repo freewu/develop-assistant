@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const BackupWindowPage();
 
 ToolInfo get backupWindowCalcTool => ToolInfo(
   id: 'backup_window_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kBackupWindowLang,
   icon: Icons.backup_rounded,
   color: AppColors.primary,

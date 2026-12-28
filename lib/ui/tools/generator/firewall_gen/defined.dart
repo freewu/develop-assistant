@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const FirewallPage();
 
 ToolInfo get firewallGenTool => ToolInfo(
   id: 'firewall_gen',
-  category: ToolCategory.generator,
+  category: ToolCategory.ops,
   lang: kFirewallLang,
   icon: Icons.local_fire_department_rounded,
   color: AppColors.orange,

@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const LogCapacityPage();
 
 ToolInfo get logCapacityCalcTool => ToolInfo(
   id: 'log_capacity_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kLogCapacityLang,
   icon: Icons.storage_rounded,
   color: AppColors.violet,

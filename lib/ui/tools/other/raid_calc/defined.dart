@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const RaidCalcPage();
 
 ToolInfo get raidCalcTool => ToolInfo(
   id: 'raid_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kRaidCalcLang,
   icon: Icons.storage_rounded,
   color: AppColors.orange,

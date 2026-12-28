@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const ChmodPage();
 
 ToolInfo get chmodTool => ToolInfo(
   id: 'chmod',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kChmodLang,
   icon: Icons.lock_open_rounded,
   color: AppColors.violet,

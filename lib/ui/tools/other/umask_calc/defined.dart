@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const UmaskCalcPage();
 
 ToolInfo get umaskCalcTool => ToolInfo(
   id: 'umask_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kUmaskCalcLang,
   icon: Icons.masks_rounded,
   color: AppColors.violet,

@@ -30,6 +30,9 @@ enum ToolCategory {
   /// 网络工具（IPv4/IPv6、子网、VLAN、路由……）。
   network,
 
+  /// 运维工具（防火墙、sshd、存储与容量计算……）。
+  ops,
+
   /// 其他（配置转换……），固定排在最后。
   other;
 
@@ -43,6 +46,7 @@ enum ToolCategory {
     ToolCategory.generator => t.toolsCategoryGenerator,
     ToolCategory.other => t.toolsCategoryOther,
     ToolCategory.network => t.toolsCategoryNetwork,
+    ToolCategory.ops => t.toolsCategoryOps,
   };
 }
 

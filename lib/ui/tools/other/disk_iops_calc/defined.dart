@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const DiskIopsPage();
 
 ToolInfo get diskIopsCalcTool => ToolInfo(
   id: 'disk_iops_calc',
-  category: ToolCategory.other,
+  category: ToolCategory.ops,
   lang: kDiskIopsLang,
   icon: Icons.speed_rounded,
   color: AppColors.orange,

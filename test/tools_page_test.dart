@@ -276,9 +276,10 @@ void main() {
       '( 4 )',
       '( 11 )',
       '( 7 )',
+      '( 5 )',
+      '( 31 )',
+      '( 27 )',
       '( 9 )',
-      '( 32 )',
-      '( 15 )',
     ]) {
       await tester.dragUntilVisible(
         find.text(label),
@@ -291,7 +292,7 @@ void main() {
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '114 个应用',
+      '130 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
@@ -310,6 +311,7 @@ void main() {
     expect(find.text('值计算'), findsWidgets);
     expect(find.text('格式化'), findsWidgets);
     expect(find.text('生成器'), findsWidgets);
+    expect(find.text('运维工具'), findsWidgets);
     expect(find.text('其他'), findsWidgets);
     await tester.tap(find.text('编解码').last);
     await tester.pumpAndSettle();
@@ -388,6 +390,7 @@ void main() {
       'formatter': Icons.auto_fix_high_rounded,
       'generator': Icons.auto_awesome_rounded,
       'network': Icons.lan_rounded,
+      'ops': Icons.miscellaneous_services_rounded,
       'other': Icons.widgets_rounded,
     };
     for (final entry in expected.entries) {

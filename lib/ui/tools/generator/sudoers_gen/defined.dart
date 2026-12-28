@@ -9,7 +9,7 @@ Widget _builder(BuildContext context) => const SudoersPage();
 
 ToolInfo get sudoersGenTool => ToolInfo(
   id: 'sudoers_gen',
-  category: ToolCategory.generator,
+  category: ToolCategory.ops,
   lang: kSudoersLang,
   icon: Icons.admin_panel_settings_rounded,
   color: AppColors.violet,
