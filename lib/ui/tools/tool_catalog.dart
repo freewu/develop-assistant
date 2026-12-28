@@ -44,9 +44,12 @@ import 'formatter/svg_formatter/defined.dart';
 import 'generator/cron_rules/defined.dart';
 import 'generator/gitignore_generator/defined.dart';
 import 'generator/htpasswd_generator/defined.dart';
+import 'generator/fail2ban_gen/defined.dart';
+import 'generator/firewall_gen/defined.dart';
 import 'generator/iptables_rules/defined.dart';
 import 'generator/nginx_config/defined.dart';
 import 'generator/mock_data/defined.dart';
+import 'generator/sudoers_gen/defined.dart';
 import 'generator/password_generator/defined.dart';
 import 'generator/robots_txt_generator/defined.dart';
 import 'generator/tc_rules/defined.dart';
@@ -88,6 +91,10 @@ import 'other/color_convert/defined.dart';
 import 'other/css_colors/defined.dart';
 import 'other/disk_watermark/defined.dart';
 import 'other/jsonl_convert/defined.dart';
+import 'other/backup_window_calc/defined.dart';
+import 'other/disk_iops_calc/defined.dart';
+import 'other/k8s_resource_calc/defined.dart';
+import 'other/log_capacity_calc/defined.dart';
 import 'other/lvm_calc/defined.dart';
 import 'other/number_convert/defined.dart';
 import 'other/nvr_calc/defined.dart';
@@ -181,6 +188,9 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   iptablesRulesTool,
   tcRulesTool,
   nginxConfigTool,
+  firewallGenTool,
+  fail2banGenTool,
+  sudoersGenTool,
   // 哈希
   hashValueTool,
   sha3HashTool,
@@ -214,6 +224,10 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   diskWatermarkTool,
   lvmCalcTool,
   umaskCalcTool,
+  k8sResourceCalcTool,
+  logCapacityCalcTool,
+  backupWindowCalcTool,
+  diskIopsCalcTool,
   // 网络
   aclTool,
   asCheckTool,

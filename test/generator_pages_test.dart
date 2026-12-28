@@ -133,4 +133,83 @@ void main() {
       findsWidgets,
     );
   });
+
+  testWidgets('防火墙规则生成页：预设、后端切换与校验', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, '防火墙', '防火墙规则生成器');
+
+    String script() => tester
+        .widget<SelectableText>(find.byKey(const Key('firewall-script')))
+        .data!;
+
+    expect(script(), contains('iptables -P INPUT DROP'));
+    expect(script(), isNot(contains('NFT-DROP')));
+
+    await tester.ensureVisible(find.byKey(const Key('firewall-backend-1')));
+    await tester.tap(find.byKey(const Key('firewall-backend-1')));
+    await tester.pumpAndSettle();
+    expect(script(), contains('table inet filter {'));
+
+    await tester.ensureVisible(find.byKey(const Key('firewall-preset-open')));
+    await tester.tap(find.byKey(const Key('firewall-preset-open')));
+    await tester.pumpAndSettle();
+    expect(script(), contains('policy accept;'));
+
+    await tester.ensureVisible(find.byKey(const Key('firewall-ssh-port')));
+    await tester.enterText(find.byKey(const Key('firewall-ssh-port')), '70000');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('firewall-error-0')), findsOneWidget);
+  });
+
+  testWidgets('fail2ban 配置生成页：预设、日志路径与校验', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'fail2ban', 'fail2ban 配置生成器');
+
+    String config() => tester
+        .widget<SelectableText>(find.byKey(const Key('f2b-config')))
+        .data!;
+
+    expect(config(), contains('[sshd]'));
+    await tester.ensureVisible(find.byKey(const Key('f2b-preset-strict')));
+    await tester.tap(find.byKey(const Key('f2b-preset-strict')));
+    await tester.pumpAndSettle();
+    expect(config(), contains('bantime.increment = true'));
+
+    await tester.ensureVisible(find.byKey(const Key('f2b-ssh-log-1')));
+    await tester.tap(find.byKey(const Key('f2b-ssh-log-1')));
+    await tester.pumpAndSettle();
+    expect(config(), contains('/var/log/secure'));
+
+    await tester.ensureVisible(find.byKey(const Key('f2b-ssh-port')));
+    await tester.enterText(find.byKey(const Key('f2b-ssh-port')), '');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('f2b-error-0')), findsOneWidget);
+  });
+
+  testWidgets('sudoers 配置生成页：预设、全部命令风险与错误提示', (tester) async {
+    await pumpTools(tester);
+    await openTool(tester, 'sudoers', 'sudoers 配置生成器');
+
+    String config() => tester
+        .widget<SelectableText>(find.byKey(const Key('sudo-config')))
+        .data!;
+
+    expect(config(), contains('Cmnd_Alias APP_OPS_CMDS'));
+    await tester.ensureVisible(find.byKey(const Key('sudo-preset-restart')));
+    await tester.tap(find.byKey(const Key('sudo-preset-restart')));
+    await tester.pumpAndSettle();
+    expect(config(), contains('NOPASSWD:'));
+
+    await tester.ensureVisible(find.byKey(const Key('sudo-mode-1')));
+    await tester.tap(find.byKey(const Key('sudo-mode-1')));
+    await tester.pumpAndSettle();
+    expect(config(), contains('(root) NOPASSWD: ALL'));
+    expect(find.byKey(const Key('sudo-risk-level')), findsOneWidget);
+    expect(find.byKey(const Key('sudo-risk-0')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('sudo-policy')));
+    await tester.enterText(find.byKey(const Key('sudo-policy')), 'bad.name');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sudo-error-0')), findsOneWidget);
+  });
 }
