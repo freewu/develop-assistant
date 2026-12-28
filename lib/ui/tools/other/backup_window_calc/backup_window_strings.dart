@@ -256,7 +256,7 @@ class BackupStrings {
       final h = (min / 60).floor();
       final m = (min % 60).round();
       final hText = _t('$h 小时', '$h 小時', '${h}h', '$h 時間', '$h h');
-      final mText = _t('$m 分钟', '$m 分鐘', '${m} min', '$m 分', '$m min');
+      final mText = _t('$m 分钟', '$m 分鐘', '$m min', '$m 分', '$m min');
       return m > 0 ? '$hText $mText' : hText;
     }
     final m = min.round();
