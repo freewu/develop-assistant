@@ -162,11 +162,18 @@ Justfile                        常用命令封装（just check / just ship …�
   目前除 Flutter 外只有 `sqlite3`、`web`、`crypto`（HMAC）、`pointycastle` + `asn1lib`
   （加解密类工具的分组密码与 RSA 密钥解析、哈希类工具的 MD5 / SHA / RipeMD 摘要）、`tray_manager` + `window_manager`
   （桌面端系统托盘；共用 `nativeapi` C++ 核心，由 Dart build hook 从源码编译，不联网下载）。
-  后两个包只能停在 `0.8.x` / `0.6.x`：新版要求 Dart ≥ 3.14，本机是 3.13.x。
+  `tray_manager` / `window_manager` 需保持 `0.9.x` / `0.7.x`（要求 Dart ≥ 3.14 / Flutter ≥ 3.50），
+  与 CI 的 Flutter 3.50.4 保持一致。
 
 ## 环境备忘（本机 Windows）
 
-- Flutter：`/d/flutter/bin/flutter`（3.47.x / Dart 3.13.x）。
+- Flutter：`/d/flutter/bin/flutter`（3.50.4 / Dart 3.14.4）。
+- Flutter 更新 Dart SDK 时 `bin/internal/update_dart_sdk.ps1` 会用 `7z` 解压，但 PATH 里的
+  `D:\env\cygwin64\bin\7z` 在 PowerShell 管道下不可用；可手动 `unzip` 下载好的
+  `bin/cache/dart-sdk-windows-x64.zip` 到 `bin/cache/dart-sdk`，并把 `bin/cache/engine.stamp`
+  内容写入 `bin/cache/engine-dart-sdk.stamp`。
+- Flutter 3.50 下 `flutter analyze` 会把 `package:flutter/material.dart` 报为弃用（建议
+  `package:material_ui/material_ui.dart`），迁移前属已知 info。
 - `services.gradle.org`、GitHub 下载均不稳定：Gradle 用本地缓存里的 `-bin` 分发
   （`android/gradle/wrapper/gradle-wrapper.properties`），SQLite 用仓库内源码。
 - 首次 `flutter build apk` 很慢（Gradle 依赖），耐心或先跑一次预热。
