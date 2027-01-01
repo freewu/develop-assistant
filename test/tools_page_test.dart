@@ -278,7 +278,7 @@ void main() {
       '( 7 )',
       '( 5 )',
       '( 31 )',
-      '( 27 )',
+      '( 37 )',
       '( 9 )',
     ]) {
       await tester.dragUntilVisible(
@@ -292,7 +292,7 @@ void main() {
     expect(find.byKey(const Key('tools-count')), findsOneWidget);
     expect(
       (tester.widget<Text>(find.byKey(const Key('tools-count')))).data,
-      '130 个应用',
+      '140 个应用',
     );
 
     // 分类名也参与搜索：输入「编解码」仍应列出全部工具。
