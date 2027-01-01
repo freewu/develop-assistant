@@ -25,7 +25,9 @@ class OpsNotice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Icon(
-          isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+          isError
+              ? Icons.error_outline_rounded
+              : Icons.check_circle_outline_rounded,
           size: 15,
           color: isError ? AppColors.error : AppColors.primary,
         ),
@@ -276,12 +278,14 @@ class OpsSmallButton extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.filled = false,
+    this.wrapText = false,
   });
 
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
   final bool filled;
+  final bool wrapText;
 
   @override
   Widget build(BuildContext context) {
@@ -293,23 +297,33 @@ class OpsSmallButton extends StatelessWidget {
           Icon(icon, size: 14, color: fg),
           const SizedBox(width: 4),
         ],
-        Text(
-          label,
-          style: TextStyle(
-            color: onTap == null ? AppColors.textSecondary : fg,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+        if (wrapText)
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: onTap == null ? AppColors.textSecondary : fg,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          )
+        else
+          Text(
+            label,
+            style: TextStyle(
+              color: onTap == null ? AppColors.textSecondary : fg,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
       ],
     );
     return Material(
       color: filled ? AppColors.primary : AppColors.surfaceHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(
-          color: filled ? AppColors.primary : AppColors.outline,
-        ),
+        side: BorderSide(color: filled ? AppColors.primary : AppColors.outline),
       ),
       child: InkWell(
         onTap: onTap,
@@ -378,14 +392,14 @@ Widget opsChoiceBar<T>({
 }
 
 /// 数值格式化辅助：去掉多余的小数 0。
-String opsStripZero(String s) =>
-    s
-        .replaceFirst(RegExp(r'\.0+$'), '')
-        .replaceFirstMapped(RegExp(r'(\.\d*?)0+$'), (m) => m[1]!);
+String opsStripZero(String s) => s
+    .replaceFirst(RegExp(r'\.0+$'), '')
+    .replaceFirstMapped(RegExp(r'(\.\d*?)0+$'), (m) => m[1]!);
 
 /// 输入框里填入数字（整数不显示 .0）。
-String opsFmtNum(double n) =>
-    n == n.roundToDouble() ? '${n.round()}' : opsStripZero(n.toStringAsFixed(4));
+String opsFmtNum(double n) => n == n.roundToDouble()
+    ? '${n.round()}'
+    : opsStripZero(n.toStringAsFixed(4));
 
 /// 错误提示行（带 key）。
 Widget opsErrorLine(String message, Key key) =>
@@ -396,10 +410,7 @@ Widget opsSectionCard({required String title, required Widget child}) {
   return ToolCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        OtherSectionTitle(title),
-        child,
-      ],
+      children: <Widget>[OtherSectionTitle(title), child],
     ),
   );
 }

@@ -91,9 +91,19 @@ import 'ops/fstab_gen/defined.dart';
 import 'ops/lsblk_parser/defined.dart';
 import 'ops/quota_planner/defined.dart';
 import 'ops/ssh_key_gen/defined.dart';
+import 'ops/auditd_rules_generator/defined.dart';
+import 'ops/bond_bridge_vlan_generator/defined.dart';
+import 'ops/docker_daemon_json_generator/defined.dart';
+import 'ops/netplan_static_ip_generator/defined.dart';
+import 'ops/port_planning_generator/defined.dart';
+import 'ops/prometheus_storage_calc/defined.dart';
+import 'ops/server_concurrency_calc/defined.dart';
+import 'ops/ss_netstat_parser/defined.dart';
 import 'ops/sshd_gen/defined.dart';
+import 'ops/swap_ulimit_planner/defined.dart';
 import 'ops/sysctl_gen/defined.dart';
 import 'ops/systemd_gen/defined.dart';
+import 'ops/tls_security_config_generator/defined.dart';
 import 'other/chmod/defined.dart';
 import 'other/config_convert/defined.dart';
 import 'other/color_convert/defined.dart';
@@ -227,6 +237,16 @@ List<ToolInfo> get kTools => List<ToolInfo>.unmodifiable(<ToolInfo>[
   sshdGenTool,
   configGeneratorTool,
   sshKeyGenTool,
+  ssNetstatParserTool,
+  bondBridgeVlanGeneratorTool,
+  netplanStaticIpGeneratorTool,
+  prometheusStorageCalcTool,
+  auditdRulesGeneratorTool,
+  dockerDaemonJsonGeneratorTool,
+  swapUlimitPlannerTool,
+  serverConcurrencyCalcTool,
+  portPlanningGeneratorTool,
+  tlsSecurityConfigGeneratorTool,
   // 其他
   configConvertTool,
   jsonlConvertTool,

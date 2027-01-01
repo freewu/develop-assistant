@@ -13,6 +13,16 @@ const _newOpsIds = <String>[
   'sshd_gen',
   'config_generator',
   'ssh_key_gen',
+  'ss_netstat_parser',
+  'bond_bridge_vlan_generator',
+  'netplan_static_ip_generator',
+  'prometheus_storage_calc',
+  'auditd_rules_generator',
+  'docker_daemon_json_generator',
+  'swap_ulimit_planner',
+  'server_concurrency_calc',
+  'port_planning_generator',
+  'tls_security_config_generator',
 ];
 
 String? selectableText(WidgetTester tester, String key) {
@@ -24,7 +34,7 @@ String? selectableText(WidgetTester tester, String key) {
 }
 
 void main() {
-  testWidgets('9 个新增运维工具页面可打开并渲染', (tester) async {
+  testWidgets('19 个新增运维工具页面可打开并渲染', (tester) async {
     tester.view.physicalSize = const Size(1280, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
